@@ -8,6 +8,23 @@ The upstream project's original changelog (2004–2006) is preserved at
 authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 (`git checkout 0.9.4-23`).
 
+## [Unreleased]
+
+### Fixed
+
+- **Crash ("Widget is disposed") when a download's source list changed in the Transfers tree.**
+  `CustomTreeViewer.myClear()` walked the `parentToItemMap` / `parentToChildrenMap` caches and
+  called `setData(null)` on every `TreeItem` it found, without checking whether the widget was
+  still alive. SWT disposes an item's descendants whenever a row is recycled (`setItemCount(0)`
+  in `replace()`, a shrinking `tree.setItemCount()`, a disposed parent), which leaves stale
+  references behind in those maps — every other reader in the class (`replace`,
+  `replaceChild`, `removeChild`) already guards with `isDisposed()`, `myClear` did not. Removing
+  a file source (`DownloadTreeContentProvider.onUpdate` → `removeChild`) takes the `myClear`
+  fallback whenever the child is no longer in its parent's map, so a stale entry there threw out
+  of the `Display.readAndDispatch()` loop and brought up the bug dialog. The three map-held item
+  accesses in `myClear` now check `isDisposed()` first (the collapse branch too, since the
+  `setItemCount()` right above it can dispose rows collected moments earlier).
+
 ## [0.9.12] — 2026-07-24
 
 ### Fixed

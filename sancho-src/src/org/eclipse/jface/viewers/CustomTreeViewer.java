@@ -646,6 +646,16 @@ public class CustomTreeViewer extends TreeViewer implements ICustomViewer {
       for (int i = 0; i < elements.length; i++) {
          Object element = elements[i];
          TreeItem item = (TreeItem)this.parentToItemMap.remove(element);
+         // A TreeItem can be disposed behind the map's back -- SWT disposes an item's
+         // descendants whenever a row is recycled (setItemCount/dispose) -- leaving a
+         // stale reference here. Drop it instead of touching a disposed widget; every
+         // other reader of these maps (replace, replaceChild, removeChild) guards the
+         // same way.
+         if (item != null && item.isDisposed()) {
+            this.removeFromCache(element);
+            item = null;
+         }
+
          if (item != null) {
             this.removeFromCache(element);
             clearedIndices.add(indices[i]);
@@ -662,7 +672,9 @@ public class CustomTreeViewer extends TreeViewer implements ICustomViewer {
             for (int k = 0; k < childKeys.length; k++) {
                this.removeFromCache(childKeys[k]);
                TreeItem childItem = (TreeItem)childMap.get(childKeys[k]);
-               childItem.setData(null);
+               if (childItem != null && !childItem.isDisposed()) {
+                  childItem.setData(null);
+               }
             }
          }
       }
@@ -680,9 +692,13 @@ public class CustomTreeViewer extends TreeViewer implements ICustomViewer {
          }
 
          if (collapse) {
+            // The tree.setItemCount() above can have shrunk the tree and disposed
+            // trailing rows, so re-check before touching an item collected earlier.
             TreeItem item = (TreeItem)clearedItems.get(i);
-            item.setExpanded(false);
-            item.setItemCount(0);
+            if (!item.isDisposed()) {
+               item.setExpanded(false);
+               item.setItemCount(0);
+            }
          }
 
          if (index < newItemCount) {
