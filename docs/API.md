@@ -21,7 +21,7 @@ service: it exposes no ports or routes. Its "interfaces" are:
 
 ## 4.2 MLDonkey GUI protocol
 
-TCP client, **little-endian**, version negotiated up to `41` (`MLDonkeyCore.MAX_PROTOCOL = 41`).
+TCP client, **little-endian**, version negotiated up to `42` (`MLDonkeyCore.MAX_PROTOCOL = 42`).
 
 ### 4.2.1 Framing
 
@@ -86,7 +86,7 @@ directions). **Caveat:** the `OpCodes` constants are essentially unused; the act
 | 27 | — | `ClientMessage` (private message; notified directly) |
 | 34 / 35 / 48 | `R_SHARED_FILE_INFO` | `SharedFileCollection` |
 | 46 | `R_FILE_DOWNLOAD_UPDATE` | `FileCollection.update` |
-| 47 | `R_BAD_PASSWORD` | bad password / disconnect |
+| 47 | `R_BAD_PASSWORD` | login rejected / disconnect. Since protocol 42 it carries an `int32` (see §4.2.4) |
 | 49 | — | client statistics (bandwidth) |
 | 51 | `R_CLEAN_TABLES` | prune clients/servers/files |
 | 52 / 53 | — / `R_DOWNLOADING_LIST` | file add / full list |
@@ -96,7 +96,7 @@ directions). **Caveat:** the `OpCodes` constants are essentially unused; the act
 
 | Opcode | Constant | Use |
 |---:|---|---|
-| 0 | `S_CORE_PROTOCOL` | announce GUI protocol version (41) |
+| 0 | `S_CORE_PROTOCOL` | announce GUI protocol version (42) |
 | 8 | `S_DLLINK` | **download by link** (ed2k/magnet/sig2dat/torrent) |
 | 9 | `S_REMOVE_SERVER` | remove server |
 | 13 | `S_SAVE_FILE_AS` | save as |
@@ -117,9 +117,16 @@ Examples of sends from entities (with **literals**): `File.saveFileAs` → `send
 ### 4.2.4 Authentication
 
 Login is opcode 52 with `{password, username}` during the handshake (`MLDonkeyCore.sendPassword`,
-`:464-466`). `notifyInitialized()` marks `initialized` when the core replies with options/stats; if it
+`:480-482`). `notifyInitialized()` marks `initialized` when the core replies with options/stats; if it
 never initializes, `checkIfDenied()` marks `connectionDenied`. **The password travels in clear** over
 the socket (only mitigated by the SSH tunnel).
+
+The core rejects a login with opcode 47. Since protocol 42 the message carries an `int32` (LE): the
+seconds until the core accepts logins again, or `0` if only the password was wrong.
+`MLDonkeyCore.onBadPassword` (`:198-205`) reads it only when the negotiated version is 42 or higher and
+the message is long enough; a missing or negative value counts as `0`. When it is above `0`,
+`CoreFactory` shows a "temporarily locked" dialog instead of the invalid-login one, and automatic
+reconnection uses it as its countdown. With older cores the message is empty.
 
 ---
 
