@@ -8,6 +8,16 @@ The upstream project's original changelog (2004–2006) is preserved at
 authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 (`git checkout 0.9.4-23`).
 
+## [0.9.14] — Unreleased
+
+### Added
+
+- **Support for GUI protocol 42.** From this version on, a core can report how long it will keep
+  rejecting logins after too many failed attempts. The login dialog then says that access is
+  temporarily locked and for how long, instead of "Invalid login!", and automatic reconnection
+  shows that time as its countdown and retries when it ends. Cores speaking protocol 41 or older
+  behave as before. The new texts are in English and Spanish; other languages show the English ones.
+
 ## [0.9.13] — 2026-09-11
 
 ### Fixed
