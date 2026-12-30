@@ -1,0 +1,39 @@
+# Troubleshooting
+
+## Sancho does not connect
+
+- **Is the core running?** Open its web page, normally `http://<core>:4080`.
+- **Is it the right port?** Sancho uses the GUI port (`4001`), not the one of the web page.
+- **Is the core on another computer?** Its `allowed_ips` option has to include yours, and the firewall has
+  to allow the port.
+
+## "Invalid login!"
+
+The user or the password is wrong. A new core has the user `admin` without a password.
+
+## "Access temporarily locked!"
+
+There were too many wrong passwords. Wait for the time shown. Trying again before does not help.
+
+## "Users and groups" is disabled
+
+You are not connected, or the core is older than GUI protocol 44. If the entry does not appear at all,
+update Sancho to 0.9.17 or newer.
+
+## The menu of a download says "chown" and "chgrp"
+
+The core is older than GUI protocol 44, so it cannot send the list of users. See
+[Users and groups](users.md#owner-and-group-of-a-download).
+
+## "Another instance might already be running!"
+
+It did not close properly the last time. Press *Yes* to continue. If the message comes back, delete the `.lock` file in the [settings folder](install.md#where-the-settings-are).
+
+## macOS does not open Sancho
+
+The package is not signed. See [Install](install.md#macos).
+
+## Before you ask for help
+
+Write down the version of Sancho (*Help → About*), your system and the version of MLDonkey. Do not share
+`sancho.pref`: it can have your passwords.

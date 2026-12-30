@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Sancho is a Java 17 / SWT desktop GUI for the **MLDonkey** P2P core. It is a front-end only: it connects to a running core over MLDonkey's binary GUI protocol. The source was recovered by decompiling the `0.9.4-59` binary and then modernized; authentic early source is at the `0.9.4-23` tag (`git show 0.9.4-23:<path>`).
 
-`docs/` holds detailed documentation: `ARCHITECTURE.md` (flows, known risks), `CLASSES.md` (per-package components, data model), `API.md` (opcodes, command-line flags), `DEVELOPMENT.md` (build, packaging, extending). `ToDo.md` records the backlog and, importantly, decisions already evaluated and deferred.
+`docs/` holds the user guide (`guide/`, home page `README.md`) and the technical documentation: `OVERVIEW.md`, `ARCHITECTURE.md` (flows, known risks), `CLASSES.md` (per-package components, data model), `API.md` (opcodes, command-line flags), `DEVELOPMENT.md` (build, packaging, extending). It is also published as a website with MkDocs (`mkdocs.yml`, `docs.yml` workflow): a new page needs an entry in `nav`, and `mkdocs build --strict` must pass (see "Documentation site" in `DEVELOPMENT.md`). `ToDo.md` records the backlog and, importantly, decisions already evaluated and deferred.
 
 ## Commands
 

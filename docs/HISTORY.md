@@ -1,6 +1,6 @@
 # Version history & provenance
 
-[← Index](README.md) · [Architecture](ARCHITECTURE.md) · [Classes](CLASSES.md) · [API](API.md) · [Development](DEVELOPMENT.md)
+[← Overview](OVERVIEW.md) · [Architecture](ARCHITECTURE.md) · [Classes](CLASSES.md) · [API](API.md) · [Development](DEVELOPMENT.md)
 
 > Per-release change detail is in [`../CHANGELOG.md`](../CHANGELOG.md) and on the
 > [Releases](https://github.com/vsc55/sancho-p2p/releases) page (both authoritative). This page

@@ -1,8 +1,8 @@
 # Components and data model
 
-[← Index](README.md) · [Architecture](ARCHITECTURE.md) · [API / Protocol](API.md) · [Development](DEVELOPMENT.md)
+[← Overview](OVERVIEW.md) · [Architecture](ARCHITECTURE.md) · [API / Protocol](API.md) · [Development](DEVELOPMENT.md)
 
-> The **main** classes per package are documented (not all 415). References are `file:line`.
+> The **main** classes per package are documented (not all 428).
 
 ---
 
@@ -63,7 +63,7 @@ flowchart LR
 
 | Class | Purpose / notable API |
 |---|---|
-| `MyObservable` | Custom observable (replaces the deprecated `java.util.Observable`). `addObserver` (dedupe), `setChanged/hasChanged`, `notifyObservers([arg[,flags]])`: fires only if `changed`, snapshots under lock, iterates in **reverse order** (`MyObservable.java:59-73`) |
+| `MyObservable` | Custom observable (replaces the deprecated `java.util.Observable`). `addObserver` (dedupe), `setChanged/hasChanged`, `notifyObservers([arg[,flags]])`: fires only if `changed`, snapshots under lock, iterates in **reverse order** (`MyObservable.java`) |
 | `MyObserver` | Interface: `update(MyObservable observable, Object arg, int flags)` — the extra **`int flags`** carries the change code |
 | `ObjectMap` (extends `MyObservable`) | Observable set with deltas. Constants `ADDED=0/UPDATED=1/REMOVED=2`; main map `HashMap` or `WeakHashMap`; side-maps `WeakHashMap` populated only if observed; `getAndClear{Added,Removed,Updated}` drains them |
 | `VersionInfo` | Static info: `getName()`→`"sancho"`, `getVersion()` (from `version.properties`, fallback `0.9.4-dev`), `getOSPlatform()`, `getSWTPlatform()`, `hasTray()` (win32/fox/gtk), `getHomeDirectory()`, GitHub Releases URLs. Old endpoints (SourceForge/awardspace/email) **dead** |
@@ -71,7 +71,7 @@ flowchart LR
 
 ### 3.1.3 Package `sancho.view` (UI)
 
-#### `MainWindow` (`sancho/view/MainWindow.java:59`)
+#### `MainWindow` (`sancho/view/MainWindow.java`)
 
 GUI root and **event loop**; `implements ShellListener, MyObserver, DisposeListener`. Builds: the menu
 bar (`MenuBar`), a navigation cool bar (`CToolBar`), a `SashForm` with a `pageContainer` in a
@@ -101,7 +101,7 @@ Subpackage `sancho.view.mainWindow`: `MenuBar` (File/View/Tools/Help menus, rebu
 | `downloadComplete/*` | Completed-download history (dialog, not a main tab) |
 
 `WebBrowserTab_win32` is deliberately disabled (32-bit COM signatures incompatible with 64-bit SWT);
-the portable `WebBrowserTab` is always used (`MainWindow.java:305-310`).
+the portable `WebBrowserTab` is always used (`MainWindow.java`).
 
 #### The JFace MVC quartet (base in `sancho.view.viewer`)
 
@@ -165,7 +165,7 @@ Why the injection and the unsigned JFace: see
   reflective `clearEditors` shim over JFace internals).
 - `WinRegPreferencePage` — Windows associations (protocols + `.torrent`), per-association status and a
   startup check; backed by `WinRegAssociations` (SWT-free registry logic) and `AssociationChecker`
-  (startup prompt from `MainWindow.java:180`).
+  (startup prompt from `MainWindow.java`).
 - `MLDonkeyPreferenceStore extends PreferenceStore` — **adapter** over the live `OptionCollection`.
 
 #### Users and groups (`sancho.view.accounts`)
@@ -196,10 +196,10 @@ observed by the UI.
 
 | Base | Role |
 |---|---|
-| `AObject` (`AObject.java:5`) | Minimal object (only `ICore core`). Non-observable: used by `Server`, `Result`, `Room`, `User`, `Network`, `SharedFile` |
-| `AObjectO` (`AObjectO.java:6`) | Observable: `extends MyObservable implements IObject`. Used by `Client` and `File` |
-| `ACollection_Int` (`:11`) | Observable collection: `extends MyObservable`, wraps a Trove `TIntObjectHashMap` (id→object) |
-| `ACollection_Int2` (`:8`) | Adds added/removed/updated delta tracking with `WeakHashMap` |
+| `AObject` (`AObject.java`) | Minimal object (only `ICore core`). Non-observable: used by `Server`, `Result`, `Room`, `User`, `Network`, `SharedFile` |
+| `AObjectO` (`AObjectO.java`) | Observable: `extends MyObservable implements IObject`. Used by `Client` and `File` |
+| `ACollection_Int` | Observable collection: `extends MyObservable`, wraps a Trove `TIntObjectHashMap` (id→object) |
+| `ACollection_Int2` | Adds added/removed/updated delta tracking with `WeakHashMap` |
 | `IObject` / `ICollection` | `read(MessageBuffer)`+`deleteObservers()` / `dispose()` |
 
 ```mermaid
@@ -245,14 +245,14 @@ This lets the app talk to cores of protocol 16–44.
 
 | Entity | Base | Represents | Key fields |
 |---|---|---|---|
-| `File` (`:37`) | `AObjectO` + `MyObserver` | A download | `id`, `md4`, `name/names[]`, `size`, `downloaded`, `rate`, `percent`, `sources/activeSources`, `chunks/chunkAges[]/avail`, `priorityEnum`, `fileStateEnum`, `networkEnum`, `eta`, `clientWeakMap` (sources). Bitmask `changedBits` + `notifyChangedProperties()` |
-| `Client` (`:24`) | `AObjectO` | A peer/source | `id`, `name`, `kind` (`Kind`), `stateEnum` (`EnumHostState`), `enumClientType` (SOURCE/FRIEND/CONTACT), `networkEnum`, `rating`, `avail` (fileId→availability), `clientFilesMap`. Constants `CONNECTED/DISCONNECTED/TRANSFERRING_ADD/REM/…` as `flags` |
-| `Server` (`:18`) | `AObject` | An eDonkey/overnet server | `id`, `addr` (`Addr`), `port`, `name/description`, `numFiles/numUsers`, `score`, `stateEnum`, `preferred`, `userMap`, `networkEnum` |
-| `Result` (`:17`) | `AObject` + `IObject_UID` | A search hit (near-immutable) | `id`, `md4`, `names[]`, `size`, `format/type`, parsed tags (`tag_bitrate/length/codec/availability`), `rating` (`EnumRating`), flags `containsFake/Pornography/Profanity` |
-| `Room` (`:10`) | `AObject` | A chat room | `id`, `name`, `roomState` (`EnumRoomState`), `networkEnum`, `userMap` |
-| `User` (`:10`) | `AObject` | A user | `id`, `md4`, `name`, `addr`, `port`, `serverId`, `tags[]` (shared by reference between `Server.userMap` and `Room.userMap`) |
-| `Network` (`:11`) | `AObject` | A P2P network | `id`, `name`, `enabled`, `enumNetwork`, `uploaded/downloaded` (uint64); predicates `hasServers/hasRooms/hasUpload/hasChat/isSearchable` |
-| `SharedFile` (`:19`) | `AObject` + `IObject_UID` + `IPreview` | A shared file | `id`, `md4`, `name`, `size`, `bytesUploaded` (uint64), `requests` |
+| `File` | `AObjectO` + `MyObserver` | A download | `id`, `md4`, `name/names[]`, `size`, `downloaded`, `rate`, `percent`, `sources/activeSources`, `chunks/chunkAges[]/avail`, `priorityEnum`, `fileStateEnum`, `networkEnum`, `eta`, `clientWeakMap` (sources). Bitmask `changedBits` + `notifyChangedProperties()` |
+| `Client` | `AObjectO` | A peer/source | `id`, `name`, `kind` (`Kind`), `stateEnum` (`EnumHostState`), `enumClientType` (SOURCE/FRIEND/CONTACT), `networkEnum`, `rating`, `avail` (fileId→availability), `clientFilesMap`. Constants `CONNECTED/DISCONNECTED/TRANSFERRING_ADD/REM/…` as `flags` |
+| `Server` | `AObject` | An eDonkey/overnet server | `id`, `addr` (`Addr`), `port`, `name/description`, `numFiles/numUsers`, `score`, `stateEnum`, `preferred`, `userMap`, `networkEnum` |
+| `Result` | `AObject` + `IObject_UID` | A search hit (near-immutable) | `id`, `md4`, `names[]`, `size`, `format/type`, parsed tags (`tag_bitrate/length/codec/availability`), `rating` (`EnumRating`), flags `containsFake/Pornography/Profanity` |
+| `Room` | `AObject` | A chat room | `id`, `name`, `roomState` (`EnumRoomState`), `networkEnum`, `userMap` |
+| `User` | `AObject` | A user | `id`, `md4`, `name`, `addr`, `port`, `serverId`, `tags[]` (shared by reference between `Server.userMap` and `Room.userMap`) |
+| `Network` | `AObject` | A P2P network | `id`, `name`, `enabled`, `enumNetwork`, `uploaded/downloaded` (uint64); predicates `hasServers/hasRooms/hasUpload/hasChat/isSearchable` |
+| `SharedFile` | `AObject` + `IObject_UID` + `IPreview` | A shared file | `id`, `md4`, `name`, `size`, `bytesUploaded` (uint64), `requests` |
 
 Each entity has per-version subclasses (`File18…File41`, `Server28/29/32/40`,
 `Client19/20/21/23/33/35`, `Result25/27`, `Network18/41`, `SharedFile25/31/37/41`). Non-entity objects:

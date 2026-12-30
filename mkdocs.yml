@@ -1,0 +1,85 @@
+# Documentation site: https://vsc55.github.io/sancho-p2p/
+# Built by .github/workflows/docs.yml. To see it locally, read "Documentation site" in docs/DEVELOPMENT.md.
+site_name: Sancho
+site_description: Desktop program to control the MLDonkey peer-to-peer client
+site_url: https://vsc55.github.io/sancho-p2p/
+repo_url: https://github.com/vsc55/sancho-p2p
+repo_name: vsc55/sancho-p2p
+edit_uri: edit/main/docs/
+docs_dir: docs
+
+theme:
+  name: material
+  logo: img/logo.png
+  favicon: img/logo.png
+  # Do not load the fonts from Google.
+  font: false
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+  features:
+    - navigation.tabs
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+nav:
+  - Home: README.md
+  - Guide:
+      - Install: guide/install.md
+      - Connect to a core: guide/connect.md
+      - Everyday use: guide/using.md
+      - Users and groups: guide/users.md
+      - Links and .torrent files: guide/links.md
+      - Preferences: guide/preferences.md
+      - Command line: guide/command-line.md
+      - Troubleshooting: guide/troubleshooting.md
+  - Developers:
+      - Overview: OVERVIEW.md
+      - Architecture: ARCHITECTURE.md
+      - Classes: CLASSES.md
+      - Protocol and API: API.md
+      - Development: DEVELOPMENT.md
+  - Changes:
+      - Changelog: changelog.md
+      - Version history: HISTORY.md
+
+# Adds the changelog of the repository and points the links outside docs/ to GitHub.
+hooks:
+  - tools/docs/hooks.py
+
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
+      # The same anchors as GitHub, so the links work in both places.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds: {case: lower}
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn
