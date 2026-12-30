@@ -17,6 +17,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   not recognize, an unknown command) are shown in bold orange, and its warnings, such as a full disk,
   in bold yellow. It applies to the Console tab and to the console of the status bar, not to chats.
   Both colors can be changed in the display preferences. It works with any core that uses those texts.
+- **Texts for refused changes to the friends list.** If the core refuses to add or remove friends, the
+  status bar says so in English or Spanish, as for the other refused requests.
 
 ## [0.9.15] — 2026-12-30
 
