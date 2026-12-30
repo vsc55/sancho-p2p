@@ -8,7 +8,7 @@ The upstream project's original changelog (2004–2006) is preserved at
 authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 (`git checkout 0.9.4-23`).
 
-## [0.9.16] — Unreleased
+## [0.9.16] — 2026-12-30
 
 ### Added
 
@@ -25,6 +25,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Error window at login when the core already has friends.** The friends table drew its rows before
   its list was ready, and Sancho opened a "Multiple Errors have Occurred" window with one error for
   each friend. The friends were listed correctly in spite of it.
+- **"Add server.met" no longer suggests an address that does not exist.** The one it offered comes from
+  the original program and is gone. The field is now empty: type the link of the list you want to use.
 
 ## [0.9.15] — 2026-12-30
 
