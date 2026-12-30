@@ -33,6 +33,7 @@ import sancho.core.CoreFactory;
 import sancho.model.mldonkey.File;
 import sancho.core.ICore;
 import sancho.core.Sancho;
+import sancho.model.mldonkey.utility.RefusedRequest;
 import sancho.utility.MyObservable;
 import sancho.utility.MyObserver;
 import sancho.utility.SwissArmy;
@@ -487,6 +488,8 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
                         }
                      } else if (arg instanceof String && MainWindow.this.statusLine != null) {
                         MainWindow.this.statusLine.setText((String)arg);
+                     } else if (arg instanceof RefusedRequest && MainWindow.this.statusLine != null && Sancho.hasCollectionFactory()) {
+                        MainWindow.this.statusLine.showNotice(((RefusedRequest)arg).getMessage(Sancho.getCore()));
                      }
                   }
                }

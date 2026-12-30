@@ -22,6 +22,7 @@ import sancho.model.mldonkey.UserCollection;
 import sancho.model.mldonkey.utility.ClientMessage;
 import sancho.model.mldonkey.utility.MessageBuffer;
 import sancho.model.mldonkey.utility.MessageEncoder;
+import sancho.model.mldonkey.utility.RefusedRequest;
 import sancho.model.mldonkey.utility.UtilityFactory;
 import sancho.utility.MyObservable;
 import sancho.utility.SwissArmy;
@@ -31,7 +32,7 @@ import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.AbstractTab;
 
 public class MLDonkeyCore extends MyObservable implements ICore {
-   protected static final int MAX_PROTOCOL = 42;
+   protected static final int MAX_PROTOCOL = 43;
    protected int activeProtocol;
    protected AbstractTab activeTab;
    protected CollectionFactory collectionFactory;
@@ -202,6 +203,14 @@ public class MLDonkeyCore extends MyObservable implements ICore {
 
       this.disconnect();
       this.semaphore = true;
+   }
+
+   private void onRequestRefused(MessageBuffer buffer) {
+      RefusedRequest refusedRequest = new RefusedRequest();
+      refusedRequest.read(buffer);
+      if (!refusedRequest.isBackgroundRequest()) {
+         this.notifyObject(refusedRequest);
+      }
    }
 
    private void onIOException(IOException exception) {
@@ -404,6 +413,9 @@ public class MLDonkeyCore extends MyObservable implements ICore {
             break;
          case 59:
             this.getNetworkCollection().readStats(buffer);
+            break;
+         case 60:
+            this.onRequestRefused(buffer);
       }
    }
 

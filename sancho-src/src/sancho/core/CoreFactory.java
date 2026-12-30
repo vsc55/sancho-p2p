@@ -11,6 +11,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import sancho.model.mldonkey.Option;
+import sancho.model.mldonkey.utility.RefusedRequest;
 import sancho.utility.MyObservable;
 import sancho.utility.MyObserver;
 import sancho.utility.SwissArmy;
@@ -497,6 +498,8 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
          if (this.hasConnected && PreferenceLoader.loadBoolean("autoReconnect")) {
             this.setAutoReconnect();
          }
+      } else if (arg instanceof RefusedRequest && observable == this.core) {
+         this.notifyObject(arg);
       }
    }
 
