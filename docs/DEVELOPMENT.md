@@ -245,5 +245,5 @@ run as artifacts (`packages-<os>`, kept 14 days) instead. A manual `workflow_dis
   `sancho_es_ES.properties`; the other locales fall back to the base.
 
 **Add support for a new protocol opcode:** a `case` in `MLDonkeyCore.processMessage`
-(`sancho/core/MLDonkeyCore.java:239`) routing to the matching collection, and/or a `send((short)N, …)`
+(`sancho/core/MLDonkeyCore.java:256`) routing to the matching collection, and/or a `send((short)N, …)`
 for the outbound direction. Prefer using/adding the constant in `OpCodes` over a literal.

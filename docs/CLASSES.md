@@ -41,8 +41,8 @@ Purpose: entry point, core-connection lifecycle and the protocol reader loop.
   `getHTTPPort():String`, `readPreferences(int,boolean)`; inner `SSHUserInfo` (JSch callbacks).
 - `MLDonkeyCore`: ctor `(Socket, user, pass, pollMode)`, `run()`, `connect()/disconnect()`, 13 getters
   `getFileCollection()/getClientCollection()/…`, `send(short[,…])`, `setActiveTab(AbstractTab)`,
-  `updatePreferences()`, state `initialized()`, `semaphore()`, `isConnectionDenied()`, `getProtocol()`,
-  `getCoreVersion()`. `MAX_PROTOCOL = 41`.
+  `updatePreferences()`, state `initialized()`, `semaphore()`, `isConnectionDenied()`, `getLoginLockSeconds()`, `getProtocol()`,
+  `getCoreVersion()`. `MAX_PROTOCOL = 42`.
 
 **Thread model:** (1) SWT UI thread; (2) `CoreFactory` daemon connect thread; (3) `MLDonkeyCore` reader
 thread; (4) polling `Timer` thread (777 ms); + JSch's internal threads. Background threads marshal to
@@ -229,7 +229,7 @@ classDiagram
 - `UtilityFactory` — picks protocol variants of wire helpers (`Addr38/34/Addr`, `Kind39/Kind`,
   `HostState21/HostState`).
 
-This lets the app talk to cores of protocol 16–41.
+This lets the app talk to cores of protocol 16–42.
 
 ### 3.2.2 Entities
 
@@ -344,4 +344,4 @@ Opcode routing: op 46/52/53 → `FileCollection`; 15/16/18 → `ClientCollection
 (inside `asyncExec`).
 
 - _Not deducible from code:_ the exact byte layout of each opcode (only inferable from the `read*`
-  order); which specific core version each protocol number maps to (only `MAX_PROTOCOL = 41` is stated).
+  order); which specific core version each protocol number maps to (only `MAX_PROTOCOL = 42` is stated).

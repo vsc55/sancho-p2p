@@ -62,7 +62,7 @@ flowchart TB
   `Room`, `User`, `Network`, `SharedFile`) and observable collections (`ACollection_Int` + subclasses).
   A `utility` subpackage holds the wire format (`MessageBuffer`, `MessageEncoder`, `OpCodes`) and an
   `enums` subpackage. Two **protocol-version factories** (`CollectionFactory`, `UtilityFactory`) let it
-  talk to cores of protocol 16–41. Detail in [CLASSES.md §3.2](CLASSES.md#32-data-model).
+  talk to cores of protocol 16–42. Detail in [CLASSES.md §3.2](CLASSES.md#32-data-model).
 
 - **UI (`sancho.view`)** — `MainWindow` (root + event loop), one tab per feature (all extend
   `AbstractTab`), and the **JFace MVC quartet** repeated per table/tree: _View + ContentProvider +
@@ -138,7 +138,7 @@ Source: `Sancho.main` (`sancho/core/Sancho.java:187-237`).
 5. `initializeResources()` (`:143`): `PreferenceLoader.initialize()`, `SResources.initialize()`,
    `PreferenceLoader.initialize2()`; deletes stale `exit.log`/`console.msg`.
 6. `coreFactory.initialize()` (`:207`): reads host-0 preferences and starts the **daemon connect
-   thread** (`CoreFactory.java:170-172`), which (every 1 s) connects when `core == null &&
+   thread** (`CoreFactory.java:177-179`), which (every 1 s) connects when `core == null &&
    wantToConnect`.
 7. If links were collected → **automated mode** (`automatedLaunch`, `:66`) then `exit(0)`.
 8. **Single instance** (unless `debug` or the `allowMultipleInstances` pref): `<home>/.lock` file. If
@@ -166,7 +166,7 @@ sequenceDiagram
     M->>CF: interactiveConnect()
     CF->>K: optional SSH tunnel, then new Socket(host,port)
     CF->>Core: new MLDonkeyCore(socket,...); start reader thread
-    Core->>K: send GUI protocol version (op 0 = 41)
+    Core->>K: send GUI protocol version (op 0 = 42)
     K-->>Core: core protocol
     Core->>K: password (op 52); interested-in-sources; get-version
     Note over Core: build CollectionFactory; start 777ms Timer
@@ -175,9 +175,9 @@ sequenceDiagram
 
 ### 2.6.3 Handshake and message loop
 
-Source: `MLDonkeyCore.run()` (`:400-436`) and `readCoreProtocol` (`:220-237`): the reader thread sends
-the GUI protocol version (op 0 = 41), the core replies with its protocol, `activeProtocol =
-min(coreProtocol, 41)` is fixed, password/interested/get-version are sent, the `CollectionFactory` is
+Source: `MLDonkeyCore.run()` (`:416-452`) and `readCoreProtocol` (`:237-254`): the reader thread sends
+the GUI protocol version (op 0 = 42), the core replies with its protocol, `activeProtocol =
+min(coreProtocol, 42)` is fixed, password/interested/get-version are sent, the `CollectionFactory` is
 built and the 777 ms `Timer` starts. Then it loops `opcode = messageBuffer.readMessage();
 processMessage(opcode, messageBuffer)` while `connected`. See
 [API.md §Protocol](API.md#42-mldonkey-gui-protocol).
@@ -232,7 +232,7 @@ Consolidated from the analysis of all four areas. Many are decompilation artifac
 
 ### 2.7.2 High complexity
 
-- `MLDonkeyCore.processMessage` — a ~60-case / ~150-line `switch` (`:239-392`) using **numeric
+- `MLDonkeyCore.processMessage` — a ~60-case / ~150-line `switch` (`:256-408`) using **numeric
   literals** instead of the `OpCodes` constants (risk of silent drift).
 - `ResultCollection` — two-level structure (flat result map + per-search map with `ObjectMap` and cross
   indexes).
@@ -255,7 +255,7 @@ Consolidated from the analysis of all four areas. Many are decompilation artifac
   synchronization is per-method/`synchronized`, but invariants across objects (e.g.
   `File.numConnectedClients` vs its `clientWeakMap`) are updated non-atomically.
 - **Model-layer → view-layer coupling**: `MLDonkeyCore.pollForStats` does `instanceof SharesTab`/
-  `TransferTab` (`:201-217`) — the connection layer knows view types. Plus pervasive references to the
+  `TransferTab` (`:217-235`) — the connection layer knows view types. Plus pervasive references to the
   static `Sancho.*`.
 - **Unmaintained Trove (2.1.0)**, leaked through the base collection API (`ACollection_Int` exposes
   Trove types) and into `Client.avail`. No CVE, but latent debt (fastutil/HPPC migration evaluated and
