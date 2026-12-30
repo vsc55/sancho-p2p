@@ -76,7 +76,7 @@ public class ServerViewFrame extends TabbedSashViewFrame {
                ServerViewFrame.this.gView.getShell(),
                SResources.getString("ti.s.addServerMet"),
                SResources.getString("t.srv.linkToMet"),
-               SResources.getString("t.srv.linkToMetDefault"),
+               "",
                new HTTPValidator()
             );
             dialog.open();
