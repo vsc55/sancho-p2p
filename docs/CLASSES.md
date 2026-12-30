@@ -160,7 +160,7 @@ Why the injection and the unsigned JFace: see
   `editorList` and persists them in `performOk`/`performDefaults`; factory helpers
   `setupBooleanEditor/setupIntegerEditor/setupStringEditor/setupColor/Font/Directory/FileEditor`;
   localized OK/Apply/Defaults buttons.
-- `RootPreferencePage` — General/Downloads/Search/Console/Graph/Rooms/WebBrowser tabs.
+- `RootPreferencePage` — General/Downloads/Search/Console/Graph/Servers/Rooms/WebBrowser tabs.
 - `MLDonkeyPreferencePage extends FieldEditorPreferencePage` — one editor per core `Option` (with a
   reflective `clearEditors` shim over JFace internals).
 - `WinRegPreferencePage` — Windows associations (protocols + `.torrent`), per-association status and a
