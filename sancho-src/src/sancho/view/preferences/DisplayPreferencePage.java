@@ -114,7 +114,8 @@ public class DisplayPreferencePage extends CPreferencePage {
       this.setupColorEditor("consoleBackground", "p.d.console.background", composite);
       this.setupColorEditor("consoleForeground", "p.d.console.foreground", composite);
       this.setupColorEditor("consoleHighlight", "p.d.console.highlight", composite);
-      this.setupColorEditor("consoleRefusal", "p.d.console.refusal", composite);
+      this.setupColorEditor("consoleError", "p.d.console.error", composite);
+      this.setupColorEditor("consoleWarning", "p.d.console.warning", composite);
       this.setupColorEditor("consoleInputBackground", "p.d.console.inputBackground", composite);
       this.setupColorEditor("consoleInputForeground", "p.d.console.inputForeground", composite);
       this.createSeparator(composite);

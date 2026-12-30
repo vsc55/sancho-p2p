@@ -12,10 +12,11 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ### Added
 
-- **Refused requests stand out in the console.** The lines in which the core says that it refused
-  something ("You are not allowed to ..." and "Failure: ...") are now shown in bold and orange, in the
-  Console tab and in the console of the status bar. The color can be changed in the display
-  preferences, with the other console colors. It works with any core that uses those texts.
+- **Errors, refused requests and warnings stand out in the console.** The lines in which the core
+  reports an error or refuses something ("You are not allowed to ...", "Failure: ...", a link it does
+  not recognize, an unknown command) are shown in bold orange, and its warnings, such as a full disk,
+  in bold yellow. It applies to the Console tab and to the console of the status bar, not to chats.
+  Both colors can be changed in the display preferences. It works with any core that uses those texts.
 
 ## [0.9.15] — 2026-12-30
 
