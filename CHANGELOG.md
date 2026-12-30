@@ -8,6 +8,15 @@ The upstream project's original changelog (2004–2006) is preserved at
 authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 (`git checkout 0.9.4-23`).
 
+## [0.9.16] — Unreleased
+
+### Added
+
+- **Refused requests stand out in the console.** The lines in which the core says that it refused
+  something ("You are not allowed to ..." and "Failure: ...") are now shown in bold and orange, in the
+  Console tab and in the console of the status bar. The color can be changed in the display
+  preferences, with the other console colors. It works with any core that uses those texts.
+
 ## [0.9.15] — 2026-12-30
 
 ### Added
