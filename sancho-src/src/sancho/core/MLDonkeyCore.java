@@ -31,7 +31,7 @@ import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.AbstractTab;
 
 public class MLDonkeyCore extends MyObservable implements ICore {
-   protected static final int MAX_PROTOCOL = 41;
+   protected static final int MAX_PROTOCOL = 42;
    protected int activeProtocol;
    protected AbstractTab activeTab;
    protected CollectionFactory collectionFactory;
@@ -40,6 +40,7 @@ public class MLDonkeyCore extends MyObservable implements ICore {
    protected int coreProtocol;
    protected boolean initialized;
    protected boolean invalidPassword = true;
+   protected int loginLockSeconds;
    protected int max_from_gui;
    protected int max_to_gui;
    protected MessageEncoder messageEncoder;
@@ -174,6 +175,11 @@ public class MLDonkeyCore extends MyObservable implements ICore {
       return this.invalidPassword;
    }
 
+   // Seconds until the core accepts logins again; 0 when it only rejected the password.
+   public int getLoginLockSeconds() {
+      return this.loginLockSeconds;
+   }
+
    public void notifyInitialized() {
       if (!this.initialized) {
          this.invalidPassword = false;
@@ -185,6 +191,17 @@ public class MLDonkeyCore extends MyObservable implements ICore {
    public void notifyObject(Object object) {
       this.setChanged();
       this.notifyObservers(object);
+   }
+
+   // Since protocol 42 the message carries the remaining lock time. The length is checked
+   // because MessageBuffer reuses its array, so a short message would read stale bytes.
+   protected void onBadPassword(MessageBuffer buffer) {
+      if (this.activeProtocol >= 42 && buffer.getLastLength() >= 6) {
+         this.loginLockSeconds = Math.max(0, buffer.getInt32());
+      }
+
+      this.disconnect();
+      this.semaphore = true;
    }
 
    private void onIOException(IOException exception) {
@@ -219,7 +236,7 @@ public class MLDonkeyCore extends MyObservable implements ICore {
 
    protected void readCoreProtocol(MessageBuffer buffer) {
       this.coreProtocol = buffer.getInt32();
-      this.activeProtocol = Math.min(this.coreProtocol, 41);
+      this.activeProtocol = Math.min(this.coreProtocol, MAX_PROTOCOL);
       if (this.activeProtocol > 29) {
          this.max_to_gui = buffer.getInt32();
          this.max_from_gui = buffer.getInt32();
@@ -350,8 +367,7 @@ public class MLDonkeyCore extends MyObservable implements ICore {
             this.getFileCollection().update(buffer);
             break;
          case 47:
-            this.disconnect();
-            this.semaphore = true;
+            this.onBadPassword(buffer);
             break;
          case 48:
             this.getSharedFileCollection().read(buffer);
@@ -472,7 +488,7 @@ public class MLDonkeyCore extends MyObservable implements ICore {
    }
 
    protected void sendProtocolVersion() {
-      this.send((short)0, Integer.valueOf(41));
+      this.send((short)0, Integer.valueOf(MAX_PROTOCOL));
    }
 
    public void setActiveTab(AbstractTab tab) {

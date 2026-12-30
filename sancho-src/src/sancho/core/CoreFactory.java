@@ -28,6 +28,7 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
    private boolean automated;
    protected boolean autoReconnecting;
    private long connectedAt;
+   private long loginLockedUntil;
    protected String sResult;
    private boolean brc;
    private int irc;
@@ -57,10 +58,14 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
          this.numRetries++;
          this.updateSplash("splash.connecting");
          int delay = PreferenceLoader.loadInt("autoReconnectDelay");
+         long lockSeconds = this.getLoginLockSeconds();
+         if (lockSeconds > 0L) {
+            delay = (int)Math.min((long)delay, lockSeconds);
+         }
 
          while (this.autoReconnecting && delay > 0) {
+            this.notifyObject(this.getReconnectStatus(delay--));
             SwissArmy.threadSleep(1000);
-            this.notifyObject("[" + delay-- + "] " + SResources.getString("l.waitingToReconnect"));
          }
 
          if (!this.autoReconnecting) {
@@ -236,6 +241,27 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
       }
    }
 
+   private long getLoginLockSeconds() {
+      return Math.max(0L, (this.loginLockedUntil - System.currentTimeMillis() + 999L) / 1000L);
+   }
+
+   private String getLoginLockText(String key) {
+      return SResources.getString(key).replace("{0}", SwissArmy.calcTimeOfSeconds(this.getLoginLockSeconds()));
+   }
+
+   // A single countdown: while the login is locked only the lock time matters, not the retry delay.
+   private String getReconnectStatus(int delay) {
+      return this.getLoginLockSeconds() > 0L ? this.getLoginLockText("l.loginLocked") : "[" + delay + "] " + SResources.getString("l.waitingToReconnect");
+   }
+
+   private int onLoginLocked() {
+      if (this.createYesNoBox(SResources.getString("core.loginLockedTitle"), this.getLoginLockText("core.loginLockedText"))) {
+         return !this.setupWizard() ? 1 : 2;
+      } else {
+         return 1;
+      }
+   }
+
    private int onInvalidPassword() {
       if (this.createResYesNoBox("core.invalidLoginTitle", "core.invalidLoginText")) {
          return !this.setupWizard() ? 1 : 2;
@@ -368,6 +394,7 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
    }
 
    public int startCore() {
+      this.loginLockedUntil = 0L;
       int socketResult = this.initializeSocket();
       if (socketResult != 2 && socketResult != 1) {
          if (this.core != null) {
@@ -399,9 +426,18 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
 
          if (this.core != null && !this.core.isConnectionDenied()) {
             if (this.core.isInvalidPassword()) {
+               int lockSeconds = this.core.getLoginLockSeconds();
+               if (lockSeconds > 0) {
+                  this.loginLockedUntil = System.currentTimeMillis() + (long)lockSeconds * 1000L;
+               }
+
                this.core.deleteObservers();
                this.core = null;
-               return this.autoReconnecting ? 2 : this.onInvalidPassword();
+               if (this.autoReconnecting) {
+                  return 2;
+               }
+
+               return lockSeconds > 0 ? this.onLoginLocked() : this.onInvalidPassword();
             } else {
                this.connectedAt = System.currentTimeMillis();
                this.autoReconnecting = false;
