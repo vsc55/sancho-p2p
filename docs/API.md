@@ -206,6 +206,8 @@ console text.
   changing only the case of a name is allowed (`AccountCollection.findTakenName`).
 - A user who is not an administrator can change their own password, mail, default group and commit dir,
   and leave a group.
+- The commit dir is always added to the incoming folder, also if it starts with a slash. Only an
+  administrator can use `..` in it.
 - A request never ends the session that sends it. Changing the password or the name of a user, or deleting
   them, ends their other sessions.
 - When you change your own name or password, `CoreFactory.changeLogin` keeps the new one for reconnecting
