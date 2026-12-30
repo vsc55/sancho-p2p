@@ -21,6 +21,11 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   Passwords travel to the core unencrypted, as they already did at login. The new texts are in English
   and Spanish.
 
+### Fixed
+
+- **Two messages to the core could get mixed.** The window and the internal timer of Sancho can send at
+  the same moment, and then the core received a broken message. Now they are sent one after the other.
+
 ## [0.9.16] — 2026-12-30
 
 ### Added
