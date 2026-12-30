@@ -202,6 +202,8 @@ console text.
 
 - Names have 1 to 64 bytes, without control characters, quotes, backslashes or colons, and without spaces
   at the ends. A group can't be called `none`. Passwords have 1 to 256 bytes, without control characters.
+- `User` and `user` are the same name, for users and for groups: the case is only kept for display, and
+  changing only the case of a name is allowed (`AccountCollection.findTakenName`).
 - A user who is not an administrator can change their own password, mail, default group and commit dir,
   and leave a group.
 - A request never ends the session that sends it. Changing the password or the name of a user, or deleting

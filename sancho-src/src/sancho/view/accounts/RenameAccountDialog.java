@@ -28,9 +28,10 @@ class RenameAccountDialog extends AccountRequestDialog {
       String newName = this.nameText.getText();
       if (!AccountCollection.isValidName(newName)) {
          return SResources.getString("ac.error.5");
-      } else {
-         return this.accounts.getAccount(newName) != null ? format("ac.error.3", newName) : null;
       }
+
+      String taken = this.accounts.findTakenName(newName, this.name);
+      return taken != null ? format("ac.error.3", taken) : null;
    }
 
    protected String getMessage(AccountResult result) {

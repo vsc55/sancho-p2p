@@ -390,7 +390,7 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
          String prefix = "hm_" + index + "_";
          if (PreferenceLoader.loadString(prefix + "hostname").equals(this.hostname)
             && PreferenceLoader.loadInt(prefix + "port") == this.port
-            && PreferenceLoader.loadString(prefix + "username").equals(oldUsername)) {
+            && PreferenceLoader.loadString(prefix + "username").equalsIgnoreCase(oldUsername)) {
             PreferenceLoader.getPreferenceStore().setValue(prefix + "username", this.username);
             // A password that was never saved, because it is asked for each time, stays that way.
             if (!PreferenceLoader.loadBoolean(prefix + "ask_pass") && PreferenceLoader.loadString(prefix + "password").equals(oldPassword)) {

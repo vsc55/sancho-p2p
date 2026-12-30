@@ -65,9 +65,10 @@ class GroupDialog extends AccountRequestDialog {
       String name = this.nameText.getText();
       if (!AccountCollection.isValidGroupName(name)) {
          return SResources.getString("ac.error.12");
-      } else {
-         return this.accounts.getGroup(name) != null ? format("ac.error.11", name) : null;
       }
+
+      String taken = this.accounts.findTakenGroupName(name, this.group == null ? null : this.group.getName());
+      return taken != null ? format("ac.error.11", taken) : null;
    }
 
    protected String getMessage(AccountResult result) {

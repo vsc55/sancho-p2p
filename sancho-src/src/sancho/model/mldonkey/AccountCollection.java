@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Stream;
 import sancho.core.ICore;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.utility.MessageBuffer;
@@ -102,18 +103,23 @@ public class AccountCollection extends MyObservable implements IObject {
       return null;
    }
 
-   public synchronized AccountGroup[] getGroups() {
-      return this.groups;
+   // The user that already has a name, or null. "User" and "user" are the same: the case is only for
+   // display. A user can change the case of their own name, so the one being renamed does not count.
+   public synchronized String findTakenName(String name, String renamed) {
+      return findTaken(Arrays.stream(this.accounts).map(Account::getName), name, renamed);
    }
 
-   public synchronized AccountGroup getGroup(String name) {
-      for (AccountGroup group : this.groups) {
-         if (group.getName().equals(name)) {
-            return group;
-         }
-      }
+   // The same for a group.
+   public synchronized String findTakenGroupName(String name, String renamed) {
+      return findTaken(Arrays.stream(this.groups).map(AccountGroup::getName), name, renamed);
+   }
 
-      return null;
+   private static String findTaken(Stream<String> names, String name, String renamed) {
+      return names.filter(other -> other.equalsIgnoreCase(name) && (other.equals(name) || !other.equals(renamed))).findFirst().orElse(null);
+   }
+
+   public synchronized AccountGroup[] getGroups() {
+      return this.groups;
    }
 
    public void requestList() {

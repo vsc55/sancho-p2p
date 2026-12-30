@@ -122,11 +122,10 @@ class AccountDialog extends AccountRequestDialog {
          return null;
       } else if (!AccountCollection.isValidName(this.nameText.getText())) {
          return SResources.getString("ac.error.5");
-      } else if (this.accounts.getAccount(this.nameText.getText()) != null) {
-         return format("ac.error.3", this.nameText.getText());
-      } else {
-         return validatePasswords(this.passwordText, this.repeatedText);
       }
+
+      String taken = this.accounts.findTakenName(this.nameText.getText(), null);
+      return taken != null ? format("ac.error.3", taken) : validatePasswords(this.passwordText, this.repeatedText);
    }
 
    protected int sendRequest() {
