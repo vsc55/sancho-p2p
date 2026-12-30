@@ -21,7 +21,7 @@ service: it exposes no ports or routes. Its "interfaces" are:
 
 ## 4.2 MLDonkey GUI protocol
 
-TCP client, **little-endian**, version negotiated up to `42` (`MLDonkeyCore.MAX_PROTOCOL = 42`).
+TCP client, **little-endian**, version negotiated up to `43` (`MLDonkeyCore.MAX_PROTOCOL = 43`).
 
 ### 4.2.1 Framing
 
@@ -91,12 +91,13 @@ directions). **Caveat:** the `OpCodes` constants are essentially unused; the act
 | 51 | `R_CLEAN_TABLES` | prune clients/servers/files |
 | 52 / 53 | — / `R_DOWNLOADING_LIST` | file add / full list |
 | 58 | — | MLDonkey version string |
+| 60 | — | `RefusedRequest`: the core refused a request. Since protocol 43 (see §4.2.5) |
 
 #### Outgoing (GUI → core, `S_*`)
 
 | Opcode | Constant | Use |
 |---:|---|---|
-| 0 | `S_CORE_PROTOCOL` | announce GUI protocol version (42) |
+| 0 | `S_CORE_PROTOCOL` | announce GUI protocol version (43) |
 | 8 | `S_DLLINK` | **download by link** (ed2k/magnet/sig2dat/torrent) |
 | 9 | `S_REMOVE_SERVER` | remove server |
 | 13 | `S_SAVE_FILE_AS` | save as |
@@ -117,16 +118,34 @@ Examples of sends from entities (with **literals**): `File.saveFileAs` → `send
 ### 4.2.4 Authentication
 
 Login is opcode 52 with `{password, username}` during the handshake (`MLDonkeyCore.sendPassword`,
-`:480-482`). `notifyInitialized()` marks `initialized` when the core replies with options/stats; if it
+`:492-494`). `notifyInitialized()` marks `initialized` when the core replies with options/stats; if it
 never initializes, `checkIfDenied()` marks `connectionDenied`. **The password travels in clear** over
 the socket (only mitigated by the SSH tunnel).
 
 The core rejects a login with opcode 47. Since protocol 42 the message carries an `int32` (LE): the
 seconds until the core accepts logins again, or `0` if only the password was wrong.
-`MLDonkeyCore.onBadPassword` (`:198-205`) reads it only when the negotiated version is 42 or higher and
+`MLDonkeyCore.onBadPassword` (`:199-206`) reads it only when the negotiated version is 42 or higher and
 the message is long enough; a missing or negative value counts as `0`. When it is above `0`,
 `CoreFactory` shows a "temporarily locked" dialog instead of the invalid-login one, and automatic
 reconnection uses it as its countdown. With older cores the message is empty.
+
+### 4.2.5 Refused requests
+
+Since protocol 43 the core answers a refused request with opcode 60 (`RefusedRequest`):
+
+| # | Type | Content |
+|---:|---|---|
+| 1 | `int16` | opcode of the refused request |
+| 2 | `int16` | reason: `0` other, `1` no permission, `2` option that can't be changed while the core runs, `3` invalid option value |
+| 3 | `int32` | number of the item (download, server, network, client), `-1` if none |
+| 4 | string | option name, or empty |
+| 5 | string | the reason in English, ready to show |
+
+The status bar shows it for a few seconds (`StatusLine.showNotice`), translated through the `refused.*`
+keys. Sancho shows field 5 as it comes when it does not know the reason, the request or the item, so new
+reasons need no new protocol version; new fields can only be added at the end. Refusals of opcodes 25, 34
+and 37 are ignored, because Sancho sends some of those requests on its own. The core also sends the text
+to the console (opcode 19), which is all that older versions get.
 
 ---
 

@@ -42,7 +42,7 @@ Purpose: entry point, core-connection lifecycle and the protocol reader loop.
 - `MLDonkeyCore`: ctor `(Socket, user, pass, pollMode)`, `run()`, `connect()/disconnect()`, 13 getters
   `getFileCollection()/getClientCollection()/…`, `send(short[,…])`, `setActiveTab(AbstractTab)`,
   `updatePreferences()`, state `initialized()`, `semaphore()`, `isConnectionDenied()`, `getLoginLockSeconds()`, `getProtocol()`,
-  `getCoreVersion()`. `MAX_PROTOCOL = 42`.
+  `getCoreVersion()`. `MAX_PROTOCOL = 43`.
 
 **Thread model:** (1) SWT UI thread; (2) `CoreFactory` daemon connect thread; (3) `MLDonkeyCore` reader
 thread; (4) polling `Timer` thread (777 ms); + JSch's internal threads. Background threads marshal to
@@ -71,7 +71,7 @@ flowchart LR
 
 ### 3.1.3 Package `sancho.view` (UI)
 
-#### `MainWindow` (`sancho/view/MainWindow.java:58`)
+#### `MainWindow` (`sancho/view/MainWindow.java:59`)
 
 GUI root and **event loop**; `implements ShellListener, MyObserver, DisposeListener`. Builds: the menu
 bar (`MenuBar`), a navigation cool bar (`CToolBar`), a `SashForm` with a `pageContainer` in a
@@ -101,7 +101,7 @@ Subpackage `sancho.view.mainWindow`: `MenuBar` (File/View/Tools/Help menus, rebu
 | `downloadComplete/*` | Completed-download history (dialog, not a main tab) |
 
 `WebBrowserTab_win32` is deliberately disabled (32-bit COM signatures incompatible with 64-bit SWT);
-the portable `WebBrowserTab` is always used (`MainWindow.java:304-309`).
+the portable `WebBrowserTab` is always used (`MainWindow.java:305-310`).
 
 #### The JFace MVC quartet (base in `sancho.view.viewer`)
 
@@ -165,7 +165,7 @@ Why the injection and the unsigned JFace: see
   reflective `clearEditors` shim over JFace internals).
 - `WinRegPreferencePage` — Windows associations (protocols + `.torrent`), per-association status and a
   startup check; backed by `WinRegAssociations` (SWT-free registry logic) and `AssociationChecker`
-  (startup prompt from `MainWindow.java:179`).
+  (startup prompt from `MainWindow.java:180`).
 - `MLDonkeyPreferenceStore extends PreferenceStore` — **adapter** over the live `OptionCollection`.
 
 #### i18n (`SResources`)
@@ -229,7 +229,7 @@ classDiagram
 - `UtilityFactory` — picks protocol variants of wire helpers (`Addr38/34/Addr`, `Kind39/Kind`,
   `HostState21/HostState`).
 
-This lets the app talk to cores of protocol 16–42.
+This lets the app talk to cores of protocol 16–43.
 
 ### 3.2.2 Entities
 
@@ -282,7 +282,7 @@ most complex: flat result map + per-search map with `ObjectMap` and cross indexe
 | `Kind` / `Kind39` | Client locator: DIRECT (addr+port) vs FIREWALLED (hostname+md4) |
 | `HostState` / `HostState21` | State byte → `EnumHostState` + rank (queue position) |
 | `FileState` | `EnumFileState` + optional abort reason |
-| Others | `Format`/`Format_OGx`, `Query`/`SearchQuery`, `RoomMessage`, `ClientMessage`, `SearchWaiting`, `NetworkStat*` |
+| Others | `Format`/`Format_OGx`, `Query`/`SearchQuery`, `RoomMessage`, `ClientMessage`, `RefusedRequest`, `SearchWaiting`, `NetworkStat*` |
 
 ### 3.2.5 Enumerations (`sancho.model.mldonkey.enums`)
 
@@ -344,4 +344,4 @@ Opcode routing: op 46/52/53 → `FileCollection`; 15/16/18 → `ClientCollection
 (inside `asyncExec`).
 
 - _Not deducible from code:_ the exact byte layout of each opcode (only inferable from the `read*`
-  order); which specific core version each protocol number maps to (only `MAX_PROTOCOL = 42` is stated).
+  order); which specific core version each protocol number maps to (only `MAX_PROTOCOL = 43` is stated).
