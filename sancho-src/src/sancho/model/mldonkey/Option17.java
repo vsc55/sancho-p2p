@@ -33,12 +33,13 @@ public class Option17 extends Option {
       }
    }
 
+   // The core can send an option's value without its definition, so both can be missing.
    public synchronized String getDefaultValue() {
-      return this.optionDefault;
+      return this.optionDefault != null ? this.optionDefault : "";
    }
 
    public synchronized String getDescription() {
-      return this.optionHelp;
+      return this.optionHelp != null ? this.optionHelp : "";
    }
 
    public synchronized boolean isAdvanced() {
