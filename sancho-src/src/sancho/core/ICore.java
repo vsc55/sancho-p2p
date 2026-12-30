@@ -31,6 +31,8 @@ public interface ICore extends Runnable {
 
    boolean isInvalidPassword();
 
+   int getLoginLockSeconds();
+
    boolean isConnectionDenied();
 
    boolean isConnected();

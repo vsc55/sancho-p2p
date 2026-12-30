@@ -14,8 +14,7 @@ public class MLDonkeyCoreMonitor extends MLDonkeyCore {
             this.readCoreProtocol(buffer);
             break;
          case 47:
-            this.disconnect();
-            this.semaphore = true;
+            this.onBadPassword(buffer);
             break;
          case 49:
             if (!this.initialized) {
