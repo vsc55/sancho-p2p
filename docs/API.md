@@ -280,10 +280,11 @@ Not an in-app API, but **consumption** of the GitHub Releases API:
 |---|---|---|
 | Latest release (JSON) | `https://api.github.com/repos/vsc55/sancho-p2p/releases/latest` | `VersionInfo.getReleasesApiURL()` |
 | Releases page (browser) | `https://github.com/vsc55/sancho-p2p/releases` | `VersionInfo.getReleasesPage()` |
+| Home page (browser) | `https://vsc55.github.io/sancho-p2p/` | `VersionInfo.getHomePage()` |
 
 The checker (`sancho.view.utility.VersionChecker`) GETs the JSON with a `User-Agent` and `Accept:
 application/vnd.github+json`, extracts `tag_name` with a regex and **compares it by equality** with the
 current version (it does not order versions): if they differ, it reports a new version.
 
-- _Not deducible from code:_ the historical endpoints in `VersionInfo` (SourceForge, awardspace) are
-  **dead**; only the GitHub ones are live.
+- _Not deducible from code:_ the SourceForge bug tracker that is still in `VersionInfo` is
+  **dead**, and nothing uses it.

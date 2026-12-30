@@ -66,7 +66,7 @@ flowchart LR
 | `MyObservable` | Custom observable (replaces the deprecated `java.util.Observable`). `addObserver` (dedupe), `setChanged/hasChanged`, `notifyObservers([arg[,flags]])`: fires only if `changed`, snapshots under lock, iterates in **reverse order** (`MyObservable.java`) |
 | `MyObserver` | Interface: `update(MyObservable observable, Object arg, int flags)` — the extra **`int flags`** carries the change code |
 | `ObjectMap` (extends `MyObservable`) | Observable set with deltas. Constants `ADDED=0/UPDATED=1/REMOVED=2`; main map `HashMap` or `WeakHashMap`; side-maps `WeakHashMap` populated only if observed; `getAndClear{Added,Removed,Updated}` drains them |
-| `VersionInfo` | Static info: `getName()`→`"sancho"`, `getVersion()` (from `version.properties`, fallback `0.9.4-dev`), `getOSPlatform()`, `getSWTPlatform()`, `hasTray()` (win32/fox/gtk), `getHomeDirectory()`, GitHub Releases URLs. Old endpoints (SourceForge/awardspace/email) **dead** |
+| `VersionInfo` | Static info: `getName()`→`"sancho"`, `getVersion()` (from `version.properties`, fallback `0.9.4-dev`), `getOSPlatform()`, `getSWTPlatform()`, `hasTray()` (win32/fox/gtk), `getHomeDirectory()`, home page and GitHub Releases URLs. The old SourceForge bug tracker is **dead** |
 | `SwissArmy` | Static grab-bag: human-readable sizes (`calcStringSize`, `stringSizeToLong` with a TB-overflow fix), times, rates/percents, link regexes (`parseLinks`), `replaceEnvVars` (`%VAR%`), MD4 hex, process spawning (`execInThread`), link sending (`sendLink`/`sfdl2ed2k`), and the **`disableUTF8`** flag (hidden console-decoding switch — keep it; see project memory) |
 
 ### 3.1.3 Package `sancho.view` (UI)

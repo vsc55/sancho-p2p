@@ -65,11 +65,7 @@ public class VersionInfo {
    }
 
    public static String getHomePage() {
-      return "http://sancho-gui.sourceforge.net";
-   }
-
-   public static String getHomePage2() {
-      return "http://sancho.awardspace.com";
+      return "https://vsc55.github.io/sancho-p2p/";
    }
 
    // Update check targets this fork's GitHub releases over HTTPS. The original
@@ -88,10 +84,6 @@ public class VersionInfo {
 
    public static String getOSPlatform() {
       return System.getProperty("os.name").startsWith("Windows") ? "Windows" : System.getProperty("os.name");
-   }
-
-   public static String getShortHomePage() {
-      return getHomePage2();
    }
 
    public static boolean isGNU() {
