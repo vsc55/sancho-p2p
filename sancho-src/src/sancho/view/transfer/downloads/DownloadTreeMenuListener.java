@@ -35,6 +35,7 @@ import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.Scale;
 import org.eclipse.swt.widgets.Shell;
 import sancho.core.Sancho;
+import sancho.model.mldonkey.AccountCollection;
 import sancho.model.mldonkey.Client;
 import sancho.model.mldonkey.File;
 import sancho.model.mldonkey.enums.EnumFileState;
@@ -43,6 +44,7 @@ import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.model.mldonkey.enums.EnumPriority;
 import sancho.utility.SwissArmy;
 import sancho.utility.VersionInfo;
+import sancho.view.accounts.FileOwnerDialog;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.transfer.ClientDetailDialog;
 import sancho.view.transfer.FileClient;
@@ -325,11 +327,15 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
       }
 
       if (this.selectedFile != null && this.gView.getCore().getProtocol() > 40) {
-         MyMenuManager userGroupMenu = new MyMenuManager(SResources.getString("m.d.userGroup"));
-         userGroupMenu.setImageString("user");
-         userGroupMenu.add(new ChownAction());
-         userGroupMenu.add(new ChgrpAction());
-         menu.add(userGroupMenu);
+         if (AccountCollection.isSupported(this.gView.getCore())) {
+            menu.add(new FileOwnerAction());
+         } else {
+            MyMenuManager userGroupMenu = new MyMenuManager(SResources.getString("m.d.userGroup"));
+            userGroupMenu.setImageString("user");
+            userGroupMenu.add(new ChownAction());
+            userGroupMenu.add(new ChgrpAction());
+            menu.add(userGroupMenu);
+         }
       }
 
       if (this.selectedFile != null) {
@@ -453,6 +459,9 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
          InputDialog dialog = new InputDialog(gView.getShell(), "chgrp", "chgrp", "", null);
          dialog.open();
          String group = dialog.getValue();
+         if (group == null) {
+            return;
+         }
 
          for (int i = 0; i < selectedObjects.size(); i++) {
             File file = (File)selectedObjects.get(i);
@@ -472,11 +481,35 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
          InputDialog dialog = new InputDialog(gView.getShell(), "chown", "chown", "", null);
          dialog.open();
          String owner = dialog.getValue();
+         if (owner == null) {
+            return;
+         }
 
          for (int i = 0; i < selectedObjects.size(); i++) {
             File file = (File)selectedObjects.get(i);
             file.chown(owner);
          }
+      }
+   }
+
+   // Menu action: chooses the owner and the group of the selected files from the lists of the core.
+   private class FileOwnerAction extends Action {
+      private final AccountCollection accounts = gView.getCore().getAccountCollection();
+      private final List<File> files = new ArrayList<>();
+
+      public FileOwnerAction() {
+         super(SResources.getString("ac.fileOwner") + "...");
+         this.setImageDescriptor(SResources.getImageDescriptor("user"));
+
+         for (Object selected : selectedObjects) {
+            this.files.add((File)selected);
+         }
+
+         this.setEnabled(FileOwnerDialog.canChange(this.accounts, this.files));
+      }
+
+      public void run() {
+         new FileOwnerDialog(gView.getShell(), this.accounts, this.files).open();
       }
    }
 

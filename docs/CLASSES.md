@@ -42,7 +42,7 @@ Purpose: entry point, core-connection lifecycle and the protocol reader loop.
 - `MLDonkeyCore`: ctor `(Socket, user, pass, pollMode)`, `run()`, `connect()/disconnect()`, 13 getters
   `getFileCollection()/getClientCollection()/…`, `send(short[,…])`, `setActiveTab(AbstractTab)`,
   `updatePreferences()`, state `initialized()`, `semaphore()`, `isConnectionDenied()`, `getLoginLockSeconds()`, `getProtocol()`,
-  `getCoreVersion()`. `MAX_PROTOCOL = 43`.
+  `getCoreVersion()`. `MAX_PROTOCOL = 44`.
 
 **Thread model:** (1) SWT UI thread; (2) `CoreFactory` daemon connect thread; (3) `MLDonkeyCore` reader
 thread; (4) polling `Timer` thread (777 ms); + JSch's internal threads. Background threads marshal to
@@ -168,6 +168,16 @@ Why the injection and the unsigned JFace: see
   (startup prompt from `MainWindow.java:180`).
 - `MLDonkeyPreferenceStore extends PreferenceStore` — **adapter** over the live `OptionCollection`.
 
+#### Users and groups (`sancho.view.accounts`)
+
+`AccountsDialog` (*Tools → Users and groups*, enabled from protocol 44) lists the users and groups of the
+core and closes when the connection is lost. Each change has its own window over `AccountRequestDialog`,
+which stays open until the core answers so that a refused request can be corrected: `AccountDialog`,
+`PasswordDialog`, `RenameAccountDialog`, `DeleteAccountDialog` and `GroupDialog`.
+`FileOwnerDialog` is the *Owner and group* entry of the menu of a download, and chooses from the same
+lists. Protocol:
+[API §4.2.6](API.md#426-users-and-groups).
+
 #### i18n (`SResources`)
 
 Single string/image registry. `getString(key)` (returns the key on a miss); registry populated in a
@@ -229,7 +239,7 @@ classDiagram
 - `UtilityFactory` — picks protocol variants of wire helpers (`Addr38/34/Addr`, `Kind39/Kind`,
   `HostState21/HostState`).
 
-This lets the app talk to cores of protocol 16–43.
+This lets the app talk to cores of protocol 16–44.
 
 ### 3.2.2 Entities
 
@@ -270,6 +280,10 @@ Concrete collections: `FileCollection`, `ClientCollection`, `ServerCollection`, 
 most complex: flat result map + per-search map with `ObjectMap` and cross indexes), `RoomCollection`,
 `UserCollection`, `SharedFileCollection`, `NetworkCollection`, `OptionCollection`,
 `DefineSearchesCollection`.
+
+`AccountCollection` does not follow the pattern: it holds the users and groups of the core itself
+(`Account`, `AccountGroup`; `User` is a user of a server or room). The core sends the whole list each time,
+and each change is answered with an `AccountResult`, which reaches the observers as the argument.
 
 ### 3.2.4 Wire DTOs (`sancho.model.mldonkey.utility`)
 
@@ -344,4 +358,4 @@ Opcode routing: op 46/52/53 → `FileCollection`; 15/16/18 → `ClientCollection
 (inside `asyncExec`).
 
 - _Not deducible from code:_ the exact byte layout of each opcode (only inferable from the `read*`
-  order); which specific core version each protocol number maps to (only `MAX_PROTOCOL = 43` is stated).
+  order); which specific core version each protocol number maps to (only `MAX_PROTOCOL = 44` is stated).

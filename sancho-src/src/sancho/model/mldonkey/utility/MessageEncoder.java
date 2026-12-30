@@ -83,7 +83,9 @@ public class MessageEncoder {
       this.header = this.toBytes(Short.valueOf(this.opCode), this.header, 4);
    }
 
-   public void send(short opCode, Object[] args) throws IOException {
+   // Synchronized because the interface and the timer of the core send from different threads, and a
+   // message is built in fields of this object.
+   public synchronized void send(short opCode, Object[] args) throws IOException {
       this.opCode = opCode;
       this.length = 2;
       this.baOutputStream.reset();
@@ -131,7 +133,7 @@ public class MessageEncoder {
       return buffer;
    }
 
-   public void write() throws IOException {
+   private void write() throws IOException {
       if (this.bOutputStream == null) {
          this.bOutputStream = new BufferedOutputStream(this.socket.getOutputStream());
       }

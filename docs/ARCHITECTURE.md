@@ -59,10 +59,10 @@ flowchart TB
   (monitor mode); `ICore` (contract). Detail in [CLASSES.md §3.1.1](CLASSES.md#311-package-sanchocore).
 
 - **Model & protocol (`sancho.model.mldonkey`)** — entities (`File`, `Client`, `Server`, `Result`,
-  `Room`, `User`, `Network`, `SharedFile`) and observable collections (`ACollection_Int` + subclasses).
+  `Room`, `User`, `Network`, `SharedFile`, `Account`) and observable collections (`ACollection_Int` + subclasses).
   A `utility` subpackage holds the wire format (`MessageBuffer`, `MessageEncoder`, `OpCodes`) and an
   `enums` subpackage. Two **protocol-version factories** (`CollectionFactory`, `UtilityFactory`) let it
-  talk to cores of protocol 16–43. Detail in [CLASSES.md §3.2](CLASSES.md#32-data-model).
+  talk to cores of protocol 16–44. Detail in [CLASSES.md §3.2](CLASSES.md#32-data-model).
 
 - **UI (`sancho.view`)** — `MainWindow` (root + event loop), one tab per feature (all extend
   `AbstractTab`), and the **JFace MVC quartet** repeated per table/tree: _View + ContentProvider +
@@ -166,7 +166,7 @@ sequenceDiagram
     M->>CF: interactiveConnect()
     CF->>K: optional SSH tunnel, then new Socket(host,port)
     CF->>Core: new MLDonkeyCore(socket,...); start reader thread
-    Core->>K: send GUI protocol version (op 0 = 43)
+    Core->>K: send GUI protocol version (op 0 = 44)
     K-->>Core: core protocol
     Core->>K: password (op 52); interested-in-sources; get-version
     Note over Core: build CollectionFactory; start 777ms Timer
@@ -176,8 +176,8 @@ sequenceDiagram
 ### 2.6.3 Handshake and message loop
 
 Source: `MLDonkeyCore.run()` (`:428-464`) and `readCoreProtocol` (`:246-263`): the reader thread sends
-the GUI protocol version (op 0 = 43), the core replies with its protocol, `activeProtocol =
-min(coreProtocol, 43)` is fixed, password/interested/get-version are sent, the `CollectionFactory` is
+the GUI protocol version (op 0 = 44), the core replies with its protocol, `activeProtocol =
+min(coreProtocol, 44)` is fixed, password/interested/get-version are sent, the `CollectionFactory` is
 built and the 777 ms `Timer` starts. Then it loops `opcode = messageBuffer.readMessage();
 processMessage(opcode, messageBuffer)` while `connected`. See
 [API.md §Protocol](API.md#42-mldonkey-gui-protocol).

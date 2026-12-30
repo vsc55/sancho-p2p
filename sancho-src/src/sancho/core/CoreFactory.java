@@ -365,6 +365,43 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
       this.password = password;
    }
 
+   // The connected user changed their own name or password (null: not changed). The connection goes on,
+   // but the next one needs the new values, so they also go to the saved hosts that used the old ones.
+   public void changeLogin(final String newUsername, final String newPassword) {
+      final String oldUsername = this.username;
+      final String oldPassword = this.password;
+      if (newUsername != null) {
+         this.username = newUsername;
+      }
+
+      if (newPassword != null) {
+         this.password = newPassword;
+      }
+
+      this.display.asyncExec(new Runnable() {
+         public void run() {
+            CoreFactory.this.changeSavedLogins(oldUsername, oldPassword);
+         }
+      });
+   }
+
+   private void changeSavedLogins(String oldUsername, String oldPassword) {
+      for (int index = 0; PreferenceLoader.contains("hm_" + index + "_hostname"); index++) {
+         String prefix = "hm_" + index + "_";
+         if (PreferenceLoader.loadString(prefix + "hostname").equals(this.hostname)
+            && PreferenceLoader.loadInt(prefix + "port") == this.port
+            && PreferenceLoader.loadString(prefix + "username").equalsIgnoreCase(oldUsername)) {
+            PreferenceLoader.getPreferenceStore().setValue(prefix + "username", this.username);
+            // A password that was never saved, because it is asked for each time, stays that way.
+            if (!PreferenceLoader.loadBoolean(prefix + "ask_pass") && PreferenceLoader.loadString(prefix + "password").equals(oldPassword)) {
+               PreferenceLoader.getPreferenceStore().setValue(prefix + "password", this.password);
+            }
+         }
+      }
+
+      PreferenceLoader.saveStore();
+   }
+
    private boolean setupWizard() {
       this.brc = false;
       this.irc = 0;

@@ -1,5 +1,6 @@
 package sancho.core;
 
+import sancho.model.mldonkey.AccountCollection;
 import sancho.model.mldonkey.ClientCollection;
 import sancho.model.mldonkey.ClientStats;
 import sancho.model.mldonkey.CollectionFactory;
@@ -44,6 +45,8 @@ public interface ICore extends Runnable {
    String getCoreVersion();
 
    String getLastMessage();
+
+   AccountCollection getAccountCollection();
 
    ClientCollection getClientCollection();
 

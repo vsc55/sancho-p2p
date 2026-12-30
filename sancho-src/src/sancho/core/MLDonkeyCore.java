@@ -6,6 +6,7 @@ import java.net.Socket;
 import java.net.SocketException;
 import java.util.Timer;
 import java.util.TimerTask;
+import sancho.model.mldonkey.AccountCollection;
 import sancho.model.mldonkey.ClientCollection;
 import sancho.model.mldonkey.ClientStats;
 import sancho.model.mldonkey.CollectionFactory;
@@ -32,7 +33,7 @@ import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.AbstractTab;
 
 public class MLDonkeyCore extends MyObservable implements ICore {
-   protected static final int MAX_PROTOCOL = 43;
+   protected static final int MAX_PROTOCOL = 44;
    protected int activeProtocol;
    protected AbstractTab activeTab;
    protected CollectionFactory collectionFactory;
@@ -94,6 +95,10 @@ public class MLDonkeyCore extends MyObservable implements ICore {
    protected void enablePollMode() {
       Object[] args = new Object[]{Short.valueOf((short)1), Integer.valueOf(1), Byte.valueOf((byte)1)};
       this.send((short)47, args);
+   }
+
+   public synchronized AccountCollection getAccountCollection() {
+      return this.getCollectionFactory().getAccountCollection();
    }
 
    public synchronized ClientCollection getClientCollection() {
@@ -259,6 +264,11 @@ public class MLDonkeyCore extends MyObservable implements ICore {
       this.sendInterestedInSources();
       this.sendGetVersion();
       this.collectionFactory = CollectionFactory.getFactory(this.activeProtocol, this);
+      // The menu of a download needs the users before their window is opened.
+      if (AccountCollection.isSupported(this)) {
+         this.getAccountCollection().requestList();
+      }
+
       this.startTimer();
    }
 
@@ -416,6 +426,12 @@ public class MLDonkeyCore extends MyObservable implements ICore {
             break;
          case 60:
             this.onRequestRefused(buffer);
+            break;
+         case 61:
+            this.getAccountCollection().read(buffer);
+            break;
+         case 62:
+            this.getAccountCollection().readResult(buffer);
       }
    }
 
