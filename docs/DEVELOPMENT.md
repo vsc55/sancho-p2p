@@ -215,6 +215,9 @@ run as artifacts (`packages-<os>`, kept 14 days) instead. A manual `workflow_dis
 **Publishing a release:** bump `<version>` in `pom.xml`, turn `## [Unreleased]` in `CHANGELOG.md` into
 `## [x.y.z] — date`, commit, `git tag x.y.z`, push branch + tag → triggers `release.yml`.
 
+**Issue forms:** `.github/ISSUE_TEMPLATE/` has the forms that GitHub shows for a new issue. The error window of
+Sancho opens `bug_report.yml` by its name, so do not rename that file.
+
 ### 5.3.6 How to add new functionality
 
 **Add a new table/view (the most common case):** replicate the **MVC quartet** (see

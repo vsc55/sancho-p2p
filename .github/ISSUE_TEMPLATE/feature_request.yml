@@ -1,0 +1,26 @@
+name: Suggestion
+description: An idea to improve Sancho
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or Spanish. This page is public.
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do?
+      description: Explain what you need and why it is difficult or impossible now.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How would you like it to work?
+      description: You can drag pictures here.
+  - type: input
+    id: version
+    attributes:
+      label: Sancho version
+      description: It is in *Help → About*.
+      placeholder: 0.9.18

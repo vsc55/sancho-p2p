@@ -1,0 +1,75 @@
+# The error window of Sancho opens this form by its file name (BugDialog.java).
+name: Bug report
+description: Something in Sancho fails or does not do what it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or Spanish.
+
+        **This report is public.** Do not attach `sancho.pref`, which can have your passwords, and check that texts and pictures do not show addresses, names or files that you want to keep private.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: Say also what you expected. You can drag pictures here.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be repeated?
+      placeholder: |
+        1. Open the Transfers tab
+        2. Right-click a download
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Sancho version
+      description: It is in *Help → About*. If you can, try the [latest release](https://github.com/vsc55/sancho-p2p/releases/latest) first.
+      placeholder: 0.9.18
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows
+        - Linux
+        - macOS
+    validations:
+      required: true
+  - type: input
+    id: system-version
+    attributes:
+      label: System version
+      placeholder: Windows 11, Debian 13, macOS 26...
+  - type: dropdown
+    id: package
+    attributes:
+      label: How did you install Sancho?
+      options:
+        - Windows installer (.msi)
+        - Windows portable (.zip)
+        - .deb package
+        - .rpm package
+        - macOS package (.dmg)
+        - .jar with my own Java
+        - Built from source
+  - type: input
+    id: core
+    attributes:
+      label: MLDonkey version and protocol
+      description: When you are connected, they are at the end of the status bar, after "Connected".
+      placeholder: 3.2.1 | 41
+  - type: textarea
+    id: error
+    attributes:
+      label: Error text
+      description: If Sancho showed an error window, paste its text here, from the line "PLEASE INCLUDE ALL OF THE FOLLOWING" to the end.
+      render: text
