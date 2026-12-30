@@ -8,6 +8,7 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import sancho.model.mldonkey.AccountCollection;
 import sancho.model.mldonkey.AccountGroup;
+import sancho.model.mldonkey.AccountResult;
 import sancho.view.utility.SResources;
 
 /** Adds, edits, renames or deletes a group. */
@@ -67,6 +68,10 @@ class GroupDialog extends AccountRequestDialog {
       } else {
          return this.accounts.getGroup(name) != null ? format("ac.error.11", name) : null;
       }
+   }
+
+   protected String getMessage(AccountResult result) {
+      return result.getCode() == AccountResult.GROUP_EXISTS ? format("ac.error.11", this.nameText.getText()) : super.getMessage(result);
    }
 
    protected int sendRequest() {

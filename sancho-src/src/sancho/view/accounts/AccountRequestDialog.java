@@ -117,9 +117,14 @@ abstract class AccountRequestDialog extends Dialog implements MyObserver {
             super.okPressed();
          } else {
             this.getButton(IDialogConstants.OK_ID).setEnabled(true);
-            this.showMessage(result.getMessage());
+            this.showMessage(this.getMessage(result));
          }
       }
+   }
+
+   // The core names the user or group of the request, which is not always the one the problem is about.
+   protected String getMessage(AccountResult result) {
+      return result.getMessage();
    }
 
    private void showMessage(String text) {

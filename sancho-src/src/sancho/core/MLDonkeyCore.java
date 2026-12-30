@@ -264,6 +264,11 @@ public class MLDonkeyCore extends MyObservable implements ICore {
       this.sendInterestedInSources();
       this.sendGetVersion();
       this.collectionFactory = CollectionFactory.getFactory(this.activeProtocol, this);
+      // The menu of a download needs the users before their window is opened.
+      if (AccountCollection.isSupported(this)) {
+         this.getAccountCollection().requestList();
+      }
+
       this.startTimer();
    }
 

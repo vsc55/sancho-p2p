@@ -19,7 +19,7 @@ public class AccountCollection extends MyObservable implements IObject {
    private static final int MIN_PROTOCOL = 44;
    private static final int MAX_NAME_BYTES = 64;
    private static final int MAX_PASSWORD_BYTES = 256;
-   private static final String NO_GROUP = "none";
+   public static final String NO_GROUP = "none";
    private final ICore core;
    private boolean manager;
    private String ownName = "";
@@ -185,7 +185,12 @@ public class AccountCollection extends MyObservable implements IObject {
    }
 
    public static boolean isValidGroupName(String name) {
-      return isValidName(name) && !name.equals(NO_GROUP);
+      return isValidName(name) && !isNoGroup(name);
+   }
+
+   // How the core names the group of a file that has none.
+   public static boolean isNoGroup(String name) {
+      return name.isEmpty() || name.equalsIgnoreCase(NO_GROUP);
    }
 
    public static boolean isValidPassword(String password) {

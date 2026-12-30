@@ -20,11 +20,17 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   protocol 44; with older cores the menu entry is disabled and everything else works as before.
   Passwords travel to the core unencrypted, as they already did at login. The new texts are in English
   and Spanish.
+- **Choose the owner and the group of a download from a list.** With a core that speaks protocol 44, the
+  menu of a download has one entry, *Owner and group*, with the users and groups of the core, instead of
+  typing the names for *chown* and *chgrp*. It only offers the changes that the core accepts, and works
+  with several downloads at once.
 
 ### Fixed
 
 - **Two messages to the core could get mixed.** The window and the internal timer of Sancho can send at
   the same moment, and then the core received a broken message. Now they are sent one after the other.
+- **Cancelling *chown* or *chgrp* in the menu of a download still sent the command,** with
+  the name "null". The core normally refused it.
 
 ## [0.9.16] — 2026-12-30
 

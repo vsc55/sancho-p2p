@@ -5,6 +5,8 @@ import sancho.view.utility.SResources;
 
 /** The answer of the core to one request of {@link AccountCollection} (opcode 62). */
 public class AccountResult {
+   public static final int USER_EXISTS = 3;
+   public static final int GROUP_EXISTS = 11;
    private static final int DONE = 0;
    private static final int VALUE_NOT_VALID = 16;
    private static final int DONE_NOT_SAVED = 18;
@@ -24,6 +26,10 @@ public class AccountResult {
 
    public int getRequest() {
       return this.request;
+   }
+
+   public int getCode() {
+      return this.code;
    }
 
    public boolean isDone() {

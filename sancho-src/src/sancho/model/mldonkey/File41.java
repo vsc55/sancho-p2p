@@ -19,15 +19,25 @@ public class File41 extends File36 {
    }
 
    public void chown(String user) {
-      String command = "chown \"" + user + "\" " + this.getId();
+      String command = "chown " + quote(user) + " " + this.getId();
       this.core.send((short)29, command);
       this.core.send((short)37, Integer.valueOf(this.getId()));
    }
 
    public void chgrp(String group) {
-      String command = "chgrp \"" + group + "\" " + this.getId();
+      String command = "chgrp " + quote(group) + " " + this.getId();
       this.core.send((short)29, command);
       this.core.send((short)37, Integer.valueOf(this.getId()));
+   }
+
+   // A command cannot carry a name with both kinds of quotes: the core has no way to escape them.
+   public static boolean isCommandArgument(String name) {
+      return name.indexOf('"') < 0 || name.indexOf('\'') < 0;
+   }
+
+   private static String quote(String name) {
+      char mark = name.indexOf('"') < 0 ? '"' : '\'';
+      return mark + name + mark;
    }
 
    public synchronized String getUser() {

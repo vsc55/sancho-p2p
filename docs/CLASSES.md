@@ -173,7 +173,9 @@ Why the injection and the unsigned JFace: see
 `AccountsDialog` (*Tools → Users and groups*, enabled from protocol 44) lists the users and groups of the
 core and closes when the connection is lost. Each change has its own window over `AccountRequestDialog`,
 which stays open until the core answers so that a refused request can be corrected: `AccountDialog`,
-`PasswordDialog`, `RenameAccountDialog`, `DeleteAccountDialog` and `GroupDialog`. Protocol:
+`PasswordDialog`, `RenameAccountDialog`, `DeleteAccountDialog` and `GroupDialog`.
+`FileOwnerDialog` is the *Owner and group* entry of the menu of a download, and chooses from the same
+lists. Protocol:
 [API §4.2.6](API.md#426-users-and-groups).
 
 #### i18n (`SResources`)

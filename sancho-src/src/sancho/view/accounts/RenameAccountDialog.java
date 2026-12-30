@@ -5,6 +5,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import sancho.model.mldonkey.AccountCollection;
+import sancho.model.mldonkey.AccountResult;
 import sancho.view.utility.SResources;
 
 /** Gives a new name to a user. */
@@ -30,6 +31,10 @@ class RenameAccountDialog extends AccountRequestDialog {
       } else {
          return this.accounts.getAccount(newName) != null ? format("ac.error.3", newName) : null;
       }
+   }
+
+   protected String getMessage(AccountResult result) {
+      return result.getCode() == AccountResult.USER_EXISTS ? format("ac.error.3", this.nameText.getText()) : super.getMessage(result);
    }
 
    protected int sendRequest() {

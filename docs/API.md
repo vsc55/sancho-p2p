@@ -174,7 +174,7 @@ goes empty.
 **Opcode 61, the list:**
 
 1. `bool`: whether you can manage users. If not, the lists only have your own user and groups, and the
-   counts are `-1`.
+   counts of the groups are `-1`.
 2. string: your own user name.
 3. List of users: name, `bool` administrator, `bool` built in, list of groups, default group, mail,
    commit dir, `int32` maximum downloads, `int32` downloads.
@@ -208,6 +208,12 @@ console text.
   them, ends their other sessions.
 - When you change your own name or password, `CoreFactory.changeLogin` keeps the new one for reconnecting
   and updates the saved hosts that used the old one.
+- The core sends the list to those who asked for it, so `MLDonkeyCore` asks for it right after the login.
+- The owner and the group of a download still change with the console commands `chown` and `chgrp`
+  (`File41`), followed by opcode 37 to get the file again. `FileOwnerDialog` only offers what the core
+  accepts: only an administrator can change the owner, an administrator or the owner can change the
+  group, and the group has to be one of the groups of the owner. The commands can't escape quotes, so a
+  name with both kinds of quotes is not offered.
 - **The passwords travel in clear**, as in the login (§4.2.4).
 
 ---
