@@ -1,0 +1,64 @@
+# Everyday use
+
+The buttons at the top change between the sections of Sancho. You can also press `Ctrl+1` to `Ctrl+9`.
+Most of the actions are in the menu that opens when you **right-click** a row.
+
+| Section | What it has |
+|---|---|
+| Transfers | Downloads, where they come from, and who is downloading from you |
+| Search | Searches and their results |
+| Servers | The servers the core knows, and their users |
+| Shares | The files you share |
+| Console | The text console of the core |
+| Statistics | Speed graphs and numbers for each network |
+| Friends | Your friends, their files and private messages |
+| Rooms | Chat rooms |
+| WebBrowser | A web browser inside Sancho |
+
+## Downloads
+
+![The list of downloads](../img/transfers.png)
+
+Right-click one or more downloads to pause, resume or cancel them, change their priority, rename them or
+see their details. If your core does not move the finished downloads to their final folder by itself,
+*Commit selected* does it.
+
+To choose the columns, right-click the title of the list (*Downloads*) and open *Column Selector*.
+
+### Add a download
+
+- **From a link:** *File → Input link*, and paste an `ed2k`, `magnet` or `sig2dat` link, or the address of
+  a `.torrent` file.
+- **From a file:** *File → Load .torrent files*, or `Ctrl+T`.
+- **From the web browser:** see [Links and .torrent files](links.md).
+- **From a search:** double-click a result.
+
+*Tools → Download history* lists the downloads that are already complete.
+
+## Search
+
+![The search section](../img/search.png)
+
+Type the words, choose the network and press *Search!*. Words can be combined with `AND`, `OR` and
+`ANDNOT`. The *Advanced* and *Audio* tabs have more filters.
+
+## Servers
+
+Right-click a server to connect to it, disconnect, remove it or mark it as preferred.
+
+*Add server.met* gets a list of servers from an address. There is no address by default: type one you
+trust. Sancho remembers the last one.
+
+## Console
+
+![The console, with an error in orange and a warning in yellow](../img/console.png)
+
+You can type any MLDonkey command here; `?` lists them. Lines where the core refuses something or reports
+an error are orange, and its warnings, such as a full disk, are yellow. You can change both colors in
+*Tools → Preferences → sancho: Display*.
+
+## When the core refuses something
+
+If you are not allowed to do something, or an option has an invalid value, the status bar at the bottom
+shows it for a few seconds. This needs a core with GUI protocol 43 or newer. With older ones, look in the
+console.

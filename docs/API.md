@@ -1,6 +1,6 @@
 # API, protocol and external interfaces
 
-[← Index](README.md) · [Architecture](ARCHITECTURE.md) · [Classes](CLASSES.md) · [Development](DEVELOPMENT.md)
+[← Overview](OVERVIEW.md) · [Architecture](ARCHITECTURE.md) · [Classes](CLASSES.md) · [Development](DEVELOPMENT.md)
 
 ---
 
@@ -12,7 +12,7 @@ service: it exposes no ports or routes. Its "interfaces" are:
 1. The **binary MLDonkey GUI protocol** it speaks as a _client_ to the core (TCP).
 2. The **command-line arguments**.
 3. Two **outbound HTTP calls** to GitHub (update check).
-4. The **Windows registry import** (associations), documented in `../README.md`.
+4. The **Windows registry import** (associations), explained in the [guide](guide/links.md).
 
 - _Not deducible from code:_ no formal MLDonkey protocol spec lives in this tree; each opcode's layout
   is only inferable from the **order of `read*`/`send` calls**.
@@ -36,10 +36,10 @@ flowchart LR
     W["MessageEncoder.send(opcode, args)"] -.writes.-> Msg
 ```
 
-- **Reading** — `MessageBuffer.readMessage()` (`sancho/model/mldonkey/utility/MessageBuffer.java:220`)
+- **Reading** — `MessageBuffer.readMessage()` (`sancho/model/mldonkey/utility/MessageBuffer.java`)
   reads the 4-byte length (LE), loads the payload and returns the `getUInt16()` opcode; a cursor walks
   the array.
-- **Writing** — `MessageEncoder.send(opCode, Object[] args)` (`.../utility/MessageEncoder.java:86`)
+- **Writing** — `MessageEncoder.send(opCode, Object[] args)` (`.../utility/MessageEncoder.java`)
   serializes into a `ByteArrayOutputStream`, prepends the 6-byte header `[int32 len][int16 opcode]` and
   flushes to the socket.
 
@@ -114,19 +114,18 @@ directions). **Caveat:** the `OpCodes` constants are essentially unused; the act
 | 69–78 | — | manage users and groups. Since protocol 44 (see §4.2.6) |
 
 Examples of sends from entities (with **literals**): `File.saveFileAs` → `send((short)13,…)`
-(`File.java:1005`); `Server.setState` maps to 22/9/21 (`Server.java:353`); `FileCollection.dllink` →
-`send((short)8, link)` (`FileCollection.java:121`).
+(`File.java`); `Server.setState` maps to 22/9/21 (`Server.java`); `FileCollection.dllink` →
+`send((short)8, link)` (`FileCollection.java`).
 
 ### 4.2.4 Authentication
 
-Login is opcode 52 with `{password, username}` during the handshake (`MLDonkeyCore.sendPassword`,
-`:492-494`). `notifyInitialized()` marks `initialized` when the core replies with options/stats; if it
+Login is opcode 52 with `{password, username}` during the handshake (`MLDonkeyCore.sendPassword`). `notifyInitialized()` marks `initialized` when the core replies with options/stats; if it
 never initializes, `checkIfDenied()` marks `connectionDenied`. **The password travels in clear** over
 the socket (only mitigated by the SSH tunnel).
 
 The core rejects a login with opcode 47. Since protocol 42 the message carries an `int32` (LE): the
 seconds until the core accepts logins again, or `0` if only the password was wrong.
-`MLDonkeyCore.onBadPassword` (`:199-206`) reads it only when the negotiated version is 42 or higher and
+`MLDonkeyCore.onBadPassword` reads it only when the negotiated version is 42 or higher and
 the message is long enough; a missing or negative value counts as `0`. When it is above `0`,
 `CoreFactory` shows a "temporarily locked" dialog instead of the invalid-login one, and automatic
 reconnection uses it as its countdown. With older cores the message is empty.
@@ -224,11 +223,11 @@ console text.
 
 ## 4.3 Command-line arguments
 
-Parsed in `sancho.core.Sancho` (`main`→`parseArgs`, `Sancho.java:239-249`). Flags accept a `-x` **or**
-`/x` prefix (`argCheck`, `:58-64`). A bare non-flag argument is treated as a **link** to send to the
-core (`:245`).
+Parsed in `sancho.core.Sancho` (`main`→`parseArgs`, `Sancho.java`). Flags accept a `-x` **or**
+`/x` prefix (`argCheck`). A bare non-flag argument is treated as a **link** to send to the
+core.
 
-### Value flags (`parseDouble`, `:273-309`)
+### Value flags (`parseDouble`)
 
 | Flag | Value | Effect |
 |---|---|---|
@@ -241,7 +240,7 @@ core (`:245`).
 | `-u` / `-U` | `<user>` | Username |
 | `-p` / `-P` | `<password>` | Password |
 
-### Boolean flags (`parseSingle`, `:311-341`)
+### Boolean flags (`parseSingle`)
 
 | Flag | Effect |
 |---|---|
@@ -269,8 +268,7 @@ sancho -l "ed2k://|file|example.iso|123456|ABCDEF...|/"
 # This is how the Windows associations invoke it:  sancho.exe -l "%1"
 ```
 
-When links are passed, the app enters **automated mode**: connect, send, exit (`Sancho.java:208-213`,
-`:66-78`).
+When links are passed, the app enters **automated mode**: connect, send, exit (`Sancho.java`).
 
 ---
 
@@ -280,8 +278,8 @@ Not an in-app API, but **consumption** of the GitHub Releases API:
 
 | Use | URL | Source |
 |---|---|---|
-| Latest release (JSON) | `https://api.github.com/repos/vsc55/sancho-p2p/releases/latest` | `VersionInfo.getReleasesApiURL()` (`:77-79`) |
-| Releases page (browser) | `https://github.com/vsc55/sancho-p2p/releases` | `VersionInfo.getReleasesPage()` (`:81-83`) |
+| Latest release (JSON) | `https://api.github.com/repos/vsc55/sancho-p2p/releases/latest` | `VersionInfo.getReleasesApiURL()` |
+| Releases page (browser) | `https://github.com/vsc55/sancho-p2p/releases` | `VersionInfo.getReleasesPage()` |
 
 The checker (`sancho.view.utility.VersionChecker`) GETs the JSON with a `User-Agent` and `Accept:
 application/vnd.github+json`, extracts `tag_name` with a regex and **compares it by equality** with the

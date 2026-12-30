@@ -10,3 +10,7 @@ target/
 cp*.txt
 
 /sancho-0.9.4-59/
+
+# Documentation site (MkDocs)
+__pycache__/
+/site/

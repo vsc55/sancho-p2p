@@ -10,6 +10,10 @@ on:
     paths-ignore:
       - '**.md'
       - 'appimage/**'
+      - 'docs/**'
+      - 'mkdocs.yml'
+      - 'tools/docs/**'
+      - '.github/workflows/docs.yml'
   pull_request:
     branches: [main]
   workflow_dispatch:

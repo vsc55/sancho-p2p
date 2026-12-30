@@ -10,7 +10,12 @@
 **Sancho** is a Java/SWT desktop GUI for the **MLDonkey** peer-to-peer client
 (eDonkey2000, Kademlia, BitTorrent and more), originally developed by
 Rutger M. Ovidius in the mid-2000s. It monitors and controls an MLDonkey core:
-transfers, search, servers, friends, shares and a built-in web browser.
+transfers, search, servers, friends, shares, the users of the core and a built-in
+web browser.
+
+**📖 Documentation: <https://vsc55.github.io/sancho-p2p/>**
+
+![The main window of Sancho](docs/img/transfers.png)
 
 This repository (`sancho-p2p`) **revives** it — the source has been recovered and
 ported to build and run on a **current JDK (17+)** against modern SWT/JFace, with
@@ -21,7 +26,7 @@ automated releases.
 
 - ✅ Builds and runs on **JDK 17+** against **SWT 3.124 / JFace 3.31**; CI builds on
   **Linux, Windows and macOS**.
-- ✅ Every tag publishes native packages via `jpackage` — Windows portable `.zip`,
+- ✅ Every tag publishes native packages via `jpackage` — Windows `.msi` + portable `.zip`,
   Linux `.deb` + `.rpm`, macOS `.dmg` (plus a plain jar) — with **VS Code** F5 run
   config and a reproducible **Maven** build.
 - 📄 Changes are tracked in **[CHANGELOG.md](CHANGELOG.md)**; downloads are on the
@@ -47,8 +52,8 @@ The native packages bundle their own Java runtime; the `sancho-<ver>-<platform>.
 is a self-contained uber-jar (all dependencies inside) that needs only an installed
 JRE. The macOS `.dmg` is **unsigned**, so Gatekeeper will warn — right-click →
 **Open** the first time (or `xattr -dr com.apple.quarantine /Applications/sancho.app`).
-Sancho needs a reachable **MLDonkey core** — set the host/port and login in
-Preferences (or the first-run setup wizard).
+Some releases have no macOS package; in that case take it from the latest one that does.
+Sancho needs a reachable **MLDonkey core**: see [Connect to a core](docs/guide/connect.md).
 
 ## 🏷 Version history
 
@@ -64,23 +69,24 @@ Sancho used a `0.9.4-NN` snapshot scheme, now plain-incrementing (`0.9.5`, `0.9.
 ## 📦 Contents
 
 - `sancho-src/` — Java source tree (see the version note above)
-- `docs/` — technical documentation (architecture, classes, protocol, development)
+- `docs/` — user guide and technical documentation; `mkdocs.yml` turns it into the website
 - `pom.xml` — Maven build
 - `local-repo/` — signature-stripped JFace (see dependencies)
-- `tools/` — `build-app.ps1` (native packages) and `unsign-libs.ps1`
+- `tools/` — `build-app.ps1` (native packages), `unsign-libs.ps1` and `docs/` (website)
 - `packaging/` — per-OS app icons (windows/linux/macos)
-- `.github/workflows/` — release automation
+- `.github/workflows/` — build, release and website automation
 - `appimage/` — AppDir used to build the legacy Linux AppImage
 - `CHANGELOG.md`, `ToDo.md`, `LICENSE`
 
 ## 📚 Documentation
 
-Full technical documentation lives in **[docs/](docs/)** (rendered on GitHub, with Mermaid
-diagrams):
+Read it on the **[website](https://vsc55.github.io/sancho-p2p/)**, which has a search box, or here in
+**[docs/](docs/)**:
 
 | Document | Contents |
 | --- | --- |
-| [docs/README.md](docs/README.md) | Overview: goal, functionality, technologies, requirements |
+| [User guide](docs/README.md) | Install, connect, everyday use, users and groups, links, preferences, command line, troubleshooting |
+| [docs/OVERVIEW.md](docs/OVERVIEW.md) | Overview for developers: goal, functionality, technologies, requirements |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Package structure, design patterns, general & execution flow, improvement areas |
 | [docs/CLASSES.md](docs/CLASSES.md) | Components by package/class and the data model |
 | [docs/API.md](docs/API.md) | MLDonkey protocol (opcodes), command-line arguments (no REST API) |
@@ -123,7 +129,7 @@ protocols so double-clicking one hands it straight to the MLDonkey core
 - On Windows, Sancho **checks associations at startup** and offers to create any that are
   missing (a checkbox turns the check off).
 
-Silent-install options and the internals are in
+The steps are in the [guide](docs/guide/links.md). Silent-install options and the internals are in
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and [docs/API.md](docs/API.md#43-command-line-arguments).
 
 ## 🖥 Running
