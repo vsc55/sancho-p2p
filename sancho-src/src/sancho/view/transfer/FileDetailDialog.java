@@ -339,8 +339,6 @@ public class FileDetailDialog extends AbstractDetailDialog {
                messageBox.setMessage(SResources.getString("dd.f.reallyCancel"));
                if (messageBox.open() == 64) {
                   FileDetailDialog.this.file.setState(EnumFileState.CANCELLED);
-                  FileDetailDialog.this.fileCancelButton.setEnabled(false);
-                  FileDetailDialog.this.fileActionButton.setEnabled(false);
                }
             }
          });
@@ -348,35 +346,19 @@ public class FileDetailDialog extends AbstractDetailDialog {
 
       this.fileActionButton = new Button(buttonComposite, 0);
       this.fileActionButton.setLayoutData(new RowData());
-      if (this.file.getFileStateEnum() == EnumFileState.PAUSED || this.file.getFileStateEnum() == EnumFileState.QUEUED) {
-         this.fileActionButton.setText(SResources.getString("dd.f.resumeFile"));
-      } else if (this.file.getFileStateEnum() == EnumFileState.DOWNLOADING) {
-         this.fileActionButton.setText("  " + SResources.getString("dd.f.pauseFile"));
-      } else if (this.file.getFileStateEnum() == EnumFileState.DOWNLOADED) {
-         this.fileActionButton.setText(SResources.getString("dd.f.commitFile"));
-      }
-
-      if (this.file.getFileStateEnum() == EnumFileState.QUEUED) {
-         this.fileActionButton.setEnabled(false);
-      }
-
+      this.updateButtons();
       this.fileActionButton.addSelectionListener(new SelectionAdapter() {
          public void widgetSelected(SelectionEvent event) {
             if (FileDetailDialog.this.file.getFileStateEnum() == EnumFileState.PAUSED) {
                FileDetailDialog.this.file.setState(EnumFileState.DOWNLOADING);
-               FileDetailDialog.this.fileActionButton.setText(SResources.getString("dd.f.pauseFile"));
             } else if (FileDetailDialog.this.file.getFileStateEnum() == EnumFileState.DOWNLOADING) {
                FileDetailDialog.this.file.setState(EnumFileState.PAUSED);
-               FileDetailDialog.this.fileActionButton.setText(SResources.getString("dd.f.resumeFile"));
             } else if (FileDetailDialog.this.file.getFileStateEnum() == EnumFileState.DOWNLOADED) {
                if (FileDetailDialog.this.renameText.getText().equals("")) {
                   FileDetailDialog.this.file.saveFileAs(FileDetailDialog.this.file.getName());
                } else {
                   FileDetailDialog.this.file.saveFileAs(FileDetailDialog.this.renameText.getText());
                }
-
-               FileDetailDialog.this.fileActionButton.setText(SResources.getString("b.ok"));
-               FileDetailDialog.this.fileActionButton.setEnabled(false);
             }
          }
       });
@@ -392,7 +374,40 @@ public class FileDetailDialog extends AbstractDetailDialog {
       return composite;
    }
 
+   // The buttons follow the state reported by the core instead of changing on click:
+   // the core can refuse a request, and then it sends no file update.
+   private void updateButtons() {
+      if (this.fileActionButton == null || this.fileActionButton.isDisposed()) {
+         return;
+      }
+
+      EnumFileState state = this.file.getFileStateEnum();
+      String text = this.fileActionButton.getText();
+      if (state == EnumFileState.PAUSED || state == EnumFileState.QUEUED) {
+         text = SResources.getString("dd.f.resumeFile");
+      } else if (state == EnumFileState.DOWNLOADING) {
+         text = SResources.getString("dd.f.pauseFile");
+      } else if (state == EnumFileState.DOWNLOADED) {
+         text = SResources.getString("dd.f.commitFile");
+      } else if (state == EnumFileState.SHARED) {
+         text = SResources.getString("b.ok");
+      }
+
+      if (!text.equals(this.fileActionButton.getText())) {
+         this.fileActionButton.setText(text);
+         this.fileActionButton.requestLayout();
+      }
+
+      this.fileActionButton
+         .setEnabled(state == EnumFileState.PAUSED || state == EnumFileState.DOWNLOADING || state == EnumFileState.DOWNLOADED);
+      if (this.fileCancelButton != null && !this.fileCancelButton.isDisposed()) {
+         this.fileCancelButton
+            .setEnabled(state == EnumFileState.PAUSED || state == EnumFileState.DOWNLOADING || state == EnumFileState.QUEUED);
+      }
+   }
+
    public void updateLabels() {
+      this.updateButtons();
       this.updateLabel(this.clFileName, this.file.getName());
       this.updateLabel(this.clHash, this.file.getHash().toUpperCase());
       this.updateLabel(this.clSize, this.file.getSizeString());
