@@ -20,6 +20,12 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Texts for refused changes to the friends list.** If the core refuses to add or remove friends, the
   status bar says so in English or Spanish, as for the other refused requests.
 
+### Fixed
+
+- **Error window at login when the core already has friends.** The friends table drew its rows before
+  its list was ready, and Sancho opened a "Multiple Errors have Occurred" window with one error for
+  each friend. The friends were listed correctly in spite of it.
+
 ## [0.9.15] — 2026-12-30
 
 ### Added

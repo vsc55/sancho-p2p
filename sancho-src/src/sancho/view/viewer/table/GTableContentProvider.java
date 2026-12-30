@@ -66,7 +66,11 @@ public abstract class GTableContentProvider implements IGContentProvider, IStruc
    }
 
    public synchronized void updateElement(TableItem item, int index) {
-      ((CustomTableViewer)this.gView.getViewer()).replace(this.sfList.get(index), item);
+      // While the input is being set (friends already known at login), the rows exist before
+      // sfList is filled. Nothing to do then: the viewer itself is filling those rows.
+      if (index >= 0 && index < this.sfList.size()) {
+         ((CustomTableViewer)this.gView.getViewer()).replace(this.sfList.get(index), item);
+      }
    }
 
    public synchronized void updateSorted(boolean force) {
