@@ -8,6 +8,18 @@ The upstream project's original changelog (2004–2006) is preserved at
 authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 (`git checkout 0.9.4-23`).
 
+## [0.9.15] — Unreleased
+
+### Fixed
+
+- **Error window when opening the "Core" options pages.** A core can send the value of an option
+  without its description and default value. Sancho did not expect that, and the page failed with a
+  `NullPointerException` instead of opening. Such an option is now shown with its name and value.
+- **File details window: buttons that did not match the download.** Pause/Resume, Cancel and Commit
+  changed as soon as they were clicked, even when the core refused the request, so the window could
+  offer "Resume file" for a download that was still running. The buttons now follow the state that
+  the core reports, and also change when the download is paused or resumed elsewhere.
+
 ## [0.9.14] — 2026-12-30
 
 ### Added
