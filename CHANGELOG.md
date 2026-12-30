@@ -8,6 +8,16 @@ The upstream project's original changelog (2004–2006) is preserved at
 authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 (`git checkout 0.9.4-23`).
 
+## [0.9.16] — Unreleased
+
+### Added
+
+- **Errors, refused requests and warnings stand out in the console.** The lines in which the core
+  reports an error or refuses something ("You are not allowed to ...", "Failure: ...", a link it does
+  not recognize, an unknown command) are shown in bold orange, and its warnings, such as a full disk,
+  in bold yellow. It applies to the Console tab and to the console of the status bar, not to chats.
+  Both colors can be changed in the display preferences. It works with any core that uses those texts.
+
 ## [0.9.15] — 2026-12-30
 
 ### Added

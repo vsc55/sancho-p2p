@@ -54,7 +54,7 @@ public class StatusConsole implements IStatusItem {
          this.composite.getDisplay().asyncExec(new Runnable() {
             public void run() {
                if (Sancho.hasCollectionFactory() && StatusConsole.this.console != null && !StatusConsole.this.console.isDisposed()) {
-                  StatusConsole.this.console.append(text);
+                  StatusConsole.this.console.appendCoreText(text);
                }
             }
          });

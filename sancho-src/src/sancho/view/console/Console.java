@@ -37,9 +37,23 @@ import sancho.view.utility.WidgetFactory;
 
 public class Console {
    static Pattern regex;
+   // The core has no mark for these lines, so they are recognized by their fixed English text.
+   // "CommandCloseSocket" only means that the user typed a command to close the connection.
+   private static final Pattern ERROR_LINE = Pattern.compile(
+      "^(?!from_gui: exception .*CommandCloseSocket)(?:You are not allowed to |Failure: |Error:? |Exception |from_gui: exception "
+         + "|Unable to match URL : |No such command |Bad number of |No file number |Too many failed logins, try again in "
+         + "|Option .* does not exist|.* paused, exception ).*$",
+      Pattern.MULTILINE
+   );
+   private static final Pattern WARNING_LINE = Pattern.compile(
+      "^(?!.* has enough space again)(?:WARNING: |SECURITY WARNING: |(?:Temp|Base|Logfile) directory is full|DNS resolution does not work).*$",
+      Pattern.MULTILINE
+   );
    protected List commandHistory = new ArrayList();
    protected Composite composite;
    protected Color highlightColor;
+   private Color errorColor;
+   private Color warningColor;
    protected int historyMark = 0;
    protected StyledText infoDisplay;
    protected Text input;
@@ -184,13 +198,30 @@ public class Console {
       this.infoDisplay.showSelection();
    }
 
-   protected void updateForeground(int start, int length, Color color) {
+   // For text written by the core, not for chats: there anybody could write such a line.
+   public void appendCoreText(String text) {
+      this.append(text);
+      this.highlightLines(text, ERROR_LINE, this.errorColor);
+      this.highlightLines(text, WARNING_LINE, this.warningColor);
+   }
+
+   private void highlightLines(String text, Pattern pattern, Color color) {
+      int base = this.infoDisplay.getCharCount() - text.length();
+      Matcher matcher = pattern.matcher(text);
+
+      while (matcher.find()) {
+         this.updateStyle(base + matcher.start(), matcher.end() - matcher.start(), color, SWT.BOLD);
+      }
+   }
+
+   private void updateStyle(int start, int length, Color color, int fontStyle) {
       StyleRange[] existing = this.infoDisplay.getStyleRanges(start, length);
       if (existing == null) {
          StyleRange styleRange = new StyleRange();
          styleRange.start = start;
          styleRange.length = length;
          styleRange.foreground = color;
+         styleRange.fontStyle = fontStyle;
          this.infoDisplay.setStyleRange(styleRange);
       } else {
          int cursor = start;
@@ -202,11 +233,13 @@ public class Console {
                gapRange.start = cursor;
                gapRange.length = rangeStart - cursor;
                gapRange.foreground = color;
+               gapRange.fontStyle = fontStyle;
                this.infoDisplay.setStyleRange(gapRange);
             }
 
             cursor = rangeStart + existing[i].length;
             existing[i].foreground = color;
+            existing[i].fontStyle = fontStyle;
             this.infoDisplay.setStyleRange(existing[i]);
          }
 
@@ -215,6 +248,7 @@ public class Console {
             tailRange.start = cursor;
             tailRange.length = start + length - cursor;
             tailRange.foreground = color;
+            tailRange.fontStyle = fontStyle;
             this.infoDisplay.setStyleRange(tailRange);
          }
       }
@@ -225,7 +259,7 @@ public class Console {
       String text = this.input.getText();
       this.appendNewLine(text);
       int offset = this.infoDisplay.getCharCount() - text.length() - this.getLineDelimiter().length();
-      this.updateForeground(offset, text.length(), this.highlightColor);
+      this.updateStyle(offset, text.length(), this.highlightColor, SWT.NORMAL);
    }
 
    public void appendNewLine(String text) {
@@ -385,6 +419,8 @@ public class Console {
       this.infoDisplay.setFont(PreferenceLoader.loadFont("consoleFontData"));
       this.input.setFont(PreferenceLoader.loadFont("consoleFontData"));
       this.highlightColor = PreferenceLoader.loadColor("consoleHighlight");
+      this.errorColor = PreferenceLoader.loadColor("consoleError");
+      this.warningColor = PreferenceLoader.loadColor("consoleWarning");
       this.infoDisplay.setBackground(PreferenceLoader.loadColor("consoleBackground"));
       this.infoDisplay.setForeground(PreferenceLoader.loadColor("consoleForeground"));
       this.input.setBackground(PreferenceLoader.loadColor("consoleInputBackground"));

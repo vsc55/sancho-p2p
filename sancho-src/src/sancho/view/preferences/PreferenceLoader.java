@@ -303,6 +303,8 @@ public class PreferenceLoader {
       setDColor(store, display, "consoleBackground", 2);
       setDColor(store, display, "consoleForeground", 15);
       setDColor(store, display, "consoleHighlight", 1);
+      PreferenceConverter.setDefault(store, "consoleError", new RGB(255, 160, 0));
+      PreferenceConverter.setDefault(store, "consoleWarning", new RGB(255, 255, 0));
       setDColor(store, display, "consoleInputBackground", 2);
       setDColor(store, display, "consoleInputForeground", 15);
       PreferenceConverter.setDefault(store, "consoleFontData", JFaceResources.getTextFont().getFontData());
