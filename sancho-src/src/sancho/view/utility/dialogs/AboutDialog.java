@@ -132,9 +132,9 @@ public class AboutDialog extends Dialog {
             if (AboutDialog.this.btRect.contains(event.x, event.y)) {
                WebLauncher.openLink(VersionInfo.getBruceHomePage());
             } else if (AboutDialog.this.urlRect.contains(event.x, event.y)) {
-               WebLauncher.openLink(VersionInfo.getHomePage2());
+               WebLauncher.openLink(VersionInfo.getHomePage());
             } else if (AboutDialog.this.roRect.contains(event.x, event.y)) {
-               WebLauncher.openLink(VersionInfo.getHomePage2());
+               WebLauncher.openLink(VersionInfo.getHomePage());
             }
          }
 

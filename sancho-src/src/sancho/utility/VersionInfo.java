@@ -19,15 +19,11 @@ public class VersionInfo {
    }
 
    public static String getBugPage() {
-      return "http://sourceforge.net/tracker/?group_id=98050&atid=619889";
+      return "https://github.com/vsc55/sancho-p2p/issues";
    }
 
    public static String getBruceHomePage() {
       return "http://www.fliptopbox.com/";
-   }
-
-   public static String getEmail() {
-      return "rutger.ovidius@gmail.com";
    }
 
    public static boolean hasTray() {
@@ -65,11 +61,7 @@ public class VersionInfo {
    }
 
    public static String getHomePage() {
-      return "http://sancho-gui.sourceforge.net";
-   }
-
-   public static String getHomePage2() {
-      return "http://sancho.awardspace.com";
+      return "https://vsc55.github.io/sancho-p2p/";
    }
 
    // Update check targets this fork's GitHub releases over HTTPS. The original
@@ -88,10 +80,6 @@ public class VersionInfo {
 
    public static String getOSPlatform() {
       return System.getProperty("os.name").startsWith("Windows") ? "Windows" : System.getProperty("os.name");
-   }
-
-   public static String getShortHomePage() {
-      return getHomePage2();
    }
 
    public static boolean isGNU() {

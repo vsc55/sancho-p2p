@@ -79,9 +79,9 @@ public class BugDialog extends Dialog {
       gridData.heightHint = 300;
       text.setLayoutData(gridData);
       text.setText(
-         "Please submit a bug report detailing *exactly* what you\nwere doing when this happened!!! Thank you.\n(Describe exactly how to _reproduce_ the bug if you can.)\n\n---<snip>--- PLEASE INCLUDE ALL OF THE FOLLOWING ---\n\n1. Are you using the latest version? (core and gui)\n\n2. Can you duplicate the error using the java binary\n   version? (this will report better stackTraces and\n   help locate the bug)\n\n3. Does the bug depend upon a certain configuration\n   setting?  Does renaming your ConfigFile and starting\n   with a new one fix the problem? Can you include the\n   ConfigFile that causes the problem with the bug report?\n\nConfigFile: "
+         "Please report this bug, and say *exactly* what you\nwere doing when it happened. Thank you.\n(Describe exactly how to _reproduce_ the bug if you can.)\n\nThe report is public. Do not attach your ConfigFile,\nit can have your passwords.\n\nConfigFile: "
             + PreferenceLoader.getPrefFile()
-            + "\n"
+            + "\n\n---<snip>--- PLEASE INCLUDE ALL OF THE FOLLOWING ---\n\n1. Are you using the latest version? (core and gui)\n\n2. Can you duplicate the error using the java binary\n   version? (this will report better stackTraces and\n   help locate the bug)\n\n3. Does the bug depend upon a certain configuration\n   setting?  Does renaming your ConfigFile and starting\n   with a new one fix the problem?\n\n"
             + System.getProperty("os.name")
             + " "
             + System.getProperty("os.version")
@@ -122,7 +122,7 @@ public class BugDialog extends Dialog {
       reportButton.setText(SResources.getString("b.reportBug"));
       reportButton.addSelectionListener(new SelectionAdapter() {
          public void widgetSelected(SelectionEvent event) {
-            WebLauncher.openLink("mailto:" + VersionInfo.getEmail());
+            WebLauncher.openLink(VersionInfo.getBugPage() + "/new");
          }
       });
       Button closeButton = new Button(composite, 0);

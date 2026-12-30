@@ -358,9 +358,8 @@ public class MenuBar implements Runnable {
       this.menuItem.setText("&" + SResources.getString("menu.help"));
       this.subMenu = new Menu(this.shell, 4);
       this.menuItem.setMenu(this.subMenu);
-      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.help.homepage"), "earth", new URLListener(VersionInfo.getHomePage2()));
-      this.createMenuItem(this.subMenu, "&Donate", "earth", new URLListener(VersionInfo.getHomePage2()));
-      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.help.feedback"), "earth", new URLListener("mailto:" + VersionInfo.getEmail()));
+      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.help.homepage"), "earth", new URLListener(VersionInfo.getHomePage()));
+      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.help.feedback"), "earth", new URLListener(VersionInfo.getBugPage()));
       this.menuItem = new MenuItem(this.subMenu, 2);
       this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.help.checkVersion"), "ProgramIcon", new Listener() {
          public void handleEvent(Event event) {
@@ -443,7 +442,7 @@ public class MenuBar implements Runnable {
       }
    }
 
-   // A menu item that opens a URL (homepage / donate / feedback) in the web browser.
+   // A menu item that opens a URL (homepage / feedback) in the web browser.
    private static class URLListener implements Listener {
       private String url;
 
