@@ -79,7 +79,7 @@ bar (`MenuBar`), a navigation cool bar (`CToolBar`), a `SashForm` with a `pageCo
 `VersionInfo.hasTray()` + pref). Registers tabs (`ALL_TAB_IDS`, 9 entries) via a reorderable
 `IDSelector`. As a `CoreFactory` observer, all callbacks go through `asyncExec` and dispatch by argument
 type (`File`→completed dialog, `Boolean`→connect/disconnect fan-out to every tab, `String`→status
-line). Global keys: `Ctrl+Shift+←/→` cycles tabs, `Ctrl/Alt+1..9` jumps, `Ctrl+T` sends torrents from
+line, `RefusedRequest`→status line notice). Global keys: `Ctrl+Shift+←/→` cycles tabs, `Ctrl/Alt+1..9` jumps, `Ctrl+T` sends torrents from
 disk.
 
 Subpackage `sancho.view.mainWindow`: `MenuBar` (File/View/Tools/Help menus, rebuilt on `menuShown`),
