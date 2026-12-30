@@ -82,6 +82,7 @@ public class RefusedRequest {
          case 40:
             Network network = (Network)core.getNetworkCollection().get(this.id);
             return network != null ? network.getName() : null;
+         case 16:
          case 62:
             Client client = core.getClientCollection().getClient(this.id);
             return client != null ? client.getName() : null;
