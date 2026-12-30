@@ -139,7 +139,7 @@ Since protocol 43 the core answers a refused request with opcode 60 (`RefusedReq
 | 2 | `int16` | reason: `0` other, `1` no permission, `2` option that can't be changed while the core runs, `3` invalid option value |
 | 3 | `int32` | number of the item (download, server, network, client), `-1` if none |
 | 4 | string | option name, or empty |
-| 5 | string | the reason in English, ready to show |
+| 5 | string | the reason in English, ready to show. It can have several lines, which Sancho joins |
 
 The status bar shows it for a few seconds (`StatusLine.showNotice`), translated through the `refused.*`
 keys. Sancho shows field 5 as it comes when it does not know the reason, the request or the item, so new

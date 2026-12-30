@@ -75,7 +75,7 @@ flowchart LR
 
 GUI root and **event loop**; `implements ShellListener, MyObserver, DisposeListener`. Builds: the menu
 bar (`MenuBar`), a navigation cool bar (`CToolBar`), a `SashForm` with a `pageContainer` in a
-**`StackLayout`** (one page per tab) and the `StatusLine`; tray (`Minimizer`/`MinimizerTray` per
+**`StackLayout`** (one page per tab) and the `StatusLine` (`setText`, and `showNotice` for a text that leaves after 8 s and brings back the previous one); tray (`Minimizer`/`MinimizerTray` per
 `VersionInfo.hasTray()` + pref). Registers tabs (`ALL_TAB_IDS`, 9 entries) via a reorderable
 `IDSelector`. As a `CoreFactory` observer, all callbacks go through `asyncExec` and dispatch by argument
 type (`File`→completed dialog, `Boolean`→connect/disconnect fan-out to every tab, `String`→status
