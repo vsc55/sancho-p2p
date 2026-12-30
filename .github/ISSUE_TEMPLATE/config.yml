@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Help to use Sancho
+    url: https://vsc55.github.io/sancho-p2p/guide/troubleshooting/
+    about: Common problems and what to do. The site also has the guide.
+  - name: Problems of MLDonkey itself
+    url: https://github.com/ygrek/mldonkey/issues
+    about: Sancho only controls MLDonkey. For failures that also happen without Sancho, for example from its web page.

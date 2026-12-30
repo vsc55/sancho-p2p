@@ -122,7 +122,7 @@ public class BugDialog extends Dialog {
       reportButton.setText(SResources.getString("b.reportBug"));
       reportButton.addSelectionListener(new SelectionAdapter() {
          public void widgetSelected(SelectionEvent event) {
-            WebLauncher.openLink(VersionInfo.getBugPage() + "/new");
+            WebLauncher.openLink(VersionInfo.getBugPage() + "/new?template=bug_report.yml");
          }
       });
       Button closeButton = new Button(composite, 0);
