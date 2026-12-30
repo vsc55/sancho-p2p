@@ -10,15 +10,21 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ## [0.9.18] — 2026-12-31
 
+### Added
+
+- **User guide and documentation site.** <https://vsc55.github.io/sancho-p2p/> explains how to install,
+  connect and use Sancho, with pictures, and has the technical documentation.
+
 ### Fixed
 
 - **The links to the home page work again.** *Help → Homepage*, the *About* window and the Sancho button
   of the web browser tab opened the original site, which no longer exists. They now open the new
   documentation site, <https://vsc55.github.io/sancho-p2p/>.
 - **Feedback and bug reports go to this project.** *Help → Feedback* and the button of the error window
-  wrote an email to the original author, who does not take part in this project. They now open
-  <https://github.com/vsc55/sancho-p2p/issues>. Since those reports are public, the error window no longer
-  asks for the settings file, which can have passwords, and leaves its path out of the part to copy.
+  wrote an email to the original author, who does not take part in this project. *Feedback* now opens
+  <https://github.com/vsc55/sancho-p2p/issues>, and the error window opens the bug report form there. Since
+  those reports are public, the error window no longer asks for the settings file, which can have passwords,
+  and leaves its path out of the part to copy.
 
 ### Removed
 
