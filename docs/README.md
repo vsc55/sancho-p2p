@@ -69,7 +69,7 @@ Releases; **internationalization** in 15 languages; **system tray**.
 | GitHub Actions | — | CI (`build.yml`) and multi-platform releases (`release.yml`) |
 
 Protocol: MLDonkey's **binary GUI protocol**, little-endian, up to version `43`
-(`MLDonkeyCore.MAX_PROTOCOL = 43`).
+(`MLDonkeyCore.MAX_PROTOCOL = 44`).
 
 ### 1.4 Requirements
 
@@ -80,7 +80,7 @@ Protocol: MLDonkey's **binary GUI protocol**, little-endian, up to version `43`
 - For SSH to the core: SSH keys/credentials (uses `~/.ssh/known_hosts`, `id_dsa`/`id_rsa`).
 - For Windows associations and the MSI: Windows; the MSI is built with JDK 25 + WiX 6.
 - _Not deducible from code:_ which specific MLDonkey core versions each protocol number maps to (the
-  code only fixes `MAX_PROTOCOL = 43`).
+  code only fixes `MAX_PROTOCOL = 44`).
 
 ---
 

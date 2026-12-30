@@ -21,7 +21,7 @@ service: it exposes no ports or routes. Its "interfaces" are:
 
 ## 4.2 MLDonkey GUI protocol
 
-TCP client, **little-endian**, version negotiated up to `43` (`MLDonkeyCore.MAX_PROTOCOL = 43`).
+TCP client, **little-endian**, version negotiated up to `44` (`MLDonkeyCore.MAX_PROTOCOL = 44`).
 
 ### 4.2.1 Framing
 
@@ -92,12 +92,13 @@ directions). **Caveat:** the `OpCodes` constants are essentially unused; the act
 | 52 / 53 | — / `R_DOWNLOADING_LIST` | file add / full list |
 | 58 | — | MLDonkey version string |
 | 60 | — | `RefusedRequest`: the core refused a request. Since protocol 43 (see §4.2.5) |
+| 61 / 62 | — | `AccountCollection`: users and groups, and the result of a change. Since protocol 44 (see §4.2.6) |
 
 #### Outgoing (GUI → core, `S_*`)
 
 | Opcode | Constant | Use |
 |---:|---|---|
-| 0 | `S_CORE_PROTOCOL` | announce GUI protocol version (43) |
+| 0 | `S_CORE_PROTOCOL` | announce GUI protocol version (44) |
 | 8 | `S_DLLINK` | **download by link** (ed2k/magnet/sig2dat/torrent) |
 | 9 | `S_REMOVE_SERVER` | remove server |
 | 13 | `S_SAVE_FILE_AS` | save as |
@@ -110,6 +111,7 @@ directions). **Caveat:** the `OpCodes` constants are essentially unused; the act
 | 50 / 51 | `S_DOWNLOAD` / `S_SET_FILE_PRIO` | download / priority |
 | 52 | `S_PASSWORD` | login `{password, username}` |
 | 64 / 65 | `S_INTERESTED_IN_SOURCES` / `S_GET_VERSION` | handshake |
+| 69–78 | — | manage users and groups. Since protocol 44 (see §4.2.6) |
 
 Examples of sends from entities (with **literals**): `File.saveFileAs` → `send((short)13,…)`
 (`File.java:1005`); `Server.setState` maps to 22/9/21 (`Server.java:353`); `FileCollection.dllink` →
@@ -146,6 +148,67 @@ keys. Sancho shows field 5 as it comes when it does not know the reason, the req
 reasons need no new protocol version; new fields can only be added at the end. Refusals of opcodes 25, 34
 and 37 are ignored, because Sancho sends some of those requests on its own. The core also sends the text
 to the console (opcode 19), which is all that older versions get.
+
+### 4.2.6 Users and groups
+
+Protocol 44 adds the requests to manage the users and groups of the core (`AccountCollection`, the
+*Tools → Users and groups* window). In the tables, `bool` is one byte, and a list is an `int16` count
+followed by its items.
+
+| Opcode | Request | Content |
+|---:|---|---|
+| 69 | list | none. The core answers with opcode 61, and sends it again after each change |
+| 70 | add user | `int32` request, name, password, list of groups, default group, mail, commit dir, `int32` maximum downloads |
+| 71 | edit user | `int32` request, name, list of groups, default group, mail, commit dir, `int32` maximum downloads |
+| 72 | change password | `int32` request, name, current password, new password |
+| 73 | rename user | `int32` request, name, new name |
+| 74 | delete user | `int32` request, name, user who gets the downloads (empty: refuse if there are any) |
+| 75 / 76 | add / edit group | `int32` request, name, `bool` administrators |
+| 77 | delete group | `int32` request, name |
+| 78 | rename group | `int32` request, name, new name |
+
+An empty default group means none, and `0` maximum downloads means no limit. Opcode 71 replaces all the
+values or none. The current password of opcode 72 is only needed to change your own; for another user it
+goes empty.
+
+**Opcode 61, the list:**
+
+1. `bool`: whether you can manage users. If not, the lists only have your own user and groups, and the
+   counts are `-1`.
+2. string: your own user name.
+3. List of users: name, `bool` administrator, `bool` built in, list of groups, default group, mail,
+   commit dir, `int32` maximum downloads, `int32` downloads.
+4. List of groups: name, `bool` administrators, `bool` built in, `int32` members, `int32` downloads.
+
+**Opcode 62, the result.** There is exactly one for each request 70–78, before the new list: `int32`
+request, `int16` opcode of the request, `int16` code, string name, string text in English.
+
+| Code | Meaning | Code | Meaning |
+|---:|---|---:|---|
+| 0 | done | 10 | no such group |
+| 1 | other | 11 | the group already exists |
+| 2 | no permission | 12 | invalid group name |
+| 3 | the user already exists | 13 | group with members or downloads |
+| 4 | no such user | 14 | built-in group |
+| 5 | invalid user name | 15 | the default group is not one of the user's |
+| 6 | invalid password | 16 | invalid value |
+| 7 | wrong current password | 17 | too many wrong passwords |
+| 8 | user that can't be deleted or renamed | 18 | done, but not saved to disk |
+| 9 | the user has downloads | | |
+
+Sancho translates the codes through the `ac.error.*` keys and shows the text of the core for the ones it
+does not know, so new codes need no new protocol version. These requests produce no opcode 60 and no
+console text.
+
+- Names have 1 to 64 bytes, without control characters, quotes, backslashes or colons, and without spaces
+  at the ends. A group can't be called `none`. Passwords have 1 to 256 bytes, without control characters.
+- A user who is not an administrator can change their own password, mail, default group and commit dir,
+  and leave a group.
+- A request never ends the session that sends it. Changing the password or the name of a user, or deleting
+  them, ends their other sessions.
+- When you change your own name or password, `CoreFactory.changeLogin` keeps the new one for reconnecting
+  and updates the saved hosts that used the old one.
+- **The passwords travel in clear**, as in the login (§4.2.4).
 
 ---
 

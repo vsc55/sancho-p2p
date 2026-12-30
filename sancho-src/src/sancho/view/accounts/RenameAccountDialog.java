@@ -1,0 +1,38 @@
+package sancho.view.accounts;
+
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Text;
+import sancho.model.mldonkey.AccountCollection;
+import sancho.view.utility.SResources;
+
+/** Gives a new name to a user. */
+class RenameAccountDialog extends AccountRequestDialog {
+   private final String name;
+   private Text nameText;
+
+   RenameAccountDialog(Shell shell, AccountCollection accounts, String name) {
+      super(shell, accounts, format("ac.renameUser", name));
+      this.name = name;
+   }
+
+   protected void createFields(Composite composite) {
+      this.nameText = this.createText(composite, "ac.newName", this.name, SWT.NONE);
+      this.nameText.selectAll();
+      this.createWideLabel(composite, SResources.getString("ac.renameUser.info"));
+   }
+
+   protected String validate() {
+      String newName = this.nameText.getText();
+      if (!AccountCollection.isValidName(newName)) {
+         return SResources.getString("ac.error.5");
+      } else {
+         return this.accounts.getAccount(newName) != null ? format("ac.error.3", newName) : null;
+      }
+   }
+
+   protected int sendRequest() {
+      return this.accounts.renameAccount(this.name, this.nameText.getText());
+   }
+}

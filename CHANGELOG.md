@@ -8,6 +8,19 @@ The upstream project's original changelog (2004–2006) is preserved at
 authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 (`git checkout 0.9.4-23`).
 
+## [0.9.17] — Unreleased
+
+### Added
+
+- **Manage the users and groups of the core (GUI protocol 44).** *Tools → Users and groups* lists them
+  and lets an administrator add, edit, rename and delete users and groups, and change passwords. A user
+  with downloads can only be deleted by giving them to somebody else. Without administrator rights you
+  see only your own user, and can change your password, mail, default group and folder. If you change
+  your own name or password, Sancho also updates the saved connection. It needs a core that speaks
+  protocol 44; with older cores the menu entry is disabled and everything else works as before.
+  Passwords travel to the core unencrypted, as they already did at login. The new texts are in English
+  and Spanish.
+
 ## [0.9.16] — 2026-12-30
 
 ### Added

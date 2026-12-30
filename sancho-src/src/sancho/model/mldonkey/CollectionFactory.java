@@ -9,6 +9,7 @@ public class CollectionFactory {
    protected ICore core;
    protected static CollectionFactory factory;
    protected int protocolVersion;
+   protected IObject accountCollection;
    protected IObject clientStats;
    protected IObject consoleMessage;
    protected ICollection clientCollection;
@@ -32,6 +33,15 @@ public class CollectionFactory {
       for (int i = 0; i < this.objectList.size(); i++) {
          ((IObject)this.objectList.get(i)).deleteObservers();
       }
+   }
+
+   public synchronized AccountCollection getAccountCollection() {
+      if (this.accountCollection == null) {
+         this.accountCollection = new AccountCollection(this.core);
+         this.objectList.add(this.accountCollection);
+      }
+
+      return (AccountCollection)this.accountCollection;
    }
 
    public Client getClient() {

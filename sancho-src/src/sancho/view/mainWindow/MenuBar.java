@@ -28,9 +28,11 @@ import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.Scale;
 import org.eclipse.swt.widgets.Shell;
 import sancho.core.Sancho;
+import sancho.model.mldonkey.AccountCollection;
 import sancho.utility.SwissArmy;
 import sancho.utility.VersionInfo;
 import sancho.view.MainWindow;
+import sancho.view.accounts.AccountsDialog;
 import sancho.view.downloadComplete.DownloadCompleteShell;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.AbstractTab;
@@ -326,6 +328,18 @@ public class MenuBar implements Runnable {
          }
       });
       this.menuItem = new MenuItem(this.subMenu, 2);
+      final MenuItem accountsItem = this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.tools.accounts"), "group", new Listener() {
+         public void handleEvent(Event event) {
+            if (hasAccounts()) {
+               new AccountsDialog(MenuBar.this.shell).open();
+            }
+         }
+      });
+      this.subMenu.addMenuListener(new MenuAdapter() {
+         public void menuShown(MenuEvent event) {
+            accountsItem.setEnabled(hasAccounts());
+         }
+      });
       this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.tools.hostManager"), "cabinet", new Listener() {
          public void handleEvent(Event event) {
             SetupWizardDialog dialog = new SetupWizardDialog(MenuBar.this.mainWindow.getShell(), new SetupWizard());
@@ -358,6 +372,11 @@ public class MenuBar implements Runnable {
             new AboutDialog(MenuBar.this.shell).open();
          }
       });
+   }
+
+   // Older cores can only do it with console commands, which show the passwords.
+   private static boolean hasAccounts() {
+      return Sancho.hasCollectionFactory() && AccountCollection.isSupported(Sancho.getCore());
    }
 
    public MenuItem createMenuItem(Menu menu, String text, String imageName, Listener listener) {
