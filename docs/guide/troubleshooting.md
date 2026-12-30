@@ -33,7 +33,10 @@ It did not close properly the last time. Press *Yes* to continue. If the message
 
 The package is not signed. See [Install](install.md#macos).
 
-## Before you ask for help
+## Report a problem
 
-Write down the version of Sancho (*Help → About*), your system and the version of MLDonkey. Do not share
-`sancho.pref`: it can have your passwords.
+[Open an issue](https://github.com/vsc55/sancho-p2p/issues) on GitHub, or use *Help → Feedback*. You need a
+GitHub account. Include the version of Sancho (*Help → About*), your system and the version of MLDonkey.
+
+Issues are public. Do not attach `sancho.pref`, which can have your passwords, and check that pictures and
+texts do not show addresses or names that you want to keep private.

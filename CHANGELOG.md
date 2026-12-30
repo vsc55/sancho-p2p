@@ -15,6 +15,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **The links to the home page work again.** *Help → Homepage*, the *About* window and the Sancho button
   of the web browser tab opened the original site, which no longer exists. They now open the new
   documentation site, <https://vsc55.github.io/sancho-p2p/>.
+- **Feedback and bug reports go to this project.** *Help → Feedback* and the button of the error window
+  wrote an email to the original author, who does not take part in this project. They now open
+  <https://github.com/vsc55/sancho-p2p/issues>. Since those reports are public, the error window no longer
+  asks for the settings file, which can have passwords, and leaves its path out of the part to copy.
 
 ### Removed
 

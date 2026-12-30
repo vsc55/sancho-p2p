@@ -19,15 +19,11 @@ public class VersionInfo {
    }
 
    public static String getBugPage() {
-      return "http://sourceforge.net/tracker/?group_id=98050&atid=619889";
+      return "https://github.com/vsc55/sancho-p2p/issues";
    }
 
    public static String getBruceHomePage() {
       return "http://www.fliptopbox.com/";
-   }
-
-   public static String getEmail() {
-      return "rutger.ovidius@gmail.com";
    }
 
    public static boolean hasTray() {
