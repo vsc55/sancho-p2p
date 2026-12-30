@@ -10,6 +10,14 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ## [0.9.15] — 2026-12-30
 
+### Added
+
+- **Refused requests are shown in the status bar (GUI protocol 43).** When the core refuses a request,
+  such as cancelling a download or changing an option, the status bar says so for a few seconds with
+  the name of the file or option. Until now the reason only appeared in the Console tab. It needs a
+  core that speaks protocol 43; with older cores everything works as before. The new texts are in
+  English and Spanish; other languages show the English ones.
+
 ### Fixed
 
 - **Error window when opening the "Core" options pages.** A core can send the value of an option

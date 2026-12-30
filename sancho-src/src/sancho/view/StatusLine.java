@@ -23,6 +23,7 @@ import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
 
 public class StatusLine {
+   private static final int NOTICE_MILLISECONDS = 8000;
    protected CLabel cLabel;
    protected Composite linkEntryComposite;
    protected Composite consoleComposite;
@@ -30,6 +31,15 @@ public class StatusLine {
    protected List statusItemList;
    protected Composite statusLineComposite;
    protected StatusConsole statusConsole;
+   private boolean noticeVisible;
+   private String textBeforeNotice;
+   private String toolTipBeforeNotice;
+   private Image imageBeforeNotice;
+   private final Runnable noticeTimer = new Runnable() {
+      public void run() {
+         StatusLine.this.hideNotice();
+      }
+   };
 
    public StatusLine(MainWindow mainWindow, SashForm sashForm, Composite composite, Composite composite2) {
       this.mainWindow = mainWindow;
@@ -44,6 +54,7 @@ public class StatusLine {
 
    public void clear() {
       if (!this.cLabel.isDisposed()) {
+         this.hideNotice();
          this.cLabel.setText("");
          this.cLabel.setToolTipText("");
          this.cLabel.setImage(null);
@@ -135,8 +146,39 @@ public class StatusLine {
 
    public void setText(String text) {
       if (!this.cLabel.isDisposed()) {
+         this.hideNotice();
          this.cLabel.setText(text);
          this.cLabel.update();
+      }
+   }
+
+   // Shows a text for a few seconds and then brings back what was there before.
+   // Any other text set in the meantime ends the notice.
+   public void showNotice(String text) {
+      if (!text.equals("") && !this.cLabel.isDisposed()) {
+         if (!this.noticeVisible) {
+            this.noticeVisible = true;
+            this.textBeforeNotice = this.cLabel.getText();
+            this.toolTipBeforeNotice = this.cLabel.getToolTipText();
+            this.imageBeforeNotice = this.cLabel.getImage();
+         }
+
+         String label = text.replace("&", "&&");
+         this.cLabel.setText(label);
+         this.cLabel.setToolTipText(label);
+         this.cLabel.setImage(SResources.getImage("info"));
+         this.cLabel.getDisplay().timerExec(NOTICE_MILLISECONDS, this.noticeTimer);
+      }
+   }
+
+   private void hideNotice() {
+      if (this.noticeVisible && !this.cLabel.isDisposed()) {
+         this.noticeVisible = false;
+         this.cLabel.getDisplay().timerExec(-1, this.noticeTimer);
+         this.cLabel.setText(this.textBeforeNotice);
+         this.cLabel.setToolTipText(this.toolTipBeforeNotice);
+         this.cLabel.setImage(this.imageBeforeNotice);
+         this.imageBeforeNotice = null;
       }
    }
 

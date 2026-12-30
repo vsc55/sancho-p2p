@@ -68,8 +68,8 @@ Releases; **internationalization** in 15 languages; **system tray**.
 | jpackage + WiX 6 | JDK (MSI needs JDK 25) | Native packaging (MSI/DEB/RPM/DMG/app-image) (`tools/build-app.ps1`) |
 | GitHub Actions | — | CI (`build.yml`) and multi-platform releases (`release.yml`) |
 
-Protocol: MLDonkey's **binary GUI protocol**, little-endian, up to version `42`
-(`MLDonkeyCore.MAX_PROTOCOL = 42`).
+Protocol: MLDonkey's **binary GUI protocol**, little-endian, up to version `43`
+(`MLDonkeyCore.MAX_PROTOCOL = 43`).
 
 ### 1.4 Requirements
 
@@ -80,7 +80,7 @@ Protocol: MLDonkey's **binary GUI protocol**, little-endian, up to version `42`
 - For SSH to the core: SSH keys/credentials (uses `~/.ssh/known_hosts`, `id_dsa`/`id_rsa`).
 - For Windows associations and the MSI: Windows; the MSI is built with JDK 25 + WiX 6.
 - _Not deducible from code:_ which specific MLDonkey core versions each protocol number maps to (the
-  code only fixes `MAX_PROTOCOL = 42`).
+  code only fixes `MAX_PROTOCOL = 43`).
 
 ---
 

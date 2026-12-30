@@ -118,6 +118,10 @@ public class Server extends AObject {
       return this.name != null && !this.name.equals("") ? this.name : RS_UNKNOWN;
    }
 
+   public synchronized String getNameOrAddress() {
+      return this.name != null && !this.name.equals("") ? this.name : this.getAddr().toString() + ":" + this.getPort();
+   }
+
    public synchronized long getNumFiles() {
       return this.numFiles;
    }
