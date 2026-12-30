@@ -89,8 +89,13 @@ public class Addr {
       return false;
    }
 
+   // The core does not know the address, as for a client behind a firewall.
+   public synchronized boolean isUnknown() {
+      return this.byteArray == null && this.getIpString().equals("");
+   }
+
    public String toString() {
-      return this.getByteAddress() == null && this.getIpString().equals("") ? EnumClientMode.FIREWALLED.getName() : this.getIpString();
+      return this.isUnknown() ? EnumClientMode.FIREWALLED.getName() : this.getIpString();
    }
 
    public Image getImage() {

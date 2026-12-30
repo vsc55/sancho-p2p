@@ -85,7 +85,7 @@ public class RefusedRequest {
          case 16:
          case 62:
             Client client = core.getClientCollection().getClient(this.id);
-            return client != null ? client.getName() : null;
+            return client != null ? client.getNameOrAddress() : null;
          default:
             return this.optionName;
       }

@@ -211,6 +211,20 @@ public class Client extends AObjectO {
       return this.name != null ? this.name : "";
    }
 
+   // Empty if the core sent neither a name nor an address.
+   public synchronized String getNameOrAddress() {
+      if (!this.getName().equals("")) {
+         return this.getName();
+      }
+
+      Addr addr = this.getAddr();
+      if (addr.isUnknown()) {
+         return "";
+      }
+
+      return this.getPort() > 0 ? addr + ":" + this.getPort() : addr.toString();
+   }
+
    public synchronized Image getNameImage() {
       return this.isFriend() ? SResources.getImage("client_friend") : SResources.getImage("client");
    }
