@@ -78,7 +78,7 @@ public class RefusedRequest {
          case 66:
          case 67:
             Server server = (Server)core.getServerCollection().get(this.id);
-            return server != null ? server.getName() : null;
+            return server != null ? server.getNameOrAddress() : null;
          case 40:
             Network network = (Network)core.getNetworkCollection().get(this.id);
             return network != null ? network.getName() : null;

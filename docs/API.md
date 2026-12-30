@@ -112,7 +112,7 @@ directions). **Caveat:** the `OpCodes` constants are essentially unused; the act
 | 64 / 65 | `S_INTERESTED_IN_SOURCES` / `S_GET_VERSION` | handshake |
 
 Examples of sends from entities (with **literals**): `File.saveFileAs` → `send((short)13,…)`
-(`File.java:1005`); `Server.setState` maps to 22/9/21 (`Server.java:349`); `FileCollection.dllink` →
+(`File.java:1005`); `Server.setState` maps to 22/9/21 (`Server.java:353`); `FileCollection.dllink` →
 `send((short)8, link)` (`FileCollection.java:121`).
 
 ### 4.2.4 Authentication
