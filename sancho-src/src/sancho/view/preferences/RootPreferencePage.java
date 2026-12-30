@@ -61,6 +61,7 @@ public class RootPreferencePage extends CPreferencePage {
       this.createSearchTab(tabFolder);
       this.createConsoleTab(tabFolder);
       this.createGraphTab(tabFolder);
+      this.createServersTab(tabFolder);
       this.createRoomsTab(tabFolder);
       this.createWebBrowserTab(tabFolder);
       return composite;
@@ -349,6 +350,12 @@ public class RootPreferencePage extends CPreferencePage {
       this.setupIntegerEditor("graphUpdateDelay", "p.r.graphs.updateDelay", 0, 600, composite);
       this.createSeparator(composite);
       this.setupIntegerEditor("statsDelay", "p.r.graphs.statsDelay", 1, 600, composite);
+      this.setCompositeLayout(composite);
+   }
+
+   protected void createServersTab(TabFolder tabFolder) {
+      Composite composite = this.createNewTab(tabFolder, "tab.servers", "tab.servers.buttonSmall");
+      this.setupStringEditor("serverMetURL", "p.r.servers.serverMetURL", '0', composite);
       this.setCompositeLayout(composite);
    }
 

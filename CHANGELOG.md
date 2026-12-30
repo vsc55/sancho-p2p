@@ -19,6 +19,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   Both colors can be changed in the display preferences. It works with any core that uses those texts.
 - **Texts for refused changes to the friends list.** If the core refuses to add or remove friends, the
   status bar says so in English or Spanish, as for the other refused requests.
+- **The link of "Add server.met" is remembered.** The window offers the last link used, which can also
+  be set in the preferences, on the new Servers tab. It is empty until you type one.
 
 ### Fixed
 
@@ -26,7 +28,7 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   its list was ready, and Sancho opened a "Multiple Errors have Occurred" window with one error for
   each friend. The friends were listed correctly in spite of it.
 - **"Add server.met" no longer suggests an address that does not exist.** The one it offered comes from
-  the original program and is gone. The field is now empty: type the link of the list you want to use.
+  the original program and is gone.
 
 ## [0.9.15] — 2026-12-30
 

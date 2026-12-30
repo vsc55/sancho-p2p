@@ -21,6 +21,7 @@ import org.eclipse.swt.widgets.Text;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.Network;
 import sancho.utility.VersionInfo;
+import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.AbstractTab;
 import sancho.view.utility.BSpinner;
 import sancho.view.utility.SResources;
@@ -76,12 +77,15 @@ public class ServerViewFrame extends TabbedSashViewFrame {
                ServerViewFrame.this.gView.getShell(),
                SResources.getString("ti.s.addServerMet"),
                SResources.getString("t.srv.linkToMet"),
-               "",
+               PreferenceLoader.loadString("serverMetURL"),
                new HTTPValidator()
             );
             dialog.open();
             String text = dialog.getValue();
             if (text != null && Sancho.hasCollectionFactory()) {
+               text = text.trim();
+               PreferenceLoader.getPreferenceStore().setValue("serverMetURL", text);
+               PreferenceLoader.saveStore();
                ServerViewFrame.this.getCore().getServerCollection().addServerList(text);
             }
          }

@@ -453,6 +453,8 @@ public class PreferenceLoader {
       store.setDefault("uploadsTab_0_Name", SResources.getString("l.all"));
       store.setDefault("uploadsTab_0_Filters", "");
       store.setDefault("serverShowTabs", true);
+      // No address of our own: these lists disappear, and an abandoned one can end in other hands.
+      store.setDefault("serverMetURL", "");
       store.setDefault("serverTabs", 2);
       store.setDefault("serverTab_0_Name", SResources.getString("e.state.connected"));
       store.setDefault("serverTab_0_Filters", "1,22,");
