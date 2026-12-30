@@ -94,7 +94,7 @@ Subpackage `sancho.view.mainWindow`: `MenuBar` (File/View/Tools/Help menus, rebu
 | `ServerTab` | Known servers + users of the selected server |
 | `SharesTab` | Shared/uploaded files (`UploadTableView`) |
 | `StatisticTab` | Bandwidth graphs (`GraphCanvas`) + per-network tables |
-| `ConsoleTab` | MLDonkey text console |
+| `ConsoleTab` | MLDonkey text console; highlights the lines of refused requests (`Console.appendCoreText`) |
 | `FriendsTab` | Friends + their dirs/files + private messages |
 | `RoomsTab` | Rooms (one `CTabItem` per room) + users + chat |
 | `WebBrowserTab` | Embedded browser (favorites, drag-to-download) |

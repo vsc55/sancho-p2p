@@ -55,7 +55,7 @@ public class ConsoleTab extends AbstractTab implements MyObserver {
          this.getContent().getDisplay().asyncExec(new Runnable() {
             public void run() {
                if (Sancho.hasCollectionFactory() && ConsoleTab.this.console != null && !ConsoleTab.this.console.isDisposed()) {
-                  ConsoleTab.this.console.append(text);
+                  ConsoleTab.this.console.appendCoreText(text);
                }
             }
          });
