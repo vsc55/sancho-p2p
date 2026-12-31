@@ -36,6 +36,17 @@ To choose the columns, right-click the title of the list (*Downloads*) and open 
 
 *Tools → Download history* lists the downloads that are already complete.
 
+## Shared files
+
+In the Shares tab, right-click a file and open *File details*:
+
+- **Information:** size, format and hashes, how much has been uploaded and how many requests it has had.
+- **Downloading now:** the users who are downloading it. The core only says the name of the file, so with two
+  shared files of the same name the list is the same for both.
+- **Subfiles:** the files inside, for a torrent with several.
+
+*Copy ed2k link* is for sharing the file with others.
+
 ## Search
 
 ![The search section](../img/search.png)

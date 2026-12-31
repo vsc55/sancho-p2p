@@ -2,6 +2,7 @@ package sancho.view.transfer.uploaders;
 
 import org.eclipse.swt.widgets.Composite;
 import sancho.core.Sancho;
+import sancho.utility.ObjectMap;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.viewFrame.ViewFrame;
 import sancho.view.viewer.table.GTableView;
@@ -20,9 +21,17 @@ public class UploadersTableView extends GTableView {
    public static final int FILENAME = 10;
    public static final int SUI = 11;
 
+   private final ObjectMap fileUploaders;
+
    public UploadersTableView(ViewFrame viewFrame) {
+      this(viewFrame, "uploaders", null);
+   }
+
+   // With its own clients, such as the ones of one file, instead of all of them. The user cannot disable it then.
+   protected UploadersTableView(ViewFrame viewFrame, String preferenceString, ObjectMap fileUploaders) {
       super(viewFrame);
-      this.preferenceString = "uploaders";
+      this.fileUploaders = fileUploaders;
+      this.preferenceString = preferenceString;
       this.columnLabels = new String[]{
          "uploaders.network",
          "uploaders.name",
@@ -51,9 +60,15 @@ public class UploadersTableView extends GTableView {
       this.sViewer.addSelectionChangedListener((UploadersTableMenuListener)this.tableMenuListener);
    }
 
+   boolean isEnabled() {
+      return this.fileUploaders != null || PreferenceLoader.loadBoolean("pollUploaders");
+   }
+
    public void setInput() {
-      if (Sancho.hasCollectionFactory()) {
-         if (PreferenceLoader.loadBoolean("pollUploaders")) {
+      if (this.fileUploaders != null) {
+         this.sViewer.setInput(this.fileUploaders);
+      } else if (Sancho.hasCollectionFactory()) {
+         if (this.isEnabled()) {
             this.sViewer.setInput(this.getCore().getClientCollection().getUploadersWeakMap());
          } else {
             this.sViewer.setInput(null);
@@ -63,7 +78,7 @@ public class UploadersTableView extends GTableView {
 
    public void updateDisplay() {
       super.updateDisplay();
-      if (PreferenceLoader.loadBoolean("pollUploaders")) {
+      if (this.isEnabled()) {
          if (this.sViewer.getInput() == null) {
             this.setInput();
          }

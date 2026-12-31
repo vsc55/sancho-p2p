@@ -3,7 +3,6 @@ package sancho.view.transfer.uploaders;
 import org.eclipse.jface.viewers.Viewer;
 import sancho.utility.MyObservable;
 import sancho.utility.ObjectMap;
-import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.SResources;
 import sancho.view.viewer.table.GTableContentProviderOM;
 
@@ -24,7 +23,7 @@ public class UploadersTableContentProvider extends GTableContentProviderOM {
       if (newInput != null) {
          ObjectMap objectMap = (ObjectMap)newInput;
          objectMap.addObserver(this);
-         if (!PreferenceLoader.loadBoolean("pollUploaders")) {
+         if (!((UploadersTableView)this.gView).isEnabled()) {
             this.updateHeaderLabel();
          } else {
             this.updateHeaderLabel(objectMap.size());

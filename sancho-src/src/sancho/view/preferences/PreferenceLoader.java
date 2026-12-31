@@ -425,6 +425,8 @@ public class PreferenceLoader {
       store.setDefault("verboseNumbers", true);
       store.setDefault("pollUpStats", true);
       store.setDefault("pollUploaders", true);
+      store.setDefault("fileUploadersTableColumns", "BCDFGJ");
+      store.setDefault("fileUploadersTableColumnsOff", "AEHIKL");
       store.setDefault("pollPending", false);
       store.setDefault("pollDelay", 5);
       store.setDefault("requestFileInfoDelay", 300);

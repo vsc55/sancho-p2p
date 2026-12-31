@@ -4,6 +4,8 @@ import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CLabel;
+import org.eclipse.swt.custom.CTabFolder;
+import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.FillLayout;
@@ -47,6 +49,21 @@ public abstract class DetailDialog extends HeaderDialog {
 
    protected void createButtonsForButtonBar(Composite parent) {
       this.createButton(parent, IDialogConstants.CANCEL_ID, SResources.getString("b.close"), true);
+   }
+
+   // For a window with tabs, which then are the only thing below the header.
+   protected static CTabFolder createTabFolder(Composite composite) {
+      composite.setLayout(WidgetFactory.createGridLayout(1, 0, 0, 0, 0, false));
+      return UnderlineTabRenderer.createTabFolder(composite);
+   }
+
+   protected static Composite createPage(CTabFolder tabFolder, String title) {
+      CTabItem tab = new CTabItem(tabFolder, SWT.NONE);
+      tab.setText(escape(title));
+      Composite page = new Composite(tabFolder, SWT.NONE);
+      page.setLayout(WidgetFactory.createGridLayout(1, MARGIN, 14, 0, 8, false));
+      tab.setControl(page);
+      return page;
    }
 
    protected Label createTitle(Composite composite, String text) {

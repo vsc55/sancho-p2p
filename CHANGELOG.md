@@ -19,7 +19,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   without opening each user. It also works with the group `mldonkey`. It warns if a user is left without a
   default group, or if you would stop being an administrator.
 - **Details of any shared file.** *File details*, in the menu of the Shares tab, was only there for the ones
-  with several files inside. It now shows the size, uploads, requests, format and hashes of any of them.
+  with several files inside. It now shows the size, uploads, requests, format and hashes of any of them, and
+  has a button to copy the ed2k link.
+- **Who is downloading a shared file.** Its details have a tab with the users who are downloading it now. The
+  list, the uploads and the requests are updated every 5 seconds while the window is open.
 - **Download from the details.** The details of a search result and the files of a client have a *Download*
   button.
 
@@ -53,6 +56,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **MP3 tags.** The window to edit them was always in English. A file without a genre keeps it that way when
   you save, and a genre that is not in the list can no longer be typed, because it was lost.
 - **"&" in the details.** A name or a comment with this sign was shown without it.
+- **Connection lost with a row selected in Shares.** It gave an error, and the tabs after it and the status
+  bar did not notice that there was no connection.
 - **Negative "Remaining".** If the core reports more downloaded data than the size of the file, the
   Remaining column and the file details show 0 instead of a negative number.
 
