@@ -18,6 +18,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Members of a group.** The window to edit a group has the list of users, to choose who belongs to it
   without opening each user. It also works with the group `mldonkey`. It warns if a user is left without a
   default group, or if you would stop being an administrator.
+- **Download from the details.** The details of a search result and the files of a client have a *Download*
+  button.
 
 ### Changed
 
@@ -28,13 +30,16 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   can list or add them, and the uploads (at the bottom of Transfers) only to users who can see them, so for
   the others both were always empty. They are now hidden, and come back if the user gets the permission.
   This needs a core with GUI protocol 44; with older ones they stay.
-- **New look for the windows of users and groups, and for the ones that ask for a value** (rename, add a
-  server or a friend, share a folder, priority, password of the core...). They have a header that says what
-  the window is for, and the button says what it does (*Add*, *Save*, *Delete*...) instead of *Ok*. *Save* is
-  only enabled when something changes. In the windows that delete something, the Enter key cancels. The rest
-  of the windows will follow.
+- **New look for the windows of users and groups, for the ones that ask for a value** (rename, add a
+  server or a friend, share a folder, priority, password of the core...) **and for the ones with
+  details**. They have a header that says what the window is for, and the button says what it does (*Add*,
+  *Save*, *Delete*...) instead of *Ok*. *Save* is only enabled when something changes. In the windows that
+  delete something, the Enter key cancels. The rest of the windows will follow.
 - **They check what you type.** The windows for an address say how it has to start, and when a server is not
   found or the destination folder does not exist, the window stays open to correct it.
+- **Details of a download, in tabs.** The information, the names of the file, the comments and the files inside
+  each have their own tab, and the window can be resized. The values can still be copied with the right button.
+  *Rename* is only enabled with a different name.
 
 ### Fixed
 
@@ -43,6 +48,9 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Buttons that did nothing without permission.** Some buttons, such as *Reshare directories* in the
   Shares tab, send a console command. If the core refused it, only the console said so. The status bar now
   shows it too.
+- **MP3 tags.** The window to edit them was always in English. A file without a genre keeps it that way when
+  you save, and a genre that is not in the list can no longer be typed, because it was lost.
+- **"&" in the details.** A name or a comment with this sign was shown without it.
 - **Negative "Remaining".** If the core reports more downloaded data than the size of the file, the
   Remaining column and the file details show 0 instead of a negative number.
 

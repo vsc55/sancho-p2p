@@ -9,6 +9,7 @@ import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.action.Separator;
 import org.eclipse.jface.viewers.ICustomViewer;
 import org.eclipse.jface.viewers.SelectionChangedEvent;
+import org.eclipse.jface.window.Window;
 import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.events.DisposeEvent;
 import org.eclipse.swt.events.DisposeListener;
@@ -153,8 +154,9 @@ public class ResultTableMenuListener extends GTableMenuListener {
    }
 
    public void downloadSingleFile(Result result) {
-      this.downloadResult(result);
-      this.postDownloadStats(1, "");
+      if (this.downloadResult(result)) {
+         this.postDownloadStats(1, "");
+      }
    }
 
    public void downloadSelected() {
@@ -211,7 +213,9 @@ public class ResultTableMenuListener extends GTableMenuListener {
       public void run() {
          Result result = (Result)selectedObjects.get(0);
          if (result instanceof Result) {
-            new ResultDetailDialog(gView.getShell(), result).open();
+            if (new ResultDetailDialog(gView.getShell(), result).open() == Window.OK) {
+               downloadSingleFile(result);
+            }
          }
       }
    }

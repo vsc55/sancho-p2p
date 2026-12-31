@@ -29,6 +29,11 @@ public class UnderlineTabRenderer extends CTabFolderRenderer {
    public static CTabFolder createTabFolder(Composite parent) {
       CTabFolder tabFolder = new CTabFolder(parent, SWT.FLAT | SWT.TOP);
       tabFolder.setRenderer(new UnderlineTabRenderer(tabFolder));
+      // Without a fixed height, the folder calculates it too late for the size of a window that depends on its content.
+      GC gc = new GC(tabFolder);
+      gc.setFont(getBoldFont());
+      tabFolder.setTabHeight(gc.getFontMetrics().getHeight() + VERTICAL_MARGIN * 2 + LINE_HEIGHT);
+      gc.dispose();
       tabFolder.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
       return tabFolder;
    }

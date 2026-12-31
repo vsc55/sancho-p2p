@@ -1,29 +1,24 @@
 package sancho.view.transfer;
 
 import java.util.Arrays;
+import java.util.function.Consumer;
+import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CLabel;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
-import org.eclipse.swt.events.KeyAdapter;
-import org.eclipse.swt.events.KeyEvent;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.graphics.Point;
-import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.layout.RowData;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.List;
 import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import sancho.core.Sancho;
+import sancho.model.mldonkey.AccountCollection;
 import sancho.model.mldonkey.File;
 import sancho.model.mldonkey.Network;
 import sancho.model.mldonkey.enums.EnumFileState;
@@ -34,17 +29,22 @@ import sancho.view.transfer.fileComments.FileCommentsViewFrame;
 import sancho.view.transfer.fileDialog.SubfilesViewFrame;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.UnderlineTabRenderer;
 
+/** The details of a download, in tabs: what is known of it, the names it can have, its comments and the files inside. */
 public class FileDetailDialog extends AbstractDetailDialog {
-   private File file;
+   private static final int TABLE_HEIGHT = 200;
+   private final File file;
+   private final boolean openComments;
+   private String fileName;
    private Button fileActionButton;
    private Button fileCancelButton;
-   private CLabel clFileName;
    private CLabel clHash;
    private CLabel clSize;
    private CLabel clAge;
    private CLabel clSources;
-   private CLabel clChunks;
+   private Label chunksLabel;
    private CLabel clTransferred;
    private CLabel clRelativeAvail;
    private CLabel clLast;
@@ -54,211 +54,182 @@ public class FileDetailDialog extends AbstractDetailDialog {
    private CLabel clComment;
    private CLabel clRemaining;
    private CLabel clMagic;
-   private CLabel clUser;
-   private CLabel clGroup;
-   private List renameList;
    private Text renameText;
+   private Button renameButton;
+   private CTabItem commentsTab;
    private FileCommentsViewFrame fileCommentsViewFrame;
-   private boolean openComments;
 
    public FileDetailDialog(Shell shell, File file) {
       this(shell, file, false);
    }
 
    public FileDetailDialog(Shell shell, File file, boolean openComments) {
-      super(shell);
+      super(shell, SResources.getString("dlg.download.title"), 760, true);
       this.file = file;
       this.openComments = openComments;
+      this.fileName = file.getName();
+      this.setHeader(DialogIcon.FILE, this.fileName, this.getOwnerText());
    }
 
-   protected void configureShell(Shell shell) {
-      super.configureShell(shell);
-      shell.setText(SResources.getString("l.file") + " " + this.file.getId() + " " + SResources.getString("l.details").toLowerCase());
+   // Old cores have no owner, and a download can have no group.
+   private String getOwnerText() {
+      String id = String.valueOf(this.file.getId());
+      if (this.file.getUser().isEmpty()) {
+         return format("dlg.download.header", id);
+      } else if (AccountCollection.isNoGroup(this.file.getGroup())) {
+         return format("dlg.download.header.user", id, this.file.getUser());
+      } else {
+         return format("dlg.download.header.group", id, this.file.getUser(), this.file.getGroup());
+      }
    }
 
    protected Control createDialogArea(Composite parent) {
       Composite composite = (Composite)super.createDialogArea(parent);
-      boolean hasSubFiles = this.file.getSubFileNames() != null;
-      boolean hasTabs = hasSubFiles || this.file.hasFileComments();
-      CTabFolder tabFolder = null;
-      Composite generalComposite;
-      if (hasTabs) {
-         tabFolder = WidgetFactory.createCTabFolder(composite);
-         tabFolder.setLayoutData(new GridData(1808));
-         CTabItem generalTab = new CTabItem(tabFolder, 0);
-         tabFolder.setSelection(generalTab);
-         tabFolder.setBorderVisible(false);
-         generalTab.setText(SResources.getString("l.general"));
-         generalComposite = new Composite(tabFolder, 0);
-         generalTab.setControl(generalComposite);
-      } else {
-         generalComposite = new Composite(composite, 0);
+      composite.setLayout(WidgetFactory.createGridLayout(1, 0, 0, 0, 0, false));
+      CTabFolder tabFolder = UnderlineTabRenderer.createTabFolder(composite);
+      Composite generalPage = this.createPage(tabFolder, SResources.getString("l.general"));
+      this.createTransferFacts(generalPage);
+      this.createChunkBars(generalPage);
+      this.createFilePanel(generalPage);
+      if (this.file.getEnumNetwork() == EnumNetwork.FILETP) {
+         this.createMirrorRow(generalPage);
       }
 
-      generalComposite.setLayout(WidgetFactory.createGridLayout(1, 0, 5, 0, 5, false));
-      this.createFileGeneralGroup(generalComposite);
-      this.createFileTransferGroup(generalComposite);
-      this.createChunkGroup(generalComposite, SResources.getString("dd.f.chunksInformation"), null);
-      if (this.file.hasAvails()) {
-         Network[] networks = this.file.getAllAvailNetworks();
-         if (networks.length > 1) {
-            for (int i = 0; i < networks.length; i++) {
-               Network network = networks[i];
-               if (network.isEnabled()) {
-                  this.createChunkGroup(generalComposite, network.getName(), network);
-               }
-            }
+      String[] names = this.file.getNames().clone();
+      this.createNames(this.createPage(tabFolder, SResources.getString("dd.f.alternativeFilenames") + " (" + names.length + ")"), names);
+      tabFolder.setSelection(0);
+      if (this.file.hasFileComments()) {
+         Composite page = this.createPage(tabFolder, this.getCommentsText());
+         this.commentsTab = tabFolder.getItem(tabFolder.getItemCount() - 1);
+         this.fileCommentsViewFrame = new FileCommentsViewFrame(
+            createTableArea(page, TABLE_HEIGHT), "l.fileComments", "tab.transfers.buttonSmall", null, this.file
+         );
+         if (this.openComments) {
+            tabFolder.setSelection(this.commentsTab);
          }
       }
 
-      this.createRenameGroup(generalComposite);
-      if (this.file.getEnumNetwork() == EnumNetwork.FILETP) {
-         this.createMirrorGroup(generalComposite);
+      if (this.file.getSubFileNames() != null) {
+         Composite page = this.createPage(tabFolder, SResources.getString("l.subFiles") + " (" + this.file.getSubFileNames().length + ")");
+         new SubfilesViewFrame(createTableArea(page, TABLE_HEIGHT), "l.subFiles", "tab.transfers.buttonSmall", null, this.file);
       }
 
-      Label separator = new Label(generalComposite, 258);
-      separator.setLayoutData(new GridData(768));
       this.updateLabels();
       this.file.addObserver(this);
-      if (hasTabs) {
-         if (this.file.hasFileComments()) {
-            CTabItem commentsTab = new CTabItem(tabFolder, 0);
-            Composite commentsComposite = new Composite(tabFolder, 0) {
-               public Point computeSize(int wHint, int hHint, boolean changed) {
-                  return new Point(-1, -1);
-               }
-            };
-            commentsComposite.setLayout(new FillLayout());
-            this.fileCommentsViewFrame = new FileCommentsViewFrame(commentsComposite, "l.fileComments", "tab.transfers.buttonSmall", null, this.file);
-            commentsTab.setControl(commentsComposite);
-            commentsTab.setText(SResources.getString("l.fileComments"));
-            if (this.openComments) {
-               tabFolder.setSelection(commentsTab);
-            }
-         }
-
-         if (hasSubFiles) {
-            CTabItem subFilesTab = new CTabItem(tabFolder, 0);
-            Composite subFilesComposite = new Composite(tabFolder, 0) {
-               public Point computeSize(int wHint, int hHint, boolean changed) {
-                  return new Point(-1, -1);
-               }
-            };
-            subFilesComposite.setLayout(new FillLayout());
-            new SubfilesViewFrame(subFilesComposite, "l.subFiles", "tab.transfers.buttonSmall", null, this.file);
-            subFilesTab.setControl(subFilesComposite);
-            subFilesTab.setText(SResources.getString("l.subFiles"));
-         }
-      }
-
       return composite;
    }
 
-   private void renameFile() {
-      String newName = "";
-      if (!this.renameText.getText().equals("") && !this.renameText.getText().equals(this.file.getName())) {
-         newName = this.renameText.getText();
-      } else if (this.renameList.getSelection().length > 0 && !this.renameList.getSelection()[0].equals(this.file.getName())) {
-         newName = this.renameList.getSelection()[0];
+   private Composite createPage(CTabFolder tabFolder, String title) {
+      CTabItem tab = new CTabItem(tabFolder, SWT.NONE);
+      tab.setText(escape(title));
+      Composite page = new Composite(tabFolder, SWT.NONE);
+      page.setLayout(WidgetFactory.createGridLayout(1, MARGIN, 14, 0, 8, false));
+      tab.setControl(page);
+      return page;
+   }
+
+   private String getCommentsText() {
+      return SResources.getString("l.fileComments") + " (" + this.file.getFileComments().length + ")";
+   }
+
+   private void createTransferFacts(Composite page) {
+      this.createTitle(page, SResources.getString("dd.f.transferInformation"));
+      Composite facts = createFacts(page, 4);
+      this.clTransferred = this.createFact(facts, getLabelText("dd.f.transferred"), 1);
+      this.clRemaining = this.createFact(facts, getLabelText("dd.f.remaining"), 1);
+      this.clRate = this.createFact(facts, getLabelText("dd.f.rate"), 1);
+      this.clETA = this.createFact(facts, getLabelText("dd.f.eta"), 1);
+      this.clSources = this.createFact(facts, getLabelText("dd.f.sources"), 1);
+      this.clRelativeAvail = this.createFact(facts, getLabelText("dd.f.availability"), 1);
+      this.clPriority = this.createFact(facts, getLabelText("dd.f.priority"), 1);
+      this.clLast = this.createFact(facts, getLabelText("dd.f.last"), 1);
+   }
+
+   // One bar for the file and, if it comes from several networks, one more for each of them.
+   private void createChunkBars(Composite page) {
+      this.chunksLabel = this.createChunkBar(page, "", null, this.file, null);
+      Network[] networks = this.file.hasAvails() ? this.file.getAllAvailNetworks() : new Network[0];
+      if (networks.length > 1) {
+         for (Network network : networks) {
+            if (network.isEnabled()) {
+               this.createChunkBar(page, network.getName() + " (" + this.file.getAvails(network).length() + ")", null, this.file, network);
+            }
+         }
       }
 
-      if (!newName.equals("")) {
-         this.file.rename(newName);
-      }
-   }
-
-   private void createFileGeneralGroup(Composite composite) {
-      Group group = new Group(composite, 64);
-      group.setText(SResources.getString("dd.f.fileInformation"));
-      group.setLayout(WidgetFactory.createGridLayout(4, 5, 0, 0, 0, false));
-      group.setLayoutData(new GridData(768));
-      this.clFileName = this.createLine(group, "dd.f.fileName", true);
-      this.clHash = this.createLine(group, "dd.f.hash", true);
-      this.clSize = this.createLine(group, "dd.f.size", false);
-      this.clAge = this.createLine(group, "dd.f.age", false);
-      this.clUser = this.createLine(group, "dd.f.user", false);
-      this.clGroup = this.createLine(group, "dd.f.group", false);
-      this.clMagic = this.createLine(group, "dd.f.magic", true);
-      this.clComment = this.createLine(group, "dd.f.comment", true);
-   }
-
-   private void createFileTransferGroup(Composite composite) {
-      Group group = new Group(composite, 64);
-      group.setText(SResources.getString("dd.f.transferInformation"));
-      group.setLayout(WidgetFactory.createGridLayout(4, 5, 0, 0, 0, false));
-      group.setLayoutData(new GridData(768));
-      this.clSources = this.createLine(group, "dd.f.sources", false);
-      this.clChunks = this.createLine(group, "dd.f.chunks", false);
-      this.clTransferred = this.createLine(group, "dd.f.transferred", false);
-      this.clRelativeAvail = this.createLine(group, "dd.f.availability", false);
-      this.clRemaining = this.createLine(group, "dd.f.remaining", false);
-      this.clPriority = this.createLine(group, "dd.f.priority", false);
-      this.clRate = this.createLine(group, "dd.f.rate", false);
-      this.clETA = this.createLine(group, "dd.f.eta", false);
-      this.clLast = this.createLine(group, "dd.f.last", false);
-      if (SWT.getPlatform().equals("win32") && this.file.getChunkAges().length < 1000) {
-         this.createChunkAgesGroup(group);
-      }
-   }
-
-   private void createChunkGroup(Composite composite, String title, Network network) {
-      super.createChunkGroup(composite, title, null, this.file, network);
-   }
-
-   private void createChunkAgesGroup(Composite composite) {
-      Label label = new Label(composite, 0);
-      label.setText(SResources.getString("dd.f.chunkAges"));
-      // Size to the label text (was a fixed 100px that clipped longer translations).
-      label.setLayoutData(new GridData());
-      Combo combo = new Combo(composite, 8);
-      GridData comboGridData = new GridData(768);
-      comboGridData.widthHint = 1;
-      combo.setLayoutData(comboGridData);
       int[] ages = this.file.getChunkAges();
+      if (SWT.getPlatform().equals("win32") && ages.length > 0 && ages.length < 1000) {
+         Composite row = this.createRow(page, 2);
+         this.createLabel(row, "dd.f.chunkAges");
+         Combo combo = new Combo(row, SWT.READ_ONLY);
+         combo.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
 
-      for (int i = 0; i < ages.length; i++) {
-         combo.add(i + 1 + ": " + (ages[i] > 75000000 ? "-" : SwissArmy.calcStringOfSeconds((long)ages[i])));
-      }
+         for (int i = 0; i < ages.length; i++) {
+            combo.add(i + 1 + ": " + (ages[i] > 75000000 ? "-" : SwissArmy.calcStringOfSeconds((long)ages[i])));
+         }
 
-      if (ages.length > 0) {
          combo.select(0);
       }
    }
 
-   public void addComment(String comment) {
-      if (comment != null) {
-         this.file.setComment(comment);
+   private void createFilePanel(Composite page) {
+      Composite panel = this.createPanel(page, DialogIcon.FILE, SResources.getString("l.file"));
+      this.clSize = this.createFact(panel, getLabelText("dd.f.size"), 1);
+      this.clAge = this.createFact(panel, getLabelText("dd.f.age"), 1);
+      this.clHash = this.createFact(panel, getLabelText("dd.f.hash"), 1);
+      this.clMagic = this.createFact(panel, getLabelText("dd.f.magic"), 1);
+      this.clComment = this.createFact(panel, getLabelText("dd.f.comment"), 2);
+   }
+
+   private void createMirrorRow(Composite page) {
+      Composite row = this.createRow(page, 2);
+      Text mirrorText = this.createActionText(row, "", "dd.f.addMirror", text -> {
+         this.addMirror(text.getText());
+         text.setText("");
+      });
+      mirrorText.setMessage(SResources.getString("dlg.mirror.header"));
+   }
+
+   private void createNames(Composite page, String[] names) {
+      Label label = new Label(page, SWT.WRAP);
+      label.setText(SResources.getString("dlg.download.names"));
+      Arrays.sort(names, String.CASE_INSENSITIVE_ORDER);
+      List nameList = new List(createTableArea(page, 100), SWT.BORDER | SWT.V_SCROLL | SWT.H_SCROLL | SWT.SINGLE);
+      nameList.setItems(names);
+      nameList.setSelection(Arrays.asList(names).indexOf(this.fileName));
+      nameList.addListener(SWT.Selection, event -> this.renameText.setText(nameList.getSelection()[0]));
+      Composite row = this.createRow(page, 2);
+      this.renameText = this.createActionText(row, this.fileName, "b.rename", text -> this.renameFile());
+      this.renameButton = (Button)row.getChildren()[1];
+      this.renameText.addListener(SWT.Modify, event -> this.updateRenameButton());
+   }
+
+   // A text with its button, which Enter presses while the text has the focus.
+   private Text createActionText(Composite row, String value, String buttonKey, Consumer<Text> action) {
+      Text text = new Text(row, SWT.BORDER);
+      text.setFont(PreferenceLoader.loadFont("consoleFontData"));
+      text.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+      ((GridData)text.getLayoutData()).widthHint = 100;
+      text.setText(value);
+      Button button = new Button(row, SWT.PUSH);
+      button.setText(SResources.getString(buttonKey));
+      this.setButtonLayoutData(button);
+      button.addListener(SWT.Selection, event -> action.accept(text));
+      text.addListener(SWT.FocusIn, event -> this.getShell().setDefaultButton(button));
+      text.addListener(SWT.FocusOut, event -> this.getShell().setDefaultButton(this.getButton(IDialogConstants.CANCEL_ID)));
+      return text;
+   }
+
+   private void renameFile() {
+      String newName = this.renameText.getText();
+      if (!newName.isEmpty() && !newName.equals(this.file.getName())) {
+         this.file.rename(newName);
       }
    }
 
-   private void createMirrorGroup(Composite composite) {
-      Label separator = new Label(composite, 258);
-      separator.setLayoutData(new GridData(768));
-      Composite mirrorComposite = new Composite(composite, 0);
-      mirrorComposite.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 4, 0, false));
-      mirrorComposite.setLayoutData(new GridData(768));
-      Text mirrorText = new Text(mirrorComposite, 2048);
-      mirrorText.setFont(PreferenceLoader.loadFont("consoleFontData"));
-      GridData gridData = new GridData(768);
-      gridData.widthHint = 1;
-      mirrorText.setLayoutData(gridData);
-      mirrorText.addKeyListener(new KeyAdapter() {
-         public void keyPressed(KeyEvent event) {
-            if (event.character == '\r') {
-               FileDetailDialog.this.addMirror(mirrorText.getText());
-               mirrorText.setText("");
-            }
-         }
-      });
-      Button addButton = new Button(mirrorComposite, 0);
-      addButton.setText(SResources.getString("dd.f.addMirror"));
-      addButton.setLayoutData(new GridData(128));
-      addButton.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            FileDetailDialog.this.addMirror(mirrorText.getText());
-            mirrorText.setText("");
-         }
-      });
+   private void updateRenameButton() {
+      String text = this.renameText.getText();
+      this.renameButton.setEnabled(!text.isEmpty() && !text.equals(this.fileName));
    }
 
    public void addMirror(String mirror) {
@@ -267,111 +238,40 @@ public class FileDetailDialog extends AbstractDetailDialog {
       }
    }
 
-   private void createRenameGroup(Composite composite) {
-      Group group = new Group(composite, 64);
-      group.setText(SResources.getString("dd.f.alternativeFilenames"));
-      group.setLayout(WidgetFactory.createGridLayout(1, 1, 1, 0, 0, false));
-      group.setLayoutData(new GridData(768));
-      Arrays.sort(this.file.getNames(), String.CASE_INSENSITIVE_ORDER);
-      this.renameList = new List(group, 2820);
-
-      for (int i = 0; i < this.file.getNames().length; i++) {
-         this.renameList.add(this.file.getNames()[i]);
+   protected void createButtonBarStart(Composite row) {
+      Composite buttons = new Composite(row, SWT.NONE);
+      buttons.setLayout(WidgetFactory.createGridLayout(2, MARGIN, 0, 8, 0, false));
+      this.fileActionButton = new Button(buttons, SWT.PUSH);
+      this.fileActionButton.addListener(SWT.Selection, event -> this.runFileAction());
+      EnumFileState state = this.file.getFileStateEnum();
+      if (state == EnumFileState.PAUSED || state == EnumFileState.DOWNLOADING || state == EnumFileState.QUEUED) {
+         this.fileCancelButton = new Button(buttons, SWT.PUSH);
+         this.fileCancelButton.setText(SResources.getString("dd.f.cancelFile"));
+         this.setButtonLayoutData(this.fileCancelButton);
+         this.fileCancelButton.addListener(SWT.Selection, event -> this.cancelFile());
       }
 
-      GridData listGridData = new GridData(768);
-      listGridData.heightHint = 80;
-      listGridData.widthHint = 1;
-      this.renameList.setLayoutData(listGridData);
-      this.renameList.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            String name = FileDetailDialog.this.renameList.getSelection()[0];
-            FileDetailDialog.this.renameText.setText(name);
-         }
-      });
-      Composite renameComposite = new Composite(composite, 0);
-      renameComposite.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 4, 0, false));
-      renameComposite.setLayoutData(new GridData(768));
-      this.renameText = new Text(renameComposite, 2048);
-      this.renameText.setText(this.file.getName());
-      this.renameText.setFont(PreferenceLoader.loadFont("consoleFontData"));
-      GridData textGridData = new GridData(768);
-      textGridData.widthHint = 1;
-      this.renameText.setLayoutData(textGridData);
-      this.renameText.addKeyListener(new KeyAdapter() {
-         public void keyPressed(KeyEvent event) {
-            if (event.character == '\r') {
-               FileDetailDialog.this.renameFile();
-               FileDetailDialog.this.renameText.setText("");
-            }
-         }
-      });
-      Button renameButton = new Button(renameComposite, 0);
-      renameButton.setText(SResources.getString("dd.f.renameFile"));
-      renameButton.setLayoutData(new GridData(128));
-      renameButton.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            FileDetailDialog.this.renameFile();
-         }
-      });
+      this.updateButtons();
    }
 
-   protected Control createButtonBar(Composite parent) {
-      Composite composite = new Composite(parent, 0);
-      composite.setLayoutData(new GridData(768));
-      composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 0, 0, false));
-      Composite spacer = new Composite(composite, 0);
-      GridData spacerGridData = new GridData(768);
-      spacerGridData.heightHint = 5;
-      spacer.setLayoutData(spacerGridData);
-      Composite buttonComposite = new Composite(composite, 0);
-      buttonComposite.setLayoutData(new GridData(128));
-      buttonComposite.setLayout(WidgetFactory.createRowLayout(false, false, false, 256, 0, 0, 0, 0, 5));
-      if (this.file.getFileStateEnum() == EnumFileState.PAUSED
-         || this.file.getFileStateEnum() == EnumFileState.DOWNLOADING
-         || this.file.getFileStateEnum() == EnumFileState.QUEUED) {
-         this.fileCancelButton = new Button(buttonComposite, 0);
-         this.fileCancelButton.setLayoutData(new RowData());
-         this.fileCancelButton.setText(SResources.getString("dd.f.cancelFile"));
-         this.fileCancelButton.addSelectionListener(new SelectionAdapter() {
-            public void widgetSelected(SelectionEvent event) {
-               MessageBox messageBox = new MessageBox(FileDetailDialog.this.fileCancelButton.getShell(), 196);
-               messageBox.setMessage(SResources.getString("dd.f.reallyCancel"));
-               if (messageBox.open() == 64) {
-                  FileDetailDialog.this.file.setState(EnumFileState.CANCELLED);
-               }
-            }
-         });
+   private void cancelFile() {
+      MessageBox messageBox = new MessageBox(this.getShell(), SWT.YES | SWT.NO | SWT.ICON_QUESTION);
+      messageBox.setMessage(SResources.getString("dd.f.reallyCancel"));
+      if (messageBox.open() == SWT.YES) {
+         this.file.setState(EnumFileState.CANCELLED);
       }
+   }
 
-      this.fileActionButton = new Button(buttonComposite, 0);
-      this.fileActionButton.setLayoutData(new RowData());
-      this.updateButtons();
-      this.fileActionButton.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            if (FileDetailDialog.this.file.getFileStateEnum() == EnumFileState.PAUSED) {
-               FileDetailDialog.this.file.setState(EnumFileState.DOWNLOADING);
-            } else if (FileDetailDialog.this.file.getFileStateEnum() == EnumFileState.DOWNLOADING) {
-               FileDetailDialog.this.file.setState(EnumFileState.PAUSED);
-            } else if (FileDetailDialog.this.file.getFileStateEnum() == EnumFileState.DOWNLOADED) {
-               if (FileDetailDialog.this.renameText.getText().equals("")) {
-                  FileDetailDialog.this.file.saveFileAs(FileDetailDialog.this.file.getName());
-               } else {
-                  FileDetailDialog.this.file.saveFileAs(FileDetailDialog.this.renameText.getText());
-               }
-            }
-         }
-      });
-      Button closeButton = new Button(buttonComposite, 0);
-      closeButton.setFocus();
-      closeButton.setLayoutData(new RowData());
-      closeButton.setText(SResources.getString("b.close"));
-      closeButton.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            FileDetailDialog.this.close();
-         }
-      });
-      return composite;
+   private void runFileAction() {
+      EnumFileState state = this.file.getFileStateEnum();
+      if (state == EnumFileState.PAUSED) {
+         this.file.setState(EnumFileState.DOWNLOADING);
+      } else if (state == EnumFileState.DOWNLOADING) {
+         this.file.setState(EnumFileState.PAUSED);
+      } else if (state == EnumFileState.DOWNLOADED) {
+         String name = this.renameText.getText();
+         this.file.saveFileAs(name.isEmpty() ? this.file.getName() : name);
+      }
    }
 
    // The buttons follow the state reported by the core instead of changing on click:
@@ -382,58 +282,71 @@ public class FileDetailDialog extends AbstractDetailDialog {
       }
 
       EnumFileState state = this.file.getFileStateEnum();
-      String text = this.fileActionButton.getText();
+      String key;
       if (state == EnumFileState.PAUSED || state == EnumFileState.QUEUED) {
-         text = SResources.getString("dd.f.resumeFile");
-      } else if (state == EnumFileState.DOWNLOADING) {
-         text = SResources.getString("dd.f.pauseFile");
-      } else if (state == EnumFileState.DOWNLOADED) {
-         text = SResources.getString("dd.f.commitFile");
-      } else if (state == EnumFileState.SHARED) {
-         text = SResources.getString("b.ok");
+         key = "dd.f.resumeFile";
+      } else if (state == EnumFileState.DOWNLOADED || state == EnumFileState.SHARED) {
+         key = "dd.f.commitFile";
+      } else {
+         key = "dd.f.pauseFile";
       }
 
+      String text = SResources.getString(key);
       if (!text.equals(this.fileActionButton.getText())) {
          this.fileActionButton.setText(text);
+         this.setButtonLayoutData(this.fileActionButton);
          this.fileActionButton.requestLayout();
       }
 
       this.fileActionButton
          .setEnabled(state == EnumFileState.PAUSED || state == EnumFileState.DOWNLOADING || state == EnumFileState.DOWNLOADED);
-      if (this.fileCancelButton != null && !this.fileCancelButton.isDisposed()) {
+      if (this.fileCancelButton != null) {
          this.fileCancelButton
             .setEnabled(state == EnumFileState.PAUSED || state == EnumFileState.DOWNLOADING || state == EnumFileState.QUEUED);
       }
    }
 
    public void updateLabels() {
+      this.updateName();
       this.updateButtons();
-      this.updateLabel(this.clFileName, this.file.getName());
-      this.updateLabel(this.clHash, this.file.getHash().toUpperCase());
-      this.updateLabel(this.clSize, this.file.getSizeString());
-      this.updateLabel(this.clAge, this.file.getAgeString());
-      this.updateLabel(this.clSources, Integer.toString(this.file.getSources()));
-      this.updateLabel(this.clChunks, Integer.toString(this.file.getNumChunks()) + " / " + Integer.toString(this.file.getChunks().length()));
-      this.updateLabel(this.clTransferred, this.file.getDownloadedString());
-      this.updateLabel(this.clRelativeAvail, this.file.getRelativeAvail() + "%");
-      this.updateLabel(this.clLast, this.file.getLastSeenString());
-      this.updateLabel(this.clPriority, this.file.getPriorityString());
-      this.updateLabel(this.clComment, this.file.getComment());
-      this.updateLabel(this.clMagic, this.file.getMagic());
-      this.updateLabel(this.clRemaining, this.file.getRemainingString());
-      this.updateLabel(this.clUser, this.file.getUser());
-      this.updateLabel(this.clGroup, this.file.getGroup());
+      setFact(this.clHash, this.file.getHash().toUpperCase());
+      setFact(this.clSize, this.file.getSizeString());
+      setFact(this.clAge, this.file.getAgeString());
+      setFact(this.clSources, Integer.toString(this.file.getSources()));
+      String chunks = format("dlg.amount", String.valueOf(this.file.getNumChunks()), String.valueOf(this.file.getChunks().length()));
+      this.chunksLabel.setText(getLabelText("dd.f.chunks") + ": " + chunks);
+      setFact(this.clTransferred, format("dlg.amount", this.file.getDownloadedString(), this.file.getSizeString()));
+      setFact(this.clRelativeAvail, this.file.getRelativeAvail() + "%");
+      setFact(this.clLast, this.file.getLastSeenString());
+      setFact(this.clPriority, this.file.getPriorityString());
+      setFact(this.clComment, this.file.getComment());
+      setFact(this.clMagic, this.file.getMagic());
+      setFact(this.clRemaining, this.file.getRemainingString());
       if (this.file.getFileStateEnum() != EnumFileState.PAUSED && this.file.getFileStateEnum() != EnumFileState.QUEUED) {
-         this.updateLabel(this.clRate, (double)Math.round(100.0 * (double)(this.file.getRate() / 1000.0F)) / 100.0 + " KB/s");
+         setFact(this.clRate, (double)Math.round(100.0 * (double)(this.file.getRate() / 1000.0F)) / 100.0 + " KB/s");
       } else {
-         this.updateLabel(this.clRate, this.file.getFileStateEnum().getName());
+         setFact(this.clRate, this.file.getFileStateEnum().getName());
       }
 
-      this.updateLabel(this.clETA, this.file.getEtaString());
+      setFact(this.clETA, this.file.getEtaString());
    }
 
-   public void updateViews(int id) {
+   // The text to rename follows the name of the file, unless the user has written another one.
+   private void updateName() {
+      String previousName = this.fileName;
+      this.fileName = this.file.getName();
+      this.setHeading(this.fileName);
+      this.setSubheading(this.getOwnerText());
+      if (!this.fileName.equals(previousName) && this.renameText.getText().equals(previousName)) {
+         this.renameText.setText(this.fileName);
+      }
+
+      this.updateRenameButton();
+   }
+
+   public void updateViews() {
       if (this.fileCommentsViewFrame != null) {
+         this.commentsTab.setText(this.getCommentsText());
          this.fileCommentsViewFrame.getGView().refresh();
       }
    }

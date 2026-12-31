@@ -20,8 +20,9 @@ Most of the actions are in the menu that opens when you **right-click** a row.
 ![The list of downloads](../img/transfers.png)
 
 Right-click one or more downloads to pause, resume or cancel them, change their priority, rename them or
-see their details. If your core does not move the finished downloads to their final folder by itself,
-*Commit selected* does it.
+see their details. The details also have the other names of the file, its comments and the files inside
+it. If your core does not move the finished downloads to their final folder by itself, *Commit selected*
+does it.
 
 To choose the columns, right-click the title of the list (*Downloads*) and open *Column Selector*.
 

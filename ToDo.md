@@ -151,14 +151,14 @@ verb; red windows (delete, stop) cancel with Enter; a refused request leaves the
 - [x] Transparency (no header)
 - [x] `chown`/`chgrp` (cores older than protocol 44)
 
-### Details (0 of 6)
+### Details (6 of 6)
 
-- [ ] Download (split in tabs)
-- [ ] Client
-- [ ] Files of a client
-- [ ] Search result
-- [ ] Shared file
-- [ ] MP3 tags
+- [x] Download (split in tabs)
+- [x] Client
+- [x] Files of a client
+- [x] Search result
+- [x] Shared file
+- [x] MP3 tags
 
 ### Tools (0 of 15)
 

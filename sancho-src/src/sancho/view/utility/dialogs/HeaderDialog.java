@@ -11,6 +11,7 @@ import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
@@ -55,6 +56,7 @@ public abstract class HeaderDialog extends Dialog {
    private DialogIcon icon;
    private String heading = "";
    private String subheading = "";
+   private CLabel headingLabel;
    private CLabel subheadingLabel;
 
    protected HeaderDialog(Shell shell, String title) {
@@ -69,11 +71,20 @@ public abstract class HeaderDialog extends Dialog {
       this.setSubheading(subheading);
    }
 
-   // Also with the window open.
+   // This one and the next one, also with the window open.
+   protected void setHeading(String heading) {
+      this.heading = heading;
+      updateHeaderText(this.headingLabel, heading);
+   }
+
    protected void setSubheading(String subheading) {
       this.subheading = subheading;
-      if (this.subheadingLabel != null && !this.subheadingLabel.isDisposed()) {
-         this.subheadingLabel.setText(escape(subheading));
+      updateHeaderText(this.subheadingLabel, subheading);
+   }
+
+   private static void updateHeaderText(CLabel label, String text) {
+      if (label != null && !label.isDisposed() && !label.getText().equals(escape(text))) {
+         label.setText(escape(text));
       }
    }
 
@@ -126,13 +137,24 @@ public abstract class HeaderDialog extends Dialog {
       gridData.heightHint = ICON_SIZE;
       iconCanvas.setLayoutData(gridData);
       iconCanvas.addPaintListener(event -> this.paintIcon(event.gc));
-      CLabel headingLabel = this.createHeaderLabel(header, SWT.END);
-      headingLabel.setFont(JFaceResources.getHeaderFont());
-      headingLabel.setForeground(foreground);
-      setHeaderText(headingLabel, this.heading);
+      this.headingLabel = this.createHeaderLabel(header, SWT.END);
+      this.headingLabel.setFont(JFaceResources.getHeaderFont());
+      this.headingLabel.setForeground(foreground);
+      this.setHeaderText(this.headingLabel, this.heading);
+      Button button = this.createHeaderButton(header);
+      if (button != null) {
+         button.setLayoutData(new GridData(SWT.END, SWT.CENTER, false, false, 1, 2));
+         ((GridLayout)header.getLayout()).numColumns = 3;
+      }
+
       this.subheadingLabel = this.createHeaderLabel(header, SWT.BEGINNING);
       this.subheadingLabel.setForeground(mix(foreground, background, 65));
-      setHeaderText(this.subheadingLabel, this.subheading);
+      this.setHeaderText(this.subheadingLabel, this.subheading);
+   }
+
+   // The button at the right of the header, if the window has one.
+   protected Button createHeaderButton(Composite header) {
+      return null;
    }
 
    // This label shortens a text that does not fit, such as the name of a file.

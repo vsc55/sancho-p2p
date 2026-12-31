@@ -1,46 +1,27 @@
 package sancho.view.shares;
 
-import org.eclipse.jface.dialogs.Dialog;
-import org.eclipse.swt.layout.FillLayout;
-import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
 import sancho.model.mldonkey.SharedFile;
-import sancho.utility.VersionInfo;
 import sancho.view.transfer.fileDialog.SubfilesViewFrame;
 import sancho.view.utility.SResources;
+import sancho.view.utility.dialogs.DetailDialog;
+import sancho.view.utility.dialogs.DialogIcon;
 
-public class SharedFileDetailDialog extends Dialog {
-   SharedFile sharedFile;
+/** The files inside a shared one, such as a torrent. */
+public class SharedFileDetailDialog extends DetailDialog {
+   private final SharedFile sharedFile;
 
    protected SharedFileDetailDialog(Shell shell, SharedFile sharedFile) {
-      super(shell);
+      super(shell, SResources.getString("dlg.sharedFile.title"), 620, true);
       this.sharedFile = sharedFile;
-   }
-
-   protected void constrainShellSize() {
-      super.constrainShellSize();
-      Shell shell = this.getShell();
-      shell.setSize(400, 350);
-   }
-
-   protected void configureShell(Shell shell) {
-      super.configureShell(shell);
-      shell.setImage(VersionInfo.getProgramIcon());
-      shell.setText(SResources.getString("l.file") + " " + this.sharedFile.getId() + " " + SResources.getString("l.details").toLowerCase());
-   }
-
-   protected void createButtonsForButtonBar(Composite composite) {
-      this.createButton(composite, 0, SResources.getString("b.ok"), true);
+      this.setHeader(DialogIcon.SHARE, sharedFile.getName(), format("dlg.sharedFile.header", String.valueOf(sharedFile.getSubFileNames().length)));
    }
 
    protected Control createDialogArea(Composite parent) {
-      Composite dialogArea = (Composite)super.createDialogArea(parent);
-      Composite composite = new Composite(dialogArea, 0);
-      composite.setLayout(new FillLayout());
-      composite.setLayoutData(new GridData(1808));
-      new SubfilesViewFrame(composite, "l.subFiles", "up_arrow_blue", null, this.sharedFile);
-      return dialogArea;
+      Composite composite = (Composite)super.createDialogArea(parent);
+      new SubfilesViewFrame(createTableArea(composite, 220), "l.subFiles", "up_arrow_blue", null, this.sharedFile);
+      return composite;
    }
 }

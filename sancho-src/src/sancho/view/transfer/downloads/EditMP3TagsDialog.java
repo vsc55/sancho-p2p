@@ -1,33 +1,23 @@
 package sancho.view.transfer.downloads;
 
-import org.eclipse.jface.dialogs.Dialog;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Spinner;
 import org.eclipse.swt.widgets.Text;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.File;
-import sancho.utility.VersionInfo;
-import sancho.view.utility.BSpinner;
+import sancho.model.mldonkey.utility.Format;
 import sancho.view.utility.SResources;
-import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.FormDialog;
 
-public class EditMP3TagsDialog extends Dialog {
-   private File file;
-   private Text artist;
-   private Text album;
-   private Text title;
-   private Text comment;
-   private BSpinner trackNumber;
-   private Text year;
-   private Combo genre;
-   private static final String[] genres = new String[]{
+/** The tags of an MP3 file. */
+public class EditMP3TagsDialog extends FormDialog {
+   private static final int MAX_TRACK = 255;
+   private static final String[] GENRES = new String[]{
       "Blues",
       "Classic Rock",
       "Country",
@@ -177,94 +167,64 @@ public class EditMP3TagsDialog extends Dialog {
       "JPop",
       "Synthpop"
    };
+   private final File file;
+   private Text title;
+   private Text artist;
+   private Text album;
+   private Spinner trackNumber;
+   private Text year;
+   private Combo genre;
+   private Text comment;
 
    public EditMP3TagsDialog(Shell shell, File file) {
-      super(shell);
+      super(shell, SResources.getString("m.d.editMP3Tags"));
       this.file = file;
+      this.setHeader(DialogIcon.MUSIC, SResources.getString("m.d.editMP3Tags"), file.getName());
    }
 
-   protected void configureShell(Shell shell) {
-      super.configureShell(shell);
-      shell.setImage(VersionInfo.getProgramIcon());
-      shell.setText(SResources.getString("Edit MP3 Tags"));
+   protected String getAcceptText() {
+      return SResources.getString("b.save");
    }
 
-   protected Control createDialogArea(Composite parent) {
-      Composite composite = (Composite)super.createDialogArea(parent);
-      composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 10, 5, false));
-      this.createLabel(composite, "Artist:");
-      this.artist = this.createText(composite, this.file.getFormat().getMP3Artist());
-      this.createLabel(composite, "Album:");
-      this.album = this.createText(composite, this.file.getFormat().getMP3Album());
-      this.createLabel(composite, "Title:");
-      this.title = this.createText(composite, this.file.getFormat().getMP3Title());
-      this.createLabel(composite, "Comment:");
-      this.comment = this.createText(composite, this.file.getFormat().getMP3Comment());
-      this.createLabel(composite, "Track number:");
-      this.trackNumber = new BSpinner(composite, 2048);
-      this.trackNumber.setLayoutData(new GridData(768));
-      this.trackNumber.setSelection(this.file.getFormat().getMP3TrackNum());
-      this.createLabel(composite, "Year");
-      this.year = this.createText(composite, this.file.getFormat().getMP3Year());
-      this.createLabel(composite, "Genre:");
-      this.genre = new Combo(composite, 2048);
-      this.genre.setLayoutData(new GridData(768));
-
-      for (int i = 0; i < genres.length; i++) {
-         this.genre.add(genres[i]);
-      }
-
-      this.genre.select(this.file.getFormat().getMP3Genre());
-      return composite;
+   protected void createFields(Composite composite) {
+      Format format = this.file.getFormat();
+      this.title = this.createText(composite, "dlg.mp3.title", format.getMP3Title(), SWT.NONE);
+      this.artist = this.createText(composite, "dlg.mp3.artist", format.getMP3Artist(), SWT.NONE);
+      this.album = this.createText(composite, "dlg.mp3.album", format.getMP3Album(), SWT.NONE);
+      this.createLabel(composite, "dlg.mp3.track");
+      Composite row = this.createRow(composite, 3);
+      this.trackNumber = this.createSpinner(row, 0, Math.max(MAX_TRACK, format.getMP3TrackNum()), format.getMP3TrackNum());
+      this.year = this.createText(row, "dlg.mp3.year", format.getMP3Year(), SWT.NONE);
+      GridData gridData = new GridData();
+      gridData.widthHint = this.convertWidthInCharsToPixels(8);
+      this.year.setLayoutData(gridData);
+      this.createLabel(composite, "dlg.mp3.genre");
+      this.genre = new Combo(composite, SWT.READ_ONLY);
+      this.genre.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+      this.genre.setItems(GENRES);
+      this.genre.setVisibleItemCount(15);
+      this.genre.select(format.getMP3Genre());
+      this.comment = this.createText(composite, "dd.f.comment", format.getMP3Comment(), SWT.NONE);
    }
 
-   protected void createLabel(Composite parent, String text) {
-      Label label = new Label(parent, 0);
-      label.setText(text);
-      label.setLayoutData(new GridData(128));
+   protected String validate() {
+      return null;
    }
 
-   protected Text createText(Composite parent, String value) {
-      Text text = new Text(parent, 2048);
-      text.setLayoutData(new GridData(768));
-      text.setText(value);
-      return text;
-   }
-
-   protected Control createButtonBar(Composite parent) {
-      Composite composite = new Composite(parent, 0);
-      composite.setLayoutData(new GridData(768));
-      composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 5, 0, false));
-      Button okButton = new Button(composite, 0);
-      okButton.setLayoutData(new GridData(768));
-      okButton.setText(SResources.getString("b.ok"));
-      okButton.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            Object[] args = new Object[]{
-               Integer.valueOf(EditMP3TagsDialog.this.file.getId()),
-               EditMP3TagsDialog.this.title.getText(),
-               EditMP3TagsDialog.this.artist.getText(),
-               EditMP3TagsDialog.this.album.getText(),
-               EditMP3TagsDialog.this.year.getText(),
-               EditMP3TagsDialog.this.comment.getText(),
-               Integer.valueOf(EditMP3TagsDialog.this.trackNumber.getSelection()),
-               Integer.valueOf(EditMP3TagsDialog.this.genre.getSelectionIndex())
-            };
-            Sancho.send((short)26, args);
-            EditMP3TagsDialog.this.close();
-         }
-      });
-      Button cancelButton = new Button(composite, 0);
-      cancelButton.setLayoutData(new GridData(768));
-      cancelButton.setText(SResources.getString("b.cancel"));
-      cancelButton.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            EditMP3TagsDialog.this.close();
-         }
-      });
-      // OK is the default button so Enter in the tag fields commits the edits (the
-      // hand-rolled button bar set no default, so Enter did nothing).
-      composite.getShell().setDefaultButton(okButton);
-      return composite;
+   protected void okPressed() {
+      // A file without a genre has a number that is not in the list.
+      int genreIndex = this.genre.getSelectionIndex();
+      Object[] args = new Object[]{
+         Integer.valueOf(this.file.getId()),
+         this.title.getText(),
+         this.artist.getText(),
+         this.album.getText(),
+         this.year.getText(),
+         this.comment.getText(),
+         Integer.valueOf(this.trackNumber.getSelection()),
+         Integer.valueOf(genreIndex < 0 ? this.file.getFormat().getMP3Genre() : genreIndex)
+      };
+      Sancho.send((short)26, args);
+      super.okPressed();
    }
 }
