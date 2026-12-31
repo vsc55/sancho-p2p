@@ -10,6 +10,7 @@ import sancho.model.mldonkey.File;
 import sancho.model.mldonkey.Network;
 import sancho.model.mldonkey.Server;
 import sancho.view.utility.SResources;
+import sancho.view.utility.dialogs.HeaderDialog;
 
 /** A request that the core refused (opcode 60, since protocol 43). */
 public class RefusedRequest {
@@ -17,8 +18,10 @@ public class RefusedRequest {
    private static final int OPTION_LOCKED = 2;
    private static final int OPTION_INVALID = 3;
    private static final String NO_HTTPS_TEXT = "https addresses are not supported";
-   private static final Pattern PORT_IN_USE = Pattern.compile("Can't set (\\S+): the (\\w+) port (\\d+) is already in use");
-   private static final Pattern PORT_OF_OPTION = Pattern.compile("Can't set (\\S+): the (\\w+) port (\\d+) is already used by the option (\\S+)");
+   // The option of the port, after "of", is only there if the refused one is the switch of its network.
+   private static final Pattern PORT_IN_USE = Pattern.compile(
+      "Can't set (\\S+): the (\\w+) port (\\d+)(?: of (\\S+))? is already (?:in use|used by the option (\\S+))"
+   );
    private static final Pattern PORT_INVALID = Pattern.compile("Can't set (\\S+): the value is not a valid port");
    private int opcode;
    private int reason;
@@ -79,19 +82,22 @@ public class RefusedRequest {
    }
 
    private static String translatePort(String line) {
-      for (Pattern pattern : new Pattern[]{PORT_IN_USE, PORT_OF_OPTION, PORT_INVALID}) {
-         Matcher matcher = pattern.matcher(line);
-         if (matcher.matches()) {
-            String text = SResources.getString(pattern == PORT_IN_USE ? "refused.portInUse" : pattern == PORT_OF_OPTION ? "refused.portOfOption" : "refused.portInvalid");
-            for (int i = 1; i <= matcher.groupCount(); i++) {
-               text = text.replace("{" + (i - 1) + "}", matcher.group(i));
-            }
-
-            return text;
-         }
+      Matcher matcher = PORT_INVALID.matcher(line);
+      if (matcher.matches()) {
+         return HeaderDialog.format("refused.portInvalid", matcher.group(1));
       }
 
-      return line;
+      matcher = PORT_IN_USE.matcher(line);
+      if (!matcher.matches()) {
+         return line;
+      }
+
+      String owner = matcher.group(5);
+      String key = owner == null ? "refused.portInUse" : "refused.portOfOption";
+      String portOption = matcher.group(4);
+      return portOption == null
+         ? HeaderDialog.format(key, matcher.group(1), matcher.group(2), matcher.group(3), owner == null ? "" : owner)
+         : HeaderDialog.format(key + ".network", matcher.group(1), matcher.group(2), matcher.group(3), owner == null ? "" : owner, portOption);
    }
 
    // Null if the text does not exist, or if it needs a name and there is none.
