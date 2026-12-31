@@ -27,24 +27,25 @@ The first time, Sancho opens a window with three steps:
 
 ## Several cores
 
-Open *Tools → Host manager*, press *Add* and type the details of each core. *Use always* chooses the one used
-when Sancho starts. *Connect* saves everything and connects to the selected one, and *Save* does not connect.
-To change from one to another, you can also use *File → Connect*.
+Open *Tools → Host manager*. Your cores are at the left, and the details of the selected one at the
+right. Press *Add* and type the details of each core. *Use always* chooses the one used when Sancho
+starts. *Connect* saves everything and connects to the selected one, and *Save* does not connect. To
+change from one to another, you can also use *File → Connect*.
 
 ## Connect through SSH
 
 MLDonkey does not encrypt the connection: your password and everything else travel in the clear. This is
 fine on your own computer or a network you trust. Over the Internet, use an SSH tunnel:
 
-1. In the host manager, turn on *Connect through an SSH tunnel*. Its fields appear below.
-2. Fill in *SSH server*, *SSH user* and *SSH password*. These belong to the computer with the core, not to
-   MLDonkey.
+1. In the host manager, open the *SSH tunnel* tab and turn on *Connect through an SSH tunnel*.
+2. Fill in *SSH server*, *SSH user* and the *Password* next to it. These belong to the computer with the
+   core, not to MLDonkey.
 3. Leave *Remote core* as `127.0.0.1`, with the GUI port of the core.
-4. The tunnel starts in this computer, so the *Host* of above has to be `127.0.0.1`, and its *Port* the same
-   as *Local port*. Sancho warns you if they are not.
+4. The tunnel starts in this computer, so the *Host* of the *Core* tab has to be `127.0.0.1`, and its *Port*
+   the same as *Local port*. Sancho warns you if they are not.
 
-Sancho also tries the keys `id_rsa` and `id_dsa` of your `.ssh` folder, with *SSH password* as their
-passphrase.
+Sancho also tries the keys `id_rsa` and `id_dsa` of your `.ssh` folder, with the password of the
+*SSH tunnel* tab as their passphrase.
 
 ## Reconnect automatically
 

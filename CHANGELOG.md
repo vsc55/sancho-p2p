@@ -70,9 +70,9 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Graph history.** Two bars for each hour, average and maximum, with the time of the clock. It opens at the
   last hours.
 - **Host manager.** What you type is of the selected connection, without having to save it before you choose
-  another one. The fields of the SSH tunnel only show if you use it, and Sancho warns you if the host and the port
-  do not go through the tunnel. After an error, the window opens with the connection that failed, not with the
-  default one.
+  another one. The connections are at the left, and the SSH tunnel has its own tab, so the window is always
+  small. Sancho warns you if the host and the port do not go through the tunnel. After an error, the window
+  opens with the connection that failed, not with the default one.
 - **Preferences.** The options are in groups with a title, with shorter texts. The longest tabs, such as
   *Downloads*, have a row of buttons below the tabs for their sections. The options that need more explanation
   have an **i** next to their name, which shows help with examples. The language is chosen by its name. The pages

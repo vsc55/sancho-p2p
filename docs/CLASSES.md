@@ -181,10 +181,10 @@ Why the injection and the unsigned JFace: see
 
 - `HostObject` — a saved connection (`hm_<i>_*` preferences), with `loadAll` and `saveAll`. The first one is the
   default.
-- `HostFormDialog extends FormDialog` — base with the fields of a connection. The ones of the SSH tunnel only
-  show if it is used.
+- `HostFormDialog extends FormDialog` — base with the fields of a connection, in two tabs: the core and the SSH
+  tunnel. The ones of the tunnel are disabled if it is not used.
 - `SetupWizardDialog` — the steps of the first start (preference `initialized`). `ConnectionsDialog` — *Tools →
-  Host manager*, also shown when a connection fails.
+  Host manager*, also shown when a connection fails. `HostList` is its list of connections, at the left.
 
 #### Users and groups (`sancho.view.accounts`)
 

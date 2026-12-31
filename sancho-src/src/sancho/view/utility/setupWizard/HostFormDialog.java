@@ -1,8 +1,10 @@
 package sancho.view.utility.setupWizard;
 
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.custom.ScrolledComposite;
+import org.eclipse.swt.custom.CTabFolder;
+import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
@@ -14,15 +16,18 @@ import org.eclipse.swt.widgets.Text;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
 import sancho.view.utility.dialogs.FormDialog;
+import sancho.view.utility.dialogs.UnderlineTabRenderer;
 
-/** Base of the windows with the data to connect to a core. The ones of the SSH tunnel only show if it is used. */
+/** Base of the windows with the data to connect to a core, in a tab for the core and another one for the SSH tunnel. */
 public abstract class HostFormDialog extends FormDialog {
    private static final int MAX_PORT = 65535;
+   private static final int PAGE_WIDTH_IN_CHARS = 80;
    private static final String LOCAL_HOST = "127.0.0.1";
    private HostObject shownHost;
    private boolean loading;
-   private ScrolledComposite scrolledComposite;
-   private Composite fields;
+   private CTabFolder tabFolder;
+   private CTabItem sshTab;
+   private Composite sshPage;
    private Text description;
    private Text hostname;
    private Spinner port;
@@ -31,7 +36,6 @@ public abstract class HostFormDialog extends FormDialog {
    private Button askPassword;
    private Combo protocol;
    private Button useSsh;
-   private int firstSshControl;
    private Text sshHost;
    private Spinner sshPort;
    private Text sshUser;
@@ -51,76 +55,100 @@ public abstract class HostFormDialog extends FormDialog {
       super(shell, title);
    }
 
-   // With the tunnel, the fields may not fit in the screen.
+   // The tabs reach the borders of the window, so the content has no margins.
    protected void createHostFields(Composite composite) {
-      this.scrolledComposite = new ScrolledComposite(composite, SWT.V_SCROLL);
-      this.scrolledComposite.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1));
-      this.scrolledComposite.setExpandHorizontal(true);
-      this.scrolledComposite.setExpandVertical(true);
-      this.fields = new Composite(this.scrolledComposite, SWT.NONE);
-      this.fields.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 10, 8, false));
-      this.scrolledComposite.setContent(this.fields);
-      this.description = this.createText(this.fields, "hm.description", "", SWT.NONE);
-      Composite row = this.createLabelledRow("hm.host", 3);
-      this.hostname = this.createField(row, "", SWT.NONE);
-      this.port = this.createPort(row, "hm.port");
-      this.username = this.createText(this.fields, "hm.username", "", SWT.NONE);
-      this.password = this.createText(this.fields, "hm.password", "", SWT.PASSWORD);
-      this.askPassword = this.createCheck("hm.ask_pass");
-      this.createLabel(this.fields, "hm.protocol");
-      this.protocol = this.createCombo(this.fields, "mldonkey");
-      this.protocol.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-      createLine(this.fields, 2);
-      this.useSsh = this.createCheck("hm.use_ssh");
-      this.firstSshControl = this.fields.getChildren().length;
-      this.createSshFields();
-      this.alignLabels();
+      this.tabFolder = UnderlineTabRenderer.createTabFolder(composite);
+      GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1);
+      gridData.widthHint = this.convertWidthInCharsToPixels(PAGE_WIDTH_IN_CHARS);
+      this.tabFolder.setLayoutData(gridData);
+      Composite corePage = this.createPage();
+      this.createCoreFields(corePage);
+      this.sshPage = this.createPage();
+      this.createSshFields(this.sshPage);
+      alignLabels(corePage, this.sshPage);
+      this.tabFolder.getItem(0).setText(escape(SResources.getString("hm.tab.core")));
+      this.sshTab = this.tabFolder.getItem(1);
+      this.sshTab.setText(escape(SResources.getString("hm.tab.tunnel")));
+      this.tabFolder.setSelection(0);
    }
 
-   private void createSshFields() {
-      Composite row = this.createLabelledRow("hm.ssh_host", 3);
+   private Composite createPage() {
+      Composite page = new Composite(this.tabFolder, SWT.NONE);
+      page.setLayout(WidgetFactory.createGridLayout(2, MARGIN, 14, 10, 8, false));
+      new CTabItem(this.tabFolder, SWT.NONE).setControl(page);
+      return page;
+   }
+
+   protected void createMessage(Composite composite) {
+      Composite area = new Composite(composite, SWT.NONE);
+      area.setLayout(WidgetFactory.createGridLayout(2, MARGIN, 0, 0, 0, false));
+      ((GridLayout)area.getLayout()).marginBottom = 10;
+      area.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, false, 2, 1));
+      super.createMessage(area);
+   }
+
+   private void createCoreFields(Composite page) {
+      this.description = this.createText(page, "hm.description", "", SWT.NONE);
+      Composite row = this.createLabelledRow(page, "hm.host", 3);
+      this.hostname = this.createField(row, "", SWT.NONE);
+      this.port = this.createPort(row, "hm.port");
+      this.username = this.createText(page, "hm.username", "", SWT.NONE);
+      this.password = this.createText(page, "hm.password", "", SWT.PASSWORD);
+      this.askPassword = this.createCheck(page, "hm.ask_pass");
+      this.createLabel(page, "hm.protocol");
+      this.protocol = this.createCombo(page, "mldonkey");
+      this.protocol.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+   }
+
+   private void createSshFields(Composite page) {
+      this.useSsh = this.createCheck(page, "hm.use_ssh");
+      Composite row = this.createLabelledRow(page, "hm.ssh_host", 3);
       this.sshHost = this.createField(row, "", SWT.NONE);
       this.sshPort = this.createPort(row, "hm.port");
-      this.sshUser = this.createText(this.fields, "hm.ssh_user", "", SWT.NONE);
-      this.sshPassword = this.createText(this.fields, "hm.ssh_pass", "", SWT.PASSWORD);
-      row = this.createLabelledRow("hm.ssh_rhost", 3);
+      row = this.createLabelledRow(page, "hm.ssh_user", 3);
+      this.sshUser = this.createField(row, "", SWT.NONE);
+      this.sshPassword = this.createText(row, "hm.password", "", SWT.PASSWORD);
+      row = this.createLabelledRow(page, "hm.ssh_rhost", 3);
       this.sshRemoteHost = this.createField(row, "", SWT.NONE);
       this.sshRemotePort = this.createPort(row, "hm.port");
-      this.sshLocalPort = this.createPort(this.fields, "hm.ssh_lport");
-      this.forwardPreview = this.createCheck("hm.ssh_fwd_p");
-      row = this.createLabelledRow("hm.preview", 4);
+      this.sshLocalPort = this.createPort(page, "hm.ssh_lport");
+      this.forwardPreview = this.createCheck(page, "hm.ssh_fwd_p");
+      row = this.createLabelledRow(page, "hm.preview", 4);
       this.previewLocalPort = this.createPort(row, "hm.local");
       this.previewRemotePort = this.createPort(row, "hm.remote");
-      row = this.createLabelledRow("hm.proxy", 2);
+      row = this.createLabelledRow(page, "hm.proxy", 2);
       this.proxyType = this.createCombo(row, SResources.getString("hm.noProxy"), "HTTP", "SOCKS5", "SOCKS4");
       this.proxy = this.createField(row, "", SWT.NONE);
       this.proxy.setMessage(SResources.getString("hm.proxyExample"));
-      row = this.createLabelledRow("hm.ssh_proxy_user", 3);
+      row = this.createLabelledRow(page, "hm.ssh_proxy_user", 3);
       this.proxyUser = this.createField(row, "", SWT.NONE);
       this.proxyPassword = this.createText(row, "hm.password", "", SWT.PASSWORD);
    }
 
-   // Also the labels of the hidden fields count, so that nothing moves when they show.
-   private void alignLabels() {
-      Label widest = null;
+   // The same width in all the pages, so that the fields do not move from one tab to the other.
+   private static void alignLabels(Composite... pages) {
       int width = 0;
 
-      for (Control control : this.fields.getChildren()) {
-         if (control instanceof Label && (control.getStyle() & SWT.SEPARATOR) == 0) {
-            int labelWidth = control.computeSize(SWT.DEFAULT, SWT.DEFAULT).x;
-            width = Math.max(width, labelWidth);
-            widest = widest == null ? (Label)control : widest;
+      for (Composite page : pages) {
+         for (Control control : page.getChildren()) {
+            width = control instanceof Label ? Math.max(width, control.computeSize(SWT.DEFAULT, SWT.DEFAULT).x) : width;
          }
       }
 
-      GridData gridData = new GridData();
-      gridData.widthHint = width;
-      widest.setLayoutData(gridData);
+      for (Composite page : pages) {
+         for (Control control : page.getChildren()) {
+            if (control instanceof Label) {
+               GridData gridData = new GridData();
+               gridData.widthHint = width;
+               control.setLayoutData(gridData);
+            }
+         }
+      }
    }
 
-   private Composite createLabelledRow(String labelKey, int columns) {
-      this.createLabel(this.fields, labelKey);
-      return this.createRow(this.fields, columns);
+   private Composite createLabelledRow(Composite page, String labelKey, int columns) {
+      this.createLabel(page, labelKey);
+      return this.createRow(page, columns);
    }
 
    private Spinner createPort(Composite composite, String labelKey) {
@@ -128,8 +156,8 @@ public abstract class HostFormDialog extends FormDialog {
       return this.createSpinner(composite, 1, MAX_PORT, 1);
    }
 
-   private Button createCheck(String labelKey) {
-      Button button = new Button(this.fields, SWT.CHECK);
+   private Button createCheck(Composite page, String labelKey) {
+      Button button = new Button(page, SWT.CHECK);
       button.setText(SResources.getString(labelKey));
       button.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 2, 1));
       button.addListener(SWT.Selection, event -> this.changed());
@@ -148,6 +176,7 @@ public abstract class HostFormDialog extends FormDialog {
    }
 
    protected void focusHostname() {
+      this.tabFolder.setSelection(0);
       this.hostname.setFocus();
       this.hostname.selectAll();
    }
@@ -233,23 +262,29 @@ public abstract class HostFormDialog extends FormDialog {
    }
 
    private void updateSshFields() {
-      boolean preview = this.forwardPreview.getSelection();
+      boolean tunnel = this.useSsh.getSelection();
+      setFieldsEnabled(this.sshPage, tunnel);
+      this.useSsh.setEnabled(true);
+      boolean preview = tunnel && this.forwardPreview.getSelection();
       this.previewLocalPort.setEnabled(preview);
       this.previewRemotePort.setEnabled(preview);
-      boolean hasProxy = this.proxyType.getSelectionIndex() > 0;
+      boolean hasProxy = tunnel && this.proxyType.getSelectionIndex() > 0;
       this.proxy.setEnabled(hasProxy);
       this.proxyUser.setEnabled(hasProxy);
       this.proxyPassword.setEnabled(hasProxy);
-      Control[] controls = this.fields.getChildren();
-      boolean visible = this.useSsh.getSelection();
-      if (this.scrolledComposite.getMinHeight() == 0 || controls[this.firstSshControl].getVisible() != visible) {
-         for (int i = this.firstSshControl; i < controls.length; i++) {
-            setShown(controls[i], visible);
-         }
+      String title = escape(SResources.getString(tunnel ? "hm.tab.tunnelOn" : "hm.tab.tunnel"));
+      if (!this.sshTab.getText().equals(title)) {
+         this.sshTab.setText(title);
+      }
+   }
 
-         this.fields.layout();
-         this.scrolledComposite.setMinHeight(this.fields.computeSize(SWT.DEFAULT, SWT.DEFAULT).y);
-         this.fitHeight();
+   private static void setFieldsEnabled(Composite composite, boolean enabled) {
+      for (Control control : composite.getChildren()) {
+         if (control.getClass() == Composite.class) {
+            setFieldsEnabled((Composite)control, enabled);
+         } else if (!(control instanceof Label)) {
+            control.setEnabled(enabled);
+         }
       }
    }
 

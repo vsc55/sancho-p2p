@@ -58,6 +58,7 @@ public class SetupWizardDialog extends HostFormDialog {
    }
 
    protected void createFields(Composite composite) {
+      composite.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 0, 0, false));
       Composite welcome = this.createPage(composite, WELCOME);
       this.createWrappedLabel(welcome, format("hm.welcomeText", SResources.getString("menu.tools.hostManager")), WIDTH_IN_CHARS, 2);
       Composite panel = this.createPanel(welcome, DialogIcon.FILE, getLabelText("hm.prefFile"));
@@ -73,7 +74,7 @@ public class SetupWizardDialog extends HostFormDialog {
 
    private Composite createPage(Composite composite, int index) {
       Composite pageComposite = new Composite(composite, SWT.NONE);
-      pageComposite.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 10, 8, false));
+      pageComposite.setLayout(WidgetFactory.createGridLayout(2, index == CONNECTION ? 0 : MARGIN, index == CONNECTION ? 0 : 14, 10, 8, false));
       pageComposite.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1));
       this.pages[index] = pageComposite;
       return pageComposite;

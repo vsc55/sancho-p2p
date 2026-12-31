@@ -46,6 +46,12 @@ public abstract class FormDialog extends HeaderDialog {
    protected Control createDialogArea(Composite parent) {
       Composite composite = (Composite)super.createDialogArea(parent);
       this.createFields(composite);
+      this.createMessage(composite);
+      return composite;
+   }
+
+   // The line for the problems, in the two columns of the content.
+   protected void createMessage(Composite composite) {
       Composite message = new Composite(composite, SWT.NONE);
       message.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 6, 0, false));
       message.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, false, 2, 1));
@@ -56,7 +62,6 @@ public abstract class FormDialog extends HeaderDialog {
       gridData.heightHint = Math.max(16, this.convertHeightInCharsToPixels(1));
       this.messageLabel.setLayoutData(gridData);
       this.showMessage("");
-      return composite;
    }
 
    private Color getProblemColor(Control control) {
