@@ -32,6 +32,7 @@ import org.eclipse.swt.widgets.Text;
 import sancho.core.CoreFactory;
 import sancho.model.mldonkey.File;
 import sancho.core.ICore;
+import sancho.core.Notice;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.utility.RefusedRequest;
 import sancho.utility.MyObservable;
@@ -490,6 +491,8 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
                         MainWindow.this.statusLine.setText((String)arg);
                      } else if (arg instanceof RefusedRequest && MainWindow.this.statusLine != null && Sancho.hasCollectionFactory()) {
                         MainWindow.this.statusLine.showNotice(((RefusedRequest)arg).getMessage(Sancho.getCore()));
+                     } else if (arg instanceof Notice && MainWindow.this.statusLine != null) {
+                        MainWindow.this.statusLine.showNotice(((Notice)arg).getText());
                      }
                   }
                }

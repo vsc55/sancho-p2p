@@ -8,6 +8,20 @@ The upstream project's original changelog (2004–2006) is preserved at
 authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 (`git checkout 0.9.4-23`).
 
+## [0.9.19] — Unreleased
+
+### Added
+
+- **Notice when the core cannot use a `sig2dat:` link.** These links only work in the Fasttrack network,
+  which not every core has, and the core says nothing about them. Sancho now shows it in the status bar
+  and does not send the link. A link opened from the web browser on Windows shows it in a message.
+
+### Fixed
+
+- **"Widget is disposed" after a reconnection.** If the core connected again while you were in another tab,
+  going back to Servers, Shares or Rooms could fail, because the table still used the rows of the previous
+  connection.
+
 ## [0.9.18] — 2026-12-31
 
 ### Added

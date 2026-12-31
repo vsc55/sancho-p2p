@@ -245,9 +245,11 @@ public class WebBrowserTab extends AbstractTab {
             if (event.location != null) {
                String location = event.location;
                if (WebBrowserTab.this.regex.matcher(location).find()) {
-                  WebBrowserTab.this.getMainWindow().getStatusline().setText(SResources.getString("l.sending") + location);
                   event.doit = false;
-                  Sancho.send((short)8, location);
+                  if (SwissArmy.checkLinkNetwork(Sancho.getCore(), location)) {
+                     WebBrowserTab.this.getMainWindow().getStatusline().setText(SResources.getString("l.sending") + location);
+                     Sancho.send((short)8, location);
+                  }
                } else if (event.top) {
                   WebBrowserTab.this.onChangingTop(event);
                }

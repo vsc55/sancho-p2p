@@ -3,6 +3,9 @@
 On Windows, Sancho can open `ed2k:`, `magnet:`, `sig2dat:` and `sfdl:` links and `.torrent` files. When you
 click one, it goes to your core without opening the window of Sancho.
 
+`sig2dat:` links only work if your core has the Fasttrack network. If it does not, Sancho tells you and does
+not send the link.
+
 ## Turn it on
 
 - **While installing:** the installer has a checkbox for it, on by default.

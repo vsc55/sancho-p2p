@@ -117,11 +117,9 @@ public class LinkEntry {
       while (matcher.find()) {
          String link = SwissArmy.replaceAll(matcher.group(), "\"", "");
          link = SwissArmy.replaceAll(link, "\n", "");
-         if (Sancho.hasCollectionFactory()) {
-            SwissArmy.sendLink(Sancho.getCore(), link);
+         if (!Sancho.hasCollectionFactory() || SwissArmy.sendLink(Sancho.getCore(), link)) {
+            count++;
          }
-
-         count++;
       }
 
       this.statusLine.setText(SResources.getString("sl.linksSent") + count);
