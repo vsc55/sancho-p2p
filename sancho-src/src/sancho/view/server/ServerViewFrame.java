@@ -4,6 +4,7 @@ import org.eclipse.swt.custom.SashForm;
 import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
 import sancho.core.Sancho;
+import sancho.utility.HttpsDownload;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.AbstractTab;
 import sancho.view.utility.dialogs.DialogIcon;
@@ -52,12 +53,17 @@ public class ServerViewFrame extends TabbedSashViewFrame {
                   PreferenceLoader.loadString("serverMetURL"),
                   "b.add"
                )
-               .withValidator(TextDialog.startsWith("http://"))
+               .withValidator(TextDialog.startsWith("http://", "https://"))
+               .withWarning(address -> TextDialog.isHttps(address) ? SResources.getString("dlg.met.https") : "")
                .ask();
             if (text != null && Sancho.hasCollectionFactory()) {
                PreferenceLoader.getPreferenceStore().setValue("serverMetURL", text);
                PreferenceLoader.saveStore();
-               ServerViewFrame.this.getCore().getServerCollection().addServerList(text);
+               if (TextDialog.isHttps(text)) {
+                  HttpsDownload.addServers(text);
+               } else {
+                  ServerViewFrame.this.getCore().getServerCollection().addServerList(text);
+               }
             }
          }
       });

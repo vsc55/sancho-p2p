@@ -12,6 +12,7 @@ public class RefusedRequest {
    private static final int NO_PERMISSION = 1;
    private static final int OPTION_LOCKED = 2;
    private static final int OPTION_INVALID = 3;
+   private static final String NO_HTTPS_TEXT = "https addresses are not supported";
    private int opcode;
    private int reason;
    private int id;
@@ -43,6 +44,8 @@ public class RefusedRequest {
          message = format("refused.optionLocked", this.optionName);
       } else if (this.reason == OPTION_INVALID) {
          message = format("refused.optionInvalid", this.optionName);
+      } else if (this.coreText.trim().startsWith(NO_HTTPS_TEXT)) {
+         message = SResources.getString("refused.noHttps");
       }
 
       return message != null ? message : this.coreText.trim().replaceAll("\\s+", " ");

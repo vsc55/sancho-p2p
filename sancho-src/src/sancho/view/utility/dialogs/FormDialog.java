@@ -152,6 +152,10 @@ public abstract class FormDialog extends HeaderDialog {
    }
 
    // Waits for an address, and does not complain while its start is being typed.
+   public static boolean isHttps(String address) {
+      return address.toLowerCase(Locale.ROOT).startsWith("https:");
+   }
+
    public static Function<String, String> startsWith(String... starts) {
       return text -> {
          String lower = text.toLowerCase(Locale.ROOT);

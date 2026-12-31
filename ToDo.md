@@ -106,6 +106,8 @@ Backlog of improvements for the modernized `sancho-p2p` build. Done items live i
   `wix-multilang.ps1` now replays jpackage's own `wix build` (recovered from its `--verbose`
   log) per culture and uses the COM `Database.GenerateTransform` in place of `torch`.
 
+- [ ] **Trackers in the details of a download.** The core does not send them. It needs a new message of the GUI
+  protocol, agreed first with the core: the address of each tracker, if it is used, and why not.
 - [ ] **Certificate exceptions shared with the core.** Sancho keeps the `https://` sites whose certificate is
   accepted although it is not valid (`TrustedSites`). The core has no `https` yet. When it has it, the same
   exceptions should serve for both: when you allow a site, you would choose only Sancho, only the core, or both.

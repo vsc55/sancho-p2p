@@ -28,6 +28,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Rename and delete bandwidth options.** The window of the bandwidth has the buttons for it. The three that
   come with Sancho cannot be deleted.
 - **Copy in the *Debug* window.** Copies the whole text.
+- **Notice of the torrents without useful trackers.** The core only uses `http` and `udp` trackers. If it says
+  that a new torrent has none, the status bar shows it, with the name and if it can still find sources.
+- **`server.met` from an `https://` address.** Sancho downloads the list and sends the servers to the core. It is
+  only once: with an `http://` address the core keeps it and updates the list by itself.
 - **Certificates that are not valid.** When an `https://` site has one, for example a server of your own network
   that signs its own, Sancho shows the certificate and you can allow the site, as in a web browser. It asks again
   if the certificate changes. The new page *https certificates* of the preferences has the list of allowed sites,
@@ -70,9 +74,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   you save, and a genre that is not in the list can no longer be typed, because it was lost.
 - **`https://` addresses of `.torrent` files.** The core cannot use them, so nothing happened. Sancho now
   downloads the file and sends it to the core, from any place where you can put a link. It says so in the status
-  bar if it cannot, or if the address is not of a torrent.
-- **Link extractor.** It did not work with the pages that start with `https://`, and it did not find the
-  torrents with that kind of address.
+  bar if it cannot, or if the address is not of a torrent. The same happens with an `http://` address that leads
+  to an `https://` one, if the core says it.
+- **Link extractor.** It did not work with the pages that start with `https://` or that lead to one, and it did
+  not find the torrents with that kind of address.
 - **Files saved out of the folder.** When bringing a file from the core to this computer, a name with `..` could
   save it out of the chosen folder. Those parts of the name are now left out. On Windows, a name with characters
   that are not allowed, such as `:`, no longer fails.

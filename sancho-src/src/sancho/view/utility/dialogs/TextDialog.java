@@ -16,6 +16,7 @@ public class TextDialog extends FormDialog {
    private String example = "";
    private boolean secret;
    private Function<String, String> validator = text -> text.isEmpty() ? "" : null;
+   private Function<String, String> warning = text -> "";
    private Text text;
 
    public TextDialog(Shell shell, DialogIcon icon, String heading, String subheading, String labelKey, String value, String acceptKey) {
@@ -45,6 +46,12 @@ public class TextDialog extends FormDialog {
       return this;
    }
 
+   // It returns a consequence of what is written, or an empty text.
+   public TextDialog withWarning(Function<String, String> warning) {
+      this.warning = warning;
+      return this;
+   }
+
    // Opens the window. Null if it is cancelled.
    public String ask() {
       return this.open() == OK ? this.value : null;
@@ -70,6 +77,10 @@ public class TextDialog extends FormDialog {
 
    protected String validate() {
       return this.validator.apply(this.getText());
+   }
+
+   protected String getWarning() {
+      return this.warning.apply(this.getText());
    }
 
    protected void okPressed() {

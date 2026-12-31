@@ -98,10 +98,13 @@ public final class TrustedSites {
    }
 
    // Connects, and waits for the answer. For a certificate that is not valid it asks if the site can be allowed, in this
-   // same thread, and then tries again. A redirection can lead to a second site.
+   // same thread, and then tries again. A redirection can lead to a second site. Java does not follow by itself the ones
+   // from http to https.
    public static HttpURLConnection connect(String address, Predicate<UntrustedSiteException> question) throws IOException {
+      URL url = new URL(address);
+
       while (true) {
-         HttpURLConnection connection = (HttpURLConnection)new URL(address).openConnection();
+         HttpURLConnection connection = (HttpURLConnection)url.openConnection();
          connection.setConnectTimeout(CONNECT_TIMEOUT);
          connection.setReadTimeout(READ_TIMEOUT);
          Checker checker = null;
@@ -115,8 +118,13 @@ public final class TrustedSites {
                ((HttpsURLConnection)connection).setSSLSocketFactory(context.getSocketFactory());
             }
 
-            connection.getResponseCode();
-            return connection;
+            URL redirection = getSecureRedirection(connection);
+            if (redirection == null) {
+               return connection;
+            }
+
+            connection.disconnect();
+            url = redirection;
          } catch (GeneralSecurityException securityException) {
             throw new IOException(securityException);
          } catch (IOException ioException) {
@@ -128,6 +136,17 @@ public final class TrustedSites {
             }
          }
       }
+   }
+
+   // Null if there is none. It can't go on forever: from https it never comes back to http.
+   private static URL getSecureRedirection(HttpURLConnection connection) throws IOException {
+      String location = connection.getResponseCode() / 100 == 3 ? connection.getHeaderField("Location") : null;
+      if (location == null || connection instanceof HttpsURLConnection) {
+         return null;
+      }
+
+      URL url = new URL(connection.getURL(), location);
+      return url.getProtocol().equals("https") ? url : null;
    }
 
    /** The usual checks of Java, with the exceptions of the user. */

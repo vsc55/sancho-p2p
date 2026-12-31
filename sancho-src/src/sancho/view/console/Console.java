@@ -41,12 +41,13 @@ public class Console {
    // "CommandCloseSocket" only means that the user typed a command to close the connection.
    private static final Pattern ERROR_LINE = Pattern.compile(
       "^(?!from_gui: exception .*CommandCloseSocket)(?:You are not allowed to |Failure: |Error:? |Exception |from_gui: exception "
-         + "|Unable to match URL : |No such command |Bad number of |No file number |Too many failed logins, try again in "
+         + "|Unable to match URL : |Unable to download : |Unknown URL protocol |url not added to web_infos: |https addresses are not supported"
+         + "|.* not downloaded: |requesting web_infos .*\\(no: |No such command |Bad number of |No file number |Too many failed logins, try again in "
          + "|Option .* does not exist|.* paused, exception ).*$",
       Pattern.MULTILINE
    );
    private static final Pattern WARNING_LINE = Pattern.compile(
-      "^(?!.* has enough space again)(?:WARNING: |SECURITY WARNING: |(?:Temp|Base|Logfile) directory is full|DNS resolution does not work).*$",
+      "^(?!.* has enough space again)(?:WARNING: |SECURITY WARNING: |(?:Temp|Base|Logfile) directory is full|DNS resolution does not work|tracker added, but only ).*$",
       Pattern.MULTILINE
    );
    protected List commandHistory = new ArrayList();

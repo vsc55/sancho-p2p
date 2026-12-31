@@ -51,7 +51,7 @@ public class LinkEntryItem {
                )
                .withValidator(TextDialog.startsWith("http://", "https://", "ftp://", "ssh://"))
                .ask();
-            if (result != null && result.toLowerCase().startsWith("https:")) {
+            if (result != null && TextDialog.isHttps(result)) {
                SwissArmy.sendLink(Sancho.getCore(), result);
             } else if (result != null) {
                Sancho.send((short)29, "http " + result);

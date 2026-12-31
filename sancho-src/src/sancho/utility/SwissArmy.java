@@ -653,10 +653,11 @@ public class SwissArmy {
          Network network = core.getNetworkCollection().getByEnum(EnumNetwork.BT);
          Sancho.pDebug("Network: " + (network != null ? "BT" : "null"));
          if (lower.startsWith("https:")) {
-            HttpsTorrent.send(link);
+            HttpsDownload.sendTorrent(link);
          } else if (core.getProtocol() > 25 && network != null && !isSupportedProtocol(lower)) {
             sendLocalTorrent(link, core);
          } else if (!lower.startsWith("ftp:") && !lower.startsWith("ssh:") && (!lower.startsWith("http:") || lower.endsWith("torrent") || lower.endsWith("tor"))) {
+            HttpsDownload.remember(link);
             Sancho.send((short)8, link);
          } else {
             Sancho.send((short)29, "http " + link);

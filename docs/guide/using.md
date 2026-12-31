@@ -33,6 +33,9 @@ To choose the columns, right-click the title of the list (*Downloads*) and open 
   addresses: Sancho downloads the `.torrent` file from this computer and sends it. Other files cannot be
   downloaded from an `https://` address. If the certificate of the site is not valid, Sancho asks you
   (see [Preferences](preferences.md#https-certificates)).
+
+If the status bar says that the core cannot use the trackers of a new torrent, it will have few sources or none:
+the core only uses `http` and `udp` trackers.
 - **From a file:** *File → Load .torrent files*, or `Ctrl+T`.
 - **From the web browser:** see [Links and .torrent files](links.md).
 - **From a search:** double-click a result.
@@ -61,6 +64,9 @@ Type the words, choose the network and press *Search!*. Words can be combined wi
 ## Servers
 
 Right-click a server to connect to it, disconnect, remove it or mark it as preferred.
+
+*Add server.met* adds a list of servers from the internet. With an `http://` address, the core keeps it and
+updates the list by itself. With `https://`, Sancho downloads it only once.
 
 *Add server.met* gets a list of servers from an address. There is no address by default: type one you
 trust. Sancho remembers the last one.
