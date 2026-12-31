@@ -17,7 +17,7 @@ import sancho.view.utility.SResources;
 
 /**
  * The own data of a user who is not an administrator. They change their mail and password here. The groups, the folder
- * and the limit are only shown: the core would let them change some of these, but they are up to an administrator.
+ * and the limit are only shown, because only an administrator can change them.
  */
 class ProfileDialog extends AccountRequestDialog {
    private final CoreFactory coreFactory = Sancho.getCoreFactory();

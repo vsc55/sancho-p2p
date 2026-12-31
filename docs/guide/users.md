@@ -26,9 +26,6 @@ these entries:
 
 The user `admin` and the members of a group of administrators are administrators.
 
-This is what Sancho offers. The core also lets users leave a group and change their own default group and
-folder with console commands (`usergroupdel`, `userdgroup` and `usercommit`).
-
 ## Edit your profile
 
 If you are not an administrator, open *Tools → Edit profile*. You can change your mail and, with

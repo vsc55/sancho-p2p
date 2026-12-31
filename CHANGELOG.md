@@ -14,7 +14,7 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 - **Edit profile.** Users who are not administrators have this entry in the Tools menu instead of *Users and
   groups*, to change their own mail and password. It also shows their groups, default group, folder and
-  limit of downloads, which only an administrator changes from Sancho.
+  limit of downloads, which only an administrator can change.
 
 ### Changed
 
