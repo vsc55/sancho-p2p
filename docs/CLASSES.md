@@ -37,6 +37,7 @@ Purpose: entry point, core-connection lifecycle and the protocol reader loop.
   `startCore():int`, `successfulConnect():int`, `run()` (daemon loop), `update(MyObservable,Object,int)`
   (observer), `isConnected()`, `getCore()`, `readPreferences(int)`, mutators
   `setHostPort/setUsername/setPassword/setAutoReconnect/…`. Constants `OK=0`, `CLOSE=1`, `RETRY=2`.
+- `SSHMessage`: translates the texts of JSch, which are always in English, for the questions of `SSHCoreFactory`.
 - `SSHCoreFactory`: `initializeSSH():int`, `disconnectSSH()`, `startCore()` (tunnel→super),
   `getHTTPPort():String`, `readPreferences(int,boolean)`; inner `SSHUserInfo` (JSch callbacks).
 - `MLDonkeyCore`: ctor `(Socket, user, pass, pollMode)`, `run()`, `connect()/disconnect()`, 13 getters

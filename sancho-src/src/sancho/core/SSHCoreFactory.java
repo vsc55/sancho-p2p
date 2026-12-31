@@ -106,7 +106,8 @@ public class SSHCoreFactory extends CoreFactory {
    // JSch puts the name of the Java class before the message of the cause.
    private static String getReason(Exception exception) {
       Throwable cause = exception.getCause();
-      return cause != null && cause.getMessage() != null ? cause.getMessage() : exception.getMessage();
+      String reason = cause != null && cause.getMessage() != null ? cause.getMessage() : exception.getMessage();
+      return reason == null ? "" : SSHMessage.translate(reason, "dlg.noTunnel.heading").getText();
    }
 
    private void addProxy(Session session) {
@@ -216,8 +217,13 @@ public class SSHCoreFactory extends CoreFactory {
          return this.passwd;
       }
 
+      private String askForPassword(String message) {
+         SSHMessage translated = SSHMessage.translate(message, "dlg.password.ssh");
+         return SSHCoreFactory.this.askForPassword(translated.getHeading(), translated.getText());
+      }
+
       public boolean promptPassphrase(String message) {
-         String entered = SSHCoreFactory.this.askForPassword(SResources.getString("dlg.password.ssh"), message);
+         String entered = this.askForPassword(message);
          SSHCoreFactory.this.sResult = null;
          if (entered == null) {
             return false;
@@ -228,7 +234,7 @@ public class SSHCoreFactory extends CoreFactory {
       }
 
       public boolean promptPassword(String message) {
-         String entered = SSHCoreFactory.this.askForPassword(SResources.getString("dlg.password.ssh"), message);
+         String entered = this.askForPassword(message);
          SSHCoreFactory.this.sResult = null;
          if (entered == null) {
             return false;
@@ -239,13 +245,13 @@ public class SSHCoreFactory extends CoreFactory {
       }
 
       public boolean promptYesNo(String message) {
+         SSHMessage translated = SSHMessage.translate(message, "dlg.ssh.question");
          boolean[] accepted = new boolean[1];
          SSHCoreFactory.this.display.syncExec(() -> {
             Splash.setVisible(false);
-            // A key that is not the one of the last time can be another computer in the middle.
-            HeaderDialog.Tone tone = message.contains("HAS CHANGED") ? HeaderDialog.Tone.DANGER : HeaderDialog.Tone.WARNING;
-            accepted[0] = new QuestionDialog(null, tone, DialogIcon.SHIELD, SResources.getString("dlg.ssh.question"), this.getAddress(), SResources.getString("b.yes"))
-               .withText(message)
+            HeaderDialog.Tone tone = translated.isDangerous() ? HeaderDialog.Tone.DANGER : HeaderDialog.Tone.WARNING;
+            accepted[0] = new QuestionDialog(null, tone, DialogIcon.SHIELD, translated.getHeading(), this.getAddress(), SResources.getString("b.yes"))
+               .withText(translated.getText())
                .withCancel("b.no")
                .ask();
             Splash.setVisible(true);
@@ -254,10 +260,11 @@ public class SSHCoreFactory extends CoreFactory {
       }
 
       public void showMessage(final String message) {
+         SSHMessage translated = SSHMessage.translate(message, "dlg.ssh.message");
          SSHCoreFactory.this.display.syncExec(new Runnable() {
             public void run() {
                Splash.setVisible(false);
-               NoticeDialog.open(null, DialogIcon.INFO, SResources.getString("dlg.ssh.message"), SSHUserInfo.this.getAddress(), message);
+               NoticeDialog.open(null, DialogIcon.INFO, translated.getHeading(), SSHUserInfo.this.getAddress(), translated.getText());
                Splash.setVisible(true);
             }
          });

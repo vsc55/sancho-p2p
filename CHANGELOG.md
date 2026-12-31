@@ -61,6 +61,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   and *Quit*. Before, *Yes* always opened the list of connections. With a wrong password, *Try again* asks for
   another one. While the access is locked, the time that is left goes down, and *Try again* is enabled at the end.
   If you cancel the list of connections, Sancho goes back to the notice instead of closing.
+- **Questions of the SSH tunnel.** They are in the language of Sancho, and say what to look at before you go on: the
+  fingerprint of the server, or that its key is not the one of the last time. They were always in English.
 - **They check what you type.** The windows for an address say how it has to start, and when a server is not
   found or the destination folder does not exist, the window stays open to correct it.
 - **Details of a download, in tabs.** The information, the names of the file, the comments and the files inside

@@ -44,6 +44,9 @@ fine on your own computer or a network you trust. Over the Internet, use an SSH 
 4. The tunnel starts in this computer, so the *Host* of the *Core* tab has to be `127.0.0.1`, and its *Port*
    the same as *Local port*. Sancho warns you if they are not.
 
+The first time, Sancho shows the fingerprint of the SSH server. Go on only if it is the one that its administrator
+gave you. If Sancho says later that the key of the server is not the one of the last time, ask before you go on.
+
 Sancho also tries the keys `id_rsa` and `id_dsa` of your `.ssh` folder, with the password of the
 *SSH tunnel* tab as their passphrase.
 
