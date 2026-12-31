@@ -25,6 +25,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   can list or add them, and the uploads (at the bottom of Transfers) only to users who can see them, so for
   the others both were always empty. They are now hidden, and come back if the user gets the permission.
   This needs a core with GUI protocol 44; with older ones they stay.
+- **New look for the windows of users and groups.** They have a header that says what the window is for, and
+  the button says what it does (*Add*, *Save*, *Delete*...) instead of *Ok*. *Save* is only enabled when
+  something changes. In the windows that delete something, the Enter key cancels. The rest of the windows
+  will follow.
 
 ### Fixed
 

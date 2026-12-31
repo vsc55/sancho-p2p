@@ -180,6 +180,14 @@ which stays open until the core answers so that a refused request can be correct
 lists. Protocol:
 [API §4.2.6](API.md#426-users-and-groups).
 
+These windows have the common look of `sancho.view.utility.dialogs`, which the rest are adopting one by one
+(see [the list in ToDo.md](https://github.com/vsc55/sancho-p2p/blob/main/ToDo.md#common-look-of-the-windows)):
+
+- `HeaderDialog` — base of the windows: header with icon, title and explanation, content, and a button that
+  says what it does. `Tone.DANGER` is for the windows that delete something: red icon, and Enter cancels.
+- `DialogIcon` — the icons, drawn as lines so that they are sharp at any size.
+- `UnderlineTabRenderer` — the tabs inside a window.
+
 #### i18n (`SResources`)
 
 Single string/image registry. `getString(key)` (returns the key on a miss); registry populated in a

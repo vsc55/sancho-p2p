@@ -106,6 +106,105 @@ Backlog of improvements for the modernized `sancho-p2p` build. Done items live i
   `wix-multilang.ps1` now replays jpackage's own `wix build` (recovered from its `--verbose`
   log) per culture and uses the COM `Database.GenerateTransform` in place of `torch`.
 
+## Common look of the windows
+
+Every window moves to `HeaderDialog` (`sancho.view.utility.dialogs`), one family at a time. Rules: a header with
+an icon, a title and one line that explains the window; labels without a colon; the accepting button says the
+verb; red windows (delete, stop) cancel with Enter; a refused request leaves the window open.
+
+### Users and groups (13 of 13)
+
+- [x] Users (list)
+- [x] Groups (list)
+- [x] Add user
+- [x] Edit user
+- [x] Change password
+- [x] Rename user
+- [x] Delete user
+- [x] Add group
+- [x] Edit group
+- [x] Rename group
+- [x] Delete group
+- [x] Owner and group
+- [x] Edit profile
+
+### Ask for a value (0 of 20)
+
+- [ ] Core password
+- [ ] Enter link
+- [ ] HTTP/FTP/SSH download
+- [ ] Add `server.met`
+- [ ] Add server by IP
+- [ ] Add friend by IP
+- [ ] Rename download
+- [ ] Rename server
+- [ ] Save as
+- [ ] Add mirror
+- [ ] Priority
+- [ ] Share folder
+- [ ] Unshare folder
+- [ ] Destination folder
+- [ ] Compute torrent
+- [ ] New tab
+- [ ] Minimum column width
+- [ ] Find in console (no header)
+- [ ] Transparency (no header)
+- [ ] `chown`/`chgrp` and custom commands (cores older than protocol 44)
+
+### Details (0 of 6)
+
+- [ ] Download (split in tabs)
+- [ ] Client
+- [ ] Files of a client
+- [ ] Search result
+- [ ] Shared file
+- [ ] MP3 tags
+
+### Tools (0 of 15)
+
+- [ ] Bandwidth
+- [ ] Choose options
+- [ ] Columns
+- [ ] Chunk colours
+- [ ] Core verbosity
+- [ ] Link ripper
+- [ ] Download history
+- [ ] Download complete
+- [ ] Transfer
+- [ ] New version
+- [ ] About
+- [ ] Debug
+- [ ] Bug report
+- [ ] Core console
+- [ ] Graph history
+
+### Settings (0 of 5)
+
+- [ ] Wizard: welcome
+- [ ] Wizard: own core
+- [ ] Wizard: connection
+- [ ] Connections, with the SSH tunnel
+- [ ] Preferences
+
+### Questions and notices (0 of 16)
+
+- [ ] Cancel downloads
+- [ ] Kill core
+- [ ] Clear graph history
+- [ ] Already downloaded
+- [ ] Core not found
+- [ ] Invalid login
+- [ ] Access locked
+- [ ] Connection denied
+- [ ] Invalid host
+- [ ] SSH failed
+- [ ] Another instance
+- [ ] Windows associations
+- [ ] Up to date
+- [ ] Version check failed
+- [ ] Server lookup error
+- [ ] No history log
+
 ## Housekeeping
 
 - [x] ~~**Re-merge decompiled inner classes into their parent files.**~~ — **DONE for the

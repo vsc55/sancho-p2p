@@ -1,9 +1,11 @@
 package sancho.view.accounts;
 
-import org.eclipse.jface.dialogs.Dialog;
+import java.util.Set;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.CTabFolder;
+import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Button;
@@ -11,8 +13,6 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
-import org.eclipse.swt.widgets.TabFolder;
-import org.eclipse.swt.widgets.TabItem;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
@@ -24,18 +24,23 @@ import sancho.model.mldonkey.AccountGroup;
 import sancho.model.mldonkey.AccountResult;
 import sancho.utility.MyObservable;
 import sancho.utility.MyObserver;
-import sancho.utility.VersionInfo;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.HeaderDialog;
+import sancho.view.utility.dialogs.UnderlineTabRenderer;
 
 /** The users and groups of the core, for administrators. The other users have ProfileDialog. */
-public class AccountsDialog extends Dialog implements MyObserver {
+public class AccountsDialog extends HeaderDialog implements MyObserver {
    private static final String[] USER_COLUMNS = {"ac.name", "ac.admin", "ac.groups", "ac.defaultGroup", "ac.mail", "ac.commitDir.short", "ac.maxDownloads.short", "ac.downloads"};
    private static final int[] USER_WIDTHS = {130, 95, 140, 110, 140, 110, 85, 75};
    private static final String[] GROUP_COLUMNS = {"ac.name", "ac.admin", "ac.members", "ac.downloads"};
+   private static final Set<String> NUMBER_COLUMNS = Set.of("ac.members", "ac.downloads");
    private static final int[] GROUP_WIDTHS = {220, 110, 90, 90};
    private final CoreFactory coreFactory = Sancho.getCoreFactory();
    private final AccountCollection accounts;
+   private CTabItem userTab;
+   private CTabItem groupTab;
    private Table userTable;
    private Button editUserButton;
    private Button passwordButton;
@@ -48,7 +53,8 @@ public class AccountsDialog extends Dialog implements MyObserver {
    private Label messageLabel;
 
    public AccountsDialog(Shell shell) {
-      super(shell);
+      super(shell, SResources.getString("menu.tools.accounts"));
+      this.setHeader(DialogIcon.USERS, SResources.getString("menu.tools.accounts"), format("ac.header.accounts", Sancho.getCoreFactory().getHostname()));
       this.setShellStyle(this.getShellStyle() | SWT.RESIZE | SWT.MAX);
       this.accounts = Sancho.getCore().getAccountCollection();
    }
@@ -66,29 +72,31 @@ public class AccountsDialog extends Dialog implements MyObserver {
       }
    }
 
-   protected void configureShell(Shell shell) {
-      super.configureShell(shell);
-      shell.setImage(VersionInfo.getProgramIcon());
-      shell.setText(SResources.getString("menu.tools.accounts"));
-   }
-
    protected Point getInitialSize() {
       return new Point(Math.min(1080, this.getParentShell().getMonitor().getClientArea().width), 460);
    }
 
    protected Control createDialogArea(Composite parent) {
       Composite composite = (Composite)super.createDialogArea(parent);
-      TabFolder tabFolder = new TabFolder(composite, SWT.NONE);
-      tabFolder.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
-      this.createUsersTab(this.createTab(tabFolder, "ac.users", "user"));
-      this.createGroupsTab(this.createTab(tabFolder, "ac.groups", "group"));
-      this.messageLabel = new Label(composite, SWT.WRAP);
-      this.messageLabel.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+      composite.setLayout(WidgetFactory.createGridLayout(1, 0, 0, 0, 0, false));
+      CTabFolder tabFolder = UnderlineTabRenderer.createTabFolder(composite);
+      this.userTab = new CTabItem(tabFolder, SWT.NONE);
+      this.createUsersTab(this.createPage(this.userTab));
+      this.groupTab = new CTabItem(tabFolder, SWT.NONE);
+      this.createGroupsTab(this.createPage(this.groupTab));
       this.accounts.addObserver(this);
       this.coreFactory.addObserver(this);
       this.refresh();
+      tabFolder.setSelection(this.userTab);
       this.accounts.requestList();
       return composite;
+   }
+
+   protected void createButtonBarStart(Composite row) {
+      this.messageLabel = new Label(row, SWT.WRAP);
+      GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
+      gridData.horizontalIndent = MARGIN;
+      this.messageLabel.setLayoutData(gridData);
    }
 
    protected void createButtonsForButtonBar(Composite parent) {
@@ -101,13 +109,10 @@ public class AccountsDialog extends Dialog implements MyObserver {
       return super.close();
    }
 
-   private Composite createTab(TabFolder tabFolder, String labelKey, String imageKey) {
-      TabItem item = new TabItem(tabFolder, SWT.NONE);
-      item.setText(SResources.getString(labelKey).replace(":", ""));
-      item.setImage(SResources.getImage(imageKey));
-      Composite composite = new Composite(tabFolder, SWT.NONE);
-      composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 5, 5, false));
-      item.setControl(composite);
+   private Composite createPage(CTabItem tab) {
+      Composite composite = new Composite(tab.getParent(), SWT.NONE);
+      composite.setLayout(WidgetFactory.createGridLayout(2, MARGIN, MARGIN, 8, 0, false));
+      tab.setControl(composite);
       return composite;
    }
 
@@ -120,7 +125,7 @@ public class AccountsDialog extends Dialog implements MyObserver {
          buttons, "ac.button.password", () -> this.run(new PasswordDialog(this.getShell(), this.accounts, this.getSelectedAccount().getName()))
       );
       this.renameUserButton = this.createActionButton(
-         buttons, "ac.button.rename", () -> this.run(new RenameAccountDialog(this.getShell(), this.accounts, this.getSelectedAccount().getName()))
+         buttons, "ac.button.rename", () -> this.run(new RenameAccountDialog(this.getShell(), this.accounts, this.getSelectedAccount()))
       );
       this.deleteUserButton = this.createActionButton(
          buttons, "ac.button.delete", () -> this.run(new DeleteAccountDialog(this.getShell(), this.accounts, this.getSelectedAccount()))
@@ -159,8 +164,8 @@ public class AccountsDialog extends Dialog implements MyObserver {
       table.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 
       for (int i = 0; i < columns.length; i++) {
-         TableColumn column = new TableColumn(table, SWT.NONE);
-         column.setText(SResources.getString(columns[i]).replace(":", ""));
+         TableColumn column = new TableColumn(table, NUMBER_COLUMNS.contains(columns[i]) ? SWT.RIGHT : SWT.LEFT);
+         column.setText(getLabelText(columns[i]));
          column.setWidth(widths[i]);
       }
 
@@ -189,7 +194,7 @@ public class AccountsDialog extends Dialog implements MyObserver {
       AccountResult result = dialog.getResult();
       // The connection can be lost meanwhile, which closes this window too.
       if (result != null && !this.messageLabel.isDisposed()) {
-         this.messageLabel.setText(AccountRequestDialog.escape(result.getMessage()));
+         this.messageLabel.setText(escape(result.getMessage()));
          this.messageLabel.setFont(result.isNotSaved() ? JFaceResources.getFontRegistry().getBold(JFaceResources.DIALOG_FONT) : null);
          this.messageLabel.getParent().layout();
       }
@@ -224,14 +229,14 @@ public class AccountsDialog extends Dialog implements MyObserver {
          item.setData(account);
          item.setText(
             new String[]{
-               own ? AccountRequestDialog.format("ac.you", account.getName()) : account.getName(),
+               own ? format("ac.you", account.getName()) : account.getName(),
                toText(account.isAdmin()),
                String.join(", ", account.getGroups()),
                account.getDefaultGroup(),
                account.getMail(),
                account.getCommitDir(),
                account.getMaxDownloads() == 0 ? SResources.getString("ac.noLimit") : String.valueOf(account.getMaxDownloads()),
-               toText(account.getDownloads())
+               AccountRequestDialog.toText(account.getDownloads())
             }
          );
          if (selectedAccount == null ? own : account.getName().equals(selectedAccount.getName())) {
@@ -246,22 +251,24 @@ public class AccountsDialog extends Dialog implements MyObserver {
       for (AccountGroup group : this.accounts.getGroups()) {
          TableItem item = new TableItem(this.groupTable, SWT.NONE);
          item.setData(group);
-         item.setText(new String[]{group.getName(), toText(group.isAdmin()), toText(group.getMembers()), toText(group.getDownloads())});
+         item.setText(new String[]{group.getName(), toText(group.isAdmin()), AccountRequestDialog.toText(group.getMembers()), AccountRequestDialog.toText(group.getDownloads())});
          if (selectedGroup != null && group.getName().equals(selectedGroup.getName())) {
             this.groupTable.setSelection(item);
          }
       }
 
       this.groupTable.setRedraw(true);
+      this.userTab.setText(getTabText("ac.users", this.userTable));
+      this.groupTab.setText(getTabText("ac.groups", this.groupTable));
       this.updateButtons();
+   }
+
+   private static String getTabText(String labelKey, Table table) {
+      return getLabelText(labelKey) + " (" + table.getItemCount() + ")";
    }
 
    private static String toText(boolean value) {
       return SResources.getString(value ? "b.yes" : "b.no");
-   }
-
-   private static String toText(int count) {
-      return count < 0 ? "-" : String.valueOf(count);
    }
 
    private Account getSelectedAccount() {

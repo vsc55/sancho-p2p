@@ -4,29 +4,26 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
-import org.eclipse.jface.dialogs.Dialog;
-import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import sancho.model.mldonkey.Account;
 import sancho.model.mldonkey.AccountCollection;
 import sancho.model.mldonkey.File;
 import sancho.model.mldonkey.File41;
-import sancho.utility.VersionInfo;
 import sancho.view.utility.SResources;
-import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.HeaderDialog;
 
 /**
  * Changes the owner and the group of downloads, chosen from the users and groups of the core. It only
  * offers what the core accepts: only an administrator can change the owner, and the group has to be
  * one of the groups of the owner.
  */
-public class FileOwnerDialog extends Dialog {
+public class FileOwnerDialog extends HeaderDialog {
    private static final int MIN_WIDTH_IN_CHARS = 40;
    private final AccountCollection accounts;
    private final List<File> files;
@@ -37,9 +34,11 @@ public class FileOwnerDialog extends Dialog {
    private Combo groupCombo;
 
    public FileOwnerDialog(Shell shell, AccountCollection accounts, List<File> files) {
-      super(shell);
+      super(shell, SResources.getString("ac.fileOwner"));
       this.accounts = accounts;
       this.files = files;
+      String description = files.size() == 1 ? files.get(0).getName() : format("ac.fileOwner.count", String.valueOf(files.size()));
+      this.setHeader(DialogIcon.OWNER, SResources.getString("ac.fileOwner"), description);
    }
 
    // The core only lets an administrator or the owner change something.
@@ -47,22 +46,12 @@ public class FileOwnerDialog extends Dialog {
       return accounts.isManager() || files.stream().allMatch(file -> accounts.getAccount(file.getUser()) != null && accounts.isOwn(file.getUser()));
    }
 
-   protected void configureShell(Shell shell) {
-      super.configureShell(shell);
-      shell.setImage(VersionInfo.getProgramIcon());
-      shell.setText(SResources.getString("ac.fileOwner"));
+   protected String getAcceptText() {
+      return SResources.getString("b.save");
    }
 
    protected Control createDialogArea(Composite parent) {
       Composite composite = (Composite)super.createDialogArea(parent);
-      composite.setLayout(WidgetFactory.createGridLayout(2, 10, 10, 10, 6, false));
-      Label label = new Label(composite, SWT.WRAP);
-      label.setText(this.files.size() == 1
-         ? AccountRequestDialog.escape(this.files.get(0).getName())
-         : AccountRequestDialog.format("ac.fileOwner.count", String.valueOf(this.files.size())));
-      GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1);
-      gridData.widthHint = this.convertWidthInCharsToPixels(60);
-      label.setLayoutData(gridData);
       this.ownerCombo = this.createCombo(composite, "ac.fileOwner.owner");
       this.groupCombo = this.createCombo(composite, "dd.f.group");
       this.fillOwners();
@@ -72,14 +61,8 @@ public class FileOwnerDialog extends Dialog {
       return composite;
    }
 
-   protected void createButtonsForButtonBar(Composite parent) {
-      this.createButton(parent, IDialogConstants.OK_ID, SResources.getString("b.ok"), true);
-      this.createButton(parent, IDialogConstants.CANCEL_ID, SResources.getString("b.cancel"), false);
-   }
-
    private Combo createCombo(Composite composite, String labelKey) {
-      Label label = new Label(composite, SWT.NONE);
-      label.setText(SResources.getString(labelKey));
+      this.createLabel(composite, labelKey);
       Combo combo = new Combo(composite, SWT.READ_ONLY);
       GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
       gridData.widthHint = this.convertWidthInCharsToPixels(MIN_WIDTH_IN_CHARS);

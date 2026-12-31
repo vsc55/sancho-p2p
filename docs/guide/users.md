@@ -64,7 +64,8 @@ Changing the password of another user closes their open sessions.
 
 A renamed user keeps their downloads and groups, but has to log in with the new name.
 
-If the user you delete has downloads, you have to choose who gets them. `admin` cannot be renamed or
+If the user you delete has downloads, you have to choose who gets them. In the windows that delete
+something, the Enter key cancels. `admin` cannot be renamed or
 deleted, and you cannot delete yourself.
 
 ## Groups
