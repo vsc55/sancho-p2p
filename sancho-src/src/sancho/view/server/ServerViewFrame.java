@@ -52,7 +52,7 @@ public class ServerViewFrame extends TabbedSashViewFrame {
                   PreferenceLoader.loadString("serverMetURL"),
                   "b.add"
                )
-               .withValidator(TextDialog.startsWith("http://", "https://"))
+               .withValidator(TextDialog.startsWith("http://"))
                .ask();
             if (text != null && Sancho.hasCollectionFactory()) {
                PreferenceLoader.getPreferenceStore().setValue("serverMetURL", text);

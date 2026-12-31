@@ -101,9 +101,9 @@ public class LinkEntry {
       try {
          String regex = "(ed2k://\\|file\\|[^\\|]+\\|(\\d+)\\|([\\dabcdef]+)\\|)|(sfdl://\\|.+?\\|[^\\|]+\\|(\\d+)\\|([\\dabcdef]+)\\|)";
          regex = regex + "|(sig2dat:///?\\|File:[^\\|]+\\|Length:.+?\\|UUHash:\\=.+?\\=)|(\\\"magnet:\\?xt=.+?\\\")";
-         regex = regex + "|(magnet:\\?xt=.+?\n)|(\"http://.+\\.torrent\\?[^>]+\")|(http://.+\\.torrent)";
+         regex = regex + "|(magnet:\\?xt=.+?\n)|(\"https?://.+\\.torrent\\?[^>]+\")|(https?://.+\\.torrent)";
          if (text.getLineCount() == 1) {
-            regex = regex + "|(magnet:\\?xt=.+)|(http://.+?\\.torrent.+)|(.+?\\.torrent.*)|(.+?\\.torrent)";
+            regex = regex + "|(magnet:\\?xt=.+)|(https?://.+?\\.torrent.+)|(.+?\\.torrent.*)|(.+?\\.torrent)";
          }
 
          pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE);

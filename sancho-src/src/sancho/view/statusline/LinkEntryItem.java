@@ -8,6 +8,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.ToolBar;
 import org.eclipse.swt.widgets.ToolItem;
 import sancho.core.Sancho;
+import sancho.utility.SwissArmy;
 import sancho.view.StatusLine;
 import sancho.view.utility.dialogs.DialogIcon;
 import sancho.view.utility.dialogs.TextDialog;
@@ -50,7 +51,9 @@ public class LinkEntryItem {
                )
                .withValidator(TextDialog.startsWith("http://", "https://", "ftp://", "ssh://"))
                .ask();
-            if (result != null) {
+            if (result != null && result.toLowerCase().startsWith("https:")) {
+               SwissArmy.sendLink(Sancho.getCore(), result);
+            } else if (result != null) {
                Sancho.send((short)29, "http " + result);
             }
          }

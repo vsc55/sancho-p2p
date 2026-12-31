@@ -416,7 +416,7 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
          String value = new TextDialog(
                gView.getShell(), DialogIcon.MIRROR, SResources.getString("dd.f.addMirror"), SResources.getString("dlg.mirror.header"), "dlg.address", "", "b.add"
             )
-            .withValidator(TextDialog.startsWith("http://", "https://", "ftp://"))
+            .withValidator(TextDialog.startsWith("http://", "ftp://"))
             .ask();
          if (value != null) {
             Sancho.send((short)29, "mirror " + this.file.getId() + " " + value);

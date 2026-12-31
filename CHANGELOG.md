@@ -64,7 +64,14 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   shows it too.
 - **MP3 tags.** The window to edit them was always in English. A file without a genre keeps it that way when
   you save, and a genre that is not in the list can no longer be typed, because it was lost.
-- **Link extractor.** It did not work with the pages that start with `https://`.
+- **`https://` addresses of `.torrent` files.** The core cannot use them, so nothing happened. Sancho now
+  downloads the file and sends it to the core, from any place where you can put a link. It says so in the status
+  bar if it cannot, or if the address is not of a torrent.
+- **Link extractor.** It did not work with the pages that start with `https://`, and it did not find the
+  torrents with that kind of address.
+- **Files saved out of the folder.** When bringing a file from the core to this computer, a name with `..` could
+  save it out of the chosen folder. Those parts of the name are now left out. On Windows, a name with characters
+  that are not allowed, such as `:`, no longer fails.
 - **Password on the screen.** If a download from the web interface of the core failed, the message had the
   address with the password in it.
 - **Core log.** Saving the window removed the words that it did not know from the setting of the core.

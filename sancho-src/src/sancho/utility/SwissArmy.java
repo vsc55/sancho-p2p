@@ -563,20 +563,24 @@ public class SwissArmy {
    }
 
    public static void sendLocalTorrent(String path, ICore core) {
-      if (Sancho.hasCollectionFactory()) {
-         Network network = core.getNetworkCollection().getByEnum(EnumNetwork.BT);
-         if (network != null) {
-            byte[] data = fileToByteArray(replaceAll(path, "\"", ""));
-            if (data != null) {
-               byte[] header = new byte[]{-1, -1};
-               Object[] args = new Object[]{Integer.valueOf(network.getId()), header, Integer.valueOf(data.length + 2), Short.valueOf((short)0), data};
-               Sancho.send((short)63, args);
-               Sancho.pDebug("Sent Size: " + data.length);
-               // (removed a threadSleep(1000) that ran on the UI thread after the
-               // send was already flushed, freezing the GUI ~1s per local torrent.)
-            }
-         }
+      byte[] data = fileToByteArray(replaceAll(path, "\"", ""));
+      if (data != null) {
+         sendTorrent(data, core);
       }
+   }
+
+   // False when the core cannot receive it.
+   static boolean sendTorrent(byte[] data, ICore core) {
+      Network network = Sancho.hasCollectionFactory() ? core.getNetworkCollection().getByEnum(EnumNetwork.BT) : null;
+      if (network == null || core.getProtocol() <= 25) {
+         return false;
+      }
+
+      byte[] header = new byte[]{-1, -1};
+      Object[] args = new Object[]{Integer.valueOf(network.getId()), header, Integer.valueOf(data.length + 2), Short.valueOf((short)0), data};
+      core.send((short)63, args);
+      Sancho.pDebug("Sent Size: " + data.length);
+      return true;
    }
 
    public static boolean isSupportedProtocol(String link) {
@@ -648,7 +652,9 @@ public class SwissArmy {
       if (core != null && Sancho.hasCollectionFactory()) {
          Network network = core.getNetworkCollection().getByEnum(EnumNetwork.BT);
          Sancho.pDebug("Network: " + (network != null ? "BT" : "null"));
-         if (core.getProtocol() > 25 && network != null && !isSupportedProtocol(lower)) {
+         if (lower.startsWith("https:")) {
+            HttpsTorrent.send(link);
+         } else if (core.getProtocol() > 25 && network != null && !isSupportedProtocol(lower)) {
             sendLocalTorrent(link, core);
          } else if (!lower.startsWith("ftp:") && !lower.startsWith("ssh:") && (!lower.startsWith("http:") || lower.endsWith("torrent") || lower.endsWith("tor"))) {
             Sancho.send((short)8, link);
@@ -781,14 +787,14 @@ public class SwissArmy {
 
       secondsInDay = 86400L;
       secondsInHour = 3600L;
-      String baseLinksRegex = "(ed2k://\\|file\\|[^\\|]+\\|(\\d+)\\|([\\dabcdef]+)\\|)|(sig2dat:///?\\|File:[^\\|]+\\|Length:.+?\\|UUHash:.+?\\=.+?\\=)|(magnet:\\?xt=.+)|(\"http://.+\\.torrent\\?[^>]+\")|(http://.+\\.torrent)";
-      String allLinksRegex = baseLinksRegex + "|(http://.+)" + "|(ftp://.+)";
+      String baseLinksRegex = "(ed2k://\\|file\\|[^\\|]+\\|(\\d+)\\|([\\dabcdef]+)\\|)|(sig2dat:///?\\|File:[^\\|]+\\|Length:.+?\\|UUHash:.+?\\=.+?\\=)|(magnet:\\?xt=.+)|(\"https?://.+\\.torrent\\?[^>]+\")|(https?://.+\\.torrent)";
+      String allLinksRegex = baseLinksRegex + "|(https?://.+)" + "|(ftp://.+)";
       String hrefRegex = "href.*?=.+?>";
       String envRegex = "(%.+?%)";
 
       try {
          linksRE1 = Pattern.compile(baseLinksRegex, Pattern.CASE_INSENSITIVE);
-         linksRE2 = Pattern.compile(baseLinksRegex + allLinksRegex, Pattern.CASE_INSENSITIVE);
+         linksRE2 = Pattern.compile(allLinksRegex, Pattern.CASE_INSENSITIVE);
          hrefRE = Pattern.compile(hrefRegex, Pattern.CASE_INSENSITIVE);
          envRE = Pattern.compile(envRegex, Pattern.CASE_INSENSITIVE);
       } catch (PatternSyntaxException syntaxException) {

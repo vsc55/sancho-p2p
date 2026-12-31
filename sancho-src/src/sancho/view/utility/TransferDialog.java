@@ -155,8 +155,31 @@ public class TransferDialog extends DetailDialog {
       return subFileNames != null && subFileNum < subFileNames.length ? subFileNames[subFileNum] : this.iPreview.getName();
    }
 
+   // The name comes from the core, and in a torrent from whoever made it: it must not lead out of the folder.
+   private static String getSafeName(String name) {
+      boolean windows = File.separatorChar == '\\';
+      StringBuilder safeName = new StringBuilder();
+
+      for (String part : name.split(windows ? "[/\\\\]" : "/")) {
+         if (windows) {
+            // Windows ignores the spaces and points of the end, so ".. " is "..".
+            part = part.replaceAll("[<>:\"|?*\\p{Cntrl}]", "_").replaceAll("[ .]+$", "");
+            // A device, with any extension: what is written in it is lost.
+            if (part.matches("(?i)(con|prn|aux|nul|com\\d|lpt\\d) *(\\..*)?")) {
+               part = "_" + part;
+            }
+         }
+
+         if (!part.isEmpty() && !part.equals(".") && !part.equals("..")) {
+            safeName.append(safeName.length() == 0 ? "" : "/").append(part);
+         }
+      }
+
+      return safeName.length() == 0 ? "file" : safeName.toString();
+   }
+
    private File createTarget(int subFileNum) {
-      String name = this.getFileName(subFileNum);
+      String name = getSafeName(this.getFileName(subFileNum));
       File target = new File(this.downloadDirectory, name);
       if (name.indexOf("/") != -1) {
          target.getParentFile().mkdirs();
