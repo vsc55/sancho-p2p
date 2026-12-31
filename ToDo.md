@@ -46,6 +46,8 @@ Backlog of improvements for the modernized `sancho-p2p` build. Done items live i
 
 ## Nice to have
 
+- [ ] The options that need a restart of the core are a fixed list in `RestartOptions`, taken from the source of
+  the core, because the protocol does not say which ones they are. Use the mark of the core if it sends it one day.
 - [x] ~~Uber-jar (shaded)~~ — done: `mvn package` produces `sancho-<ver>-all.jar`
   (maven-shade-plugin); releases ship a per-platform `sancho-<ver>-<plat>.jar` for
   one-file `java -jar`. See CHANGELOG.

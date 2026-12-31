@@ -1,6 +1,7 @@
 package sancho.model.mldonkey;
 
 import sancho.core.ICore;
+import sancho.core.Sancho;
 import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.model.mldonkey.utility.MessageBuffer;
 import gnu.trove.TObjectObjectProcedure;
@@ -10,6 +11,8 @@ import sancho.model.mldonkey.enums.EnumTagType;
 public class OptionCollection extends ACollection_Hash {
    private static final String S_MAX_U = "max_ultrapeers";
    private static final String S_MAX_S = "max_connected_servers";
+
+   private final RestartOptions restartOptions = new RestartOptions();
 
    OptionCollection(ICore core) {
       super(core);
@@ -44,11 +47,37 @@ public class OptionCollection extends ACollection_Hash {
          }
 
          option.read(name, buffer);
+         this.restartOptions.addValue(name, option.getValue());
          this.put(name, option);
       }
 
       this.setChanged();
       this.notifyObservers();
+   }
+
+   // Null if the core does not have it.
+   public String getValue(String name) {
+      Option option = (Option)this.get(name);
+      return option == null ? null : option.getValue();
+   }
+
+   // If the core only applies it when it starts.
+   public boolean needsRestart(String name) {
+      return RestartOptions.contains(name);
+   }
+
+   // If it was changed after the core started, as far as Sancho knows.
+   public boolean isRestartPending(String name) {
+      return this.restartOptions.isPending(name, this.getValue(name));
+   }
+
+   // The value of a pending option until the core restarts.
+   public String getUsedValue(String name) {
+      return this.restartOptions.getUsedValue(name);
+   }
+
+   void setCoreUptime(int seconds) {
+      this.restartOptions.setUptime(Sancho.getCoreFactory().getHostname(), seconds);
    }
 
    public void addSectionOption(MessageBuffer buffer) {

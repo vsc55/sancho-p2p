@@ -1,11 +1,30 @@
 package sancho.view.preferences;
 
+import java.util.HashMap;
+import java.util.Map;
 import org.eclipse.jface.preference.PreferenceStore;
 import sancho.model.mldonkey.Option;
 import sancho.model.mldonkey.OptionCollection;
 
 public class MLDonkeyPreferenceStore extends PreferenceStore {
-   private OptionCollection optionCollection;
+   private final OptionCollection optionCollection;
+   // The new values of the options that need a restart of the core.
+   private final Map<String, String> restartValues = new HashMap<>();
+
+   MLDonkeyPreferenceStore(OptionCollection optionCollection) {
+      this.optionCollection = optionCollection;
+   }
+
+   OptionCollection getOptionCollection() {
+      return this.optionCollection;
+   }
+
+   // The ones that were saved since the last time.
+   Map<String, String> takeRestartValues() {
+      Map<String, String> values = new HashMap<>(this.restartValues);
+      this.restartValues.clear();
+      return values;
+   }
 
    public boolean contains(String name) {
       return this.optionCollection.containsKey(name);
@@ -47,10 +66,6 @@ public class MLDonkeyPreferenceStore extends PreferenceStore {
       return this.contains(name) ? this.getOption(name).getValue() : "";
    }
 
-   public void setInput(OptionCollection optionCollection) {
-      this.optionCollection = optionCollection;
-   }
-
    public void setToDefault(String name) {
       this.setValue(name, this.getDefaultString(name));
    }
@@ -67,6 +82,9 @@ public class MLDonkeyPreferenceStore extends PreferenceStore {
       String currentValue = this.getString(name);
       if (currentValue == null || !currentValue.equals(value)) {
          this.getOption(name).setValue(value);
+         if (this.optionCollection.needsRestart(name)) {
+            this.restartValues.put(name, value);
+         }
       }
    }
 }

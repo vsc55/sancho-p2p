@@ -11,6 +11,7 @@ import org.eclipse.swt.accessibility.AccessibleEvent;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Composite;
@@ -99,9 +100,15 @@ public class InfoButton extends Canvas {
          this.setHideDelay(0);
       }
 
-      // Always below the button, wherever the pointer is.
+      // Below the button, or above it if it does not fit, wherever the pointer is.
       public Point getLocation(Point tipSize, Event event) {
-         return InfoButton.this.toDisplay(0, SIZE + 2);
+         Point location = InfoButton.this.toDisplay(0, SIZE + 2);
+         Rectangle screen = InfoButton.this.getMonitor().getClientArea();
+         if (location.y + tipSize.y > screen.y + screen.height) {
+            location.y = Math.min(InfoButton.this.toDisplay(0, -2).y, screen.y + screen.height) - tipSize.y;
+         }
+
+         return location;
       }
 
       protected void afterHideToolTip(Event event) {

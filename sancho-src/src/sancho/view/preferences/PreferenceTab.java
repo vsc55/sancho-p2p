@@ -8,6 +8,7 @@ import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.ScrolledComposite;
+import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.FontData;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Point;
@@ -31,20 +32,25 @@ import sancho.view.utility.dialogs.InfoButton;
  * Some of the fields of a page, in groups with a title. The labels of all the groups are aligned. A text with "(*)" is of
  * an option that needs a restart, and one that ends with something in parentheses, such as "(seconds)", has it after the
  * number. A field can have a button with more help: withHelp(key).addText(...).
+ * It can have a note after the value too, with withNote(...), except the ones of a path, a color or a font.
  */
 class PreferenceTab {
    private static final int COLUMNS = 3;
    private static final int MARGIN = 16;
    private static final int INFO_WIDTH = 600;
    private static final int SCROLL_STEP = 20;
-   private static final String RESTART_MARK = "(*)";
+   static final String RESTART_MARK = "(*)";
    private static final Pattern NOTE = Pattern.compile("(.*\\S)\\s*\\(([^()]+)\\)\\s*:?");
    private final CPreferencePage page;
    private final PreferenceStore store;
    private final ScrolledComposite scrolledComposite;
    private final Composite content;
    private boolean needsRestart;
+   private String restartKey = "p.restart";
    private String nextHelpKey;
+   private String nextNote;
+   private String nextNoteToolTip;
+   private Color nextNoteColor;
 
    PreferenceTab(CPreferencePage page, Composite parent) {
       this.page = page;
@@ -76,10 +82,40 @@ class PreferenceTab {
       return this;
    }
 
-   // Where to create the text of the next field: with help, it shares the cell with the button.
+   PreferenceTab withNote(String text, String toolTip, Color color) {
+      this.nextNote = text;
+      this.nextNoteToolTip = toolTip;
+      this.nextNoteColor = color;
+      return this;
+   }
+
+   private Label createNote(Composite parent) {
+      Label label = new Label(parent, SWT.NONE);
+      label.setText(HeaderDialog.escape(this.nextNote));
+      label.setToolTipText(this.nextNoteToolTip);
+      label.setForeground(this.nextNoteColor);
+      this.nextNote = null;
+      return label;
+   }
+
+   // What the options with "(*)" of this tab wait for, if it is not to open Sancho again.
+   void setRestartKey(String key) {
+      this.restartKey = key;
+   }
+
+   // The value of an option inside a sentence.
+   static String getValueText(String value) {
+      return value == null || value.isEmpty() ? SResources.getString("p.none") : value;
+   }
+
+   Color getNoteColor() {
+      return HeaderDialog.mix(this.content.getForeground(), this.content.getBackground(), 70);
+   }
+
+   // Where to create the text of the next field: with help or a note, it shares the cell with it.
    private Composite createHelpCell(int columns) {
       Composite cell = new Composite(this.content, SWT.NONE);
-      cell.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 5, 0, false));
+      cell.setLayout(WidgetFactory.createGridLayout(3, 0, 0, 5, 0, false));
       cell.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, columns, 1));
       return cell;
    }
@@ -92,7 +128,7 @@ class PreferenceTab {
    // After the last field.
    void finish() {
       if (this.needsRestart) {
-         this.addInfo("p.restart");
+         this.addInfo(this.restartKey);
       }
 
       this.scrolledComposite.setMinSize(this.content.computeSize(SWT.DEFAULT, SWT.DEFAULT));
@@ -176,13 +212,18 @@ class PreferenceTab {
 
    PreferenceField.Check addCheckText(String name, String text, String toolTip) {
       boolean hasHelp = this.nextHelpKey != null;
-      Composite parent = hasHelp ? this.createHelpCell(COLUMNS) : this.content;
+      boolean sharesCell = hasHelp || this.nextNote != null;
+      Composite parent = sharesCell ? this.createHelpCell(COLUMNS) : this.content;
       Button button = new Button(parent, SWT.CHECK);
       button.setText(HeaderDialog.escape(this.getText(text)));
       button.setToolTipText(toolTip);
-      button.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, hasHelp ? 1 : COLUMNS, 1));
+      button.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, sharesCell ? 1 : COLUMNS, 1));
       if (hasHelp) {
          this.createHelpButton(parent);
+      }
+
+      if (this.nextNote != null) {
+         this.createNote(parent);
       }
 
       return this.add(new PreferenceField.Check(this.store, name, button));
@@ -204,9 +245,14 @@ class PreferenceTab {
       gridData.widthHint = this.getCharWidth(maximum - (long)minimum > 1000000 ? 14 : 8);
       spinner.setLayoutData(gridData);
       this.ignoreWheel(spinner);
-      Label note = new Label(row, SWT.NONE);
-      note.setText(hasNote ? HeaderDialog.escape(matcher.group(2)) : "");
-      note.setForeground(HeaderDialog.mix(row.getForeground(), row.getBackground(), 70));
+      if (hasNote) {
+         this.withNote(matcher.group(2), null, this.getNoteColor());
+      }
+
+      if (this.nextNote != null) {
+         this.createNote(row);
+      }
+
       return this.add(new PreferenceField.Number(this.store, name, spinner));
    }
 
@@ -241,7 +287,13 @@ class PreferenceTab {
 
    PreferenceField addText(String name, String text, String toolTip) {
       this.addLabel(this.content, text).setToolTipText(toolTip);
-      return this.add(new PreferenceField.Line(this.store, name, this.createText(this.content, COLUMNS - 1)));
+      boolean hasNote = this.nextNote != null;
+      Text line = this.createText(this.content, hasNote ? 1 : COLUMNS - 1);
+      if (hasNote) {
+         this.createNote(this.content);
+      }
+
+      return this.add(new PreferenceField.Line(this.store, name, line));
    }
 
    // Two texts in a line, such as a name and an address.

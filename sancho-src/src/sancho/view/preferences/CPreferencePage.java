@@ -99,6 +99,10 @@ abstract class CPreferencePage {
       return item;
    }
 
+   // After the changes were applied with the window open.
+   protected void refresh() {
+   }
+
    protected void save() {
       this.fields.forEach(PreferenceField::save);
    }

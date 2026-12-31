@@ -174,6 +174,8 @@ Why the injection and the unsigned JFace: see
   `.torrent`), per-association status and a startup check; backed by `WinRegAssociations` (SWT-free registry logic)
   and `AssociationChecker` (startup prompt from `MainWindow.java`).
 - `MLDonkeyPreferenceStore extends PreferenceStore` — **adapter** over the live `OptionCollection`.
+- `RestartDialog` — tells which of the saved options wait for a restart of the core. It opens when the core has
+  sent back the new values, so the refused ones are not in it.
 
 #### Connections (`sancho.view.utility.setupWizard`)
 
@@ -323,6 +325,10 @@ most complex: flat result map + per-search map with `ObjectMap` and cross indexe
 `AccountCollection` does not follow the pattern: it holds the users and groups of the core itself
 (`Account`, `AccountGroup`; `User` is a user of a server or room). The core sends the whole list each time,
 and each change is answered with an `AccountResult`, which reaches the observers as the argument.
+
+`OptionCollection` uses `RestartOptions` to know which changed options wait for a restart of the core. The core
+does not say which ones need it, so the list is fixed in that class. It keeps the first value that the core
+sent, and compares the uptime in the BitTorrent stats to tell a restart from a lost connection.
 
 ### 3.2.4 Wire DTOs (`sancho.model.mldonkey.utility`)
 

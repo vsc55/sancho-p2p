@@ -36,6 +36,8 @@ public class PreferencesDialog extends HeaderDialog {
    private final List<CPreferencePage> pages = new ArrayList<>();
    private CPreferencePage currentPage;
    private Composite pageArea;
+   // Null without a connection.
+   private MLDonkeyPreferenceStore coreStore;
    private boolean saved;
 
    public PreferencesDialog(Shell shell) {
@@ -51,7 +53,8 @@ public class PreferencesDialog extends HeaderDialog {
       }
 
       if (Sancho.hasCollectionFactory()) {
-         this.pages.add(MLDonkeyPreferencePage.createPages(Sancho.getCore().getOptionCollection()));
+         this.coreStore = new MLDonkeyPreferenceStore(Sancho.getCore().getOptionCollection());
+         this.pages.add(MLDonkeyPreferencePage.createPages(this.coreStore));
       }
 
       this.currentPage = this.pages.get(0);
@@ -171,6 +174,7 @@ public class PreferencesDialog extends HeaderDialog {
    protected void buttonPressed(int buttonId) {
       if (buttonId == APPLY_ID) {
          this.save(this.pages);
+         this.tellRestart(this.getShell(), () -> this.refresh(this.pages));
       } else {
          super.buttonPressed(buttonId);
       }
@@ -178,7 +182,25 @@ public class PreferencesDialog extends HeaderDialog {
 
    protected void okPressed() {
       this.save(this.pages);
+      this.tellRestart(this.getParentShell(), () -> {
+      });
       super.okPressed();
+   }
+
+   private void tellRestart(Shell shell, Runnable whenKnown) {
+      if (this.coreStore != null) {
+         RestartDialog.openWhenAccepted(shell, this.coreStore.getOptionCollection(), this.coreStore.takeRestartValues(), whenKnown);
+      }
+   }
+
+   private void refresh(List<CPreferencePage> refreshedPages) {
+      for (CPreferencePage page : refreshedPages) {
+         if (page.isCreated()) {
+            page.refresh();
+         }
+
+         this.refresh(page.getChildren());
+      }
    }
 
    private void save(List<CPreferencePage> savedPages) {

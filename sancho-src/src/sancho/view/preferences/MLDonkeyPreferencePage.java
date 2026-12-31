@@ -9,15 +9,19 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
-import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.Color;
+import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
+import sancho.core.Sancho;
+import sancho.model.mldonkey.NetworkCollection;
 import sancho.model.mldonkey.Option;
 import sancho.model.mldonkey.OptionCollection;
+import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.model.mldonkey.enums.EnumTagType;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
@@ -54,7 +58,22 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       "opennap", DialogIcon.MUSIC,
       "soulseek", DialogIcon.HEADPHONES
    );
+   // The options that turn on a network. The ones of Overnet and Kademlia are part of the code of Donkey.
+   private static final Map<String, EnumNetwork> ENABLE_OPTIONS = Map.of(
+      "enable_bittorrent", EnumNetwork.BT,
+      "enable_directconnect", EnumNetwork.DC,
+      "enable_donkey", EnumNetwork.DONKEY,
+      "enable_fasttrack", EnumNetwork.FT,
+      "enable_filetp", EnumNetwork.FILETP,
+      "enable_gnutella", EnumNetwork.GNUT,
+      "enable_gnutella2", EnumNetwork.GNUT2,
+      "enable_opennap", EnumNetwork.OPENNP,
+      "enable_soulseek", EnumNetwork.SOULSEEK
+   );
    private final List<Option> options = new ArrayList<>();
+   private final OptionCollection optionCollection;
+   private final NetworkCollection networkCollection;
+   private PreferenceTab tab;
    // The changes of the options that the filter hides.
    private final Map<String, Object> hiddenChanges = new HashMap<>();
    private final boolean canFilter;
@@ -62,15 +81,16 @@ class MLDonkeyPreferencePage extends CPreferencePage {
    private Text filterText;
    private Button changedButton;
 
-   private MLDonkeyPreferencePage(DialogIcon icon, String title, PreferenceStore store, boolean canFilter) {
+   private MLDonkeyPreferencePage(DialogIcon icon, String title, MLDonkeyPreferenceStore store, boolean canFilter) {
       super(icon, title, SResources.getString("p.info.core"), store);
+      this.optionCollection = store.getOptionCollection();
+      this.networkCollection = Sancho.getCore().getNetworkCollection();
       this.canFilter = canFilter;
    }
 
    // The page of the core, with the others below it. The core gives each option a section, or the network it is for.
-   static CPreferencePage createPages(OptionCollection optionCollection) {
-      MLDonkeyPreferenceStore store = new MLDonkeyPreferenceStore();
-      store.setInput(optionCollection);
+   static CPreferencePage createPages(MLDonkeyPreferenceStore store) {
+      OptionCollection optionCollection = store.getOptionCollection();
       Map<String, MLDonkeyPreferencePage> sections = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
       Map<String, MLDonkeyPreferencePage> networks = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
       MLDonkeyPreferencePage corePage = new MLDonkeyPreferencePage(DialogIcon.SERVER, SResources.getString("p.node.section.prefix"), store, false);
@@ -110,12 +130,12 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       return corePage;
    }
 
-   private static MLDonkeyPreferencePage createSection(String section, PreferenceStore store) {
+   private static MLDonkeyPreferencePage createSection(String section, MLDonkeyPreferenceStore store) {
       DialogIcon icon = SECTION_ICONS.getOrDefault(section.toLowerCase(), DialogIcon.GEAR);
       return new MLDonkeyPreferencePage(icon, getSectionTitle(section), store, false);
    }
 
-   private static MLDonkeyPreferencePage createNetwork(String network, PreferenceStore store) {
+   private static MLDonkeyPreferencePage createNetwork(String network, MLDonkeyPreferenceStore store) {
       DialogIcon icon = NETWORK_ICONS.getOrDefault(network.toLowerCase().replace(" ", ""), DialogIcon.GLOBE);
       return new MLDonkeyPreferencePage(icon, getSectionTitle(network), store, false);
    }
@@ -174,36 +194,62 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       }
 
       boolean onlyChanged = this.canFilter && this.changedButton.getSelection();
-      PreferenceTab tab = new PreferenceTab(this, this.area);
+      this.tab = new PreferenceTab(this, this.area);
+      this.tab.setRestartKey("p.restartCore");
 
       for (Option option : this.options) {
          if (pattern.matcher(option.getName()).find() && !(onlyChanged && option.getValue().equals(option.getDefaultValue()))) {
-            this.createField(tab, option);
+            this.createField(option);
          }
       }
 
-      tab.finish();
+      this.tab.finish();
       this.area.layout();
       this.area.setRedraw(true);
    }
 
-   private void createField(PreferenceTab tab, Option option) {
+   private void createField(Option option) {
       String name = option.getName();
       String value = option.getValue();
       String toolTip = getToolTip(option);
+      String text = name;
+      if (this.optionCollection.needsRestart(name)) {
+         text += " " + PreferenceTab.RESTART_MARK;
+         toolTip += "\n" + SResources.getString("p.restartCore");
+      }
+
+      if (this.optionCollection.isRestartPending(name)) {
+         String usedValue = PreferenceTab.getValueText(this.optionCollection.getUsedValue(name));
+         Color color = HeaderDialog.Tone.WARNING.getColor(this.area.getBackground());
+         this.tab.withNote(SResources.getString("p.restartCore.pending"), HeaderDialog.format("p.restartCore.used", usedValue), color);
+      }
+
+      boolean missingNetwork = this.isMissingNetwork(name);
+      if (missingNetwork) {
+         this.tab.withNote(SResources.getString("p.missingNetwork"), null, this.tab.getNoteColor());
+      }
+
       PreferenceField field;
       if (option.getType() == EnumTagType.BOOL || isBoolean(value)) {
-         field = tab.addCheckText(name, name, toolTip);
+         PreferenceField.Check check = this.tab.addCheckText(name, text, toolTip);
+         check.setEnabled(!missingNetwork);
+         field = check;
       } else if (isInteger(value)) {
-         field = tab.addNumberText(name, name, toolTip, Integer.MIN_VALUE, Integer.MAX_VALUE);
+         field = this.tab.addNumberText(name, text, toolTip, Integer.MIN_VALUE, Integer.MAX_VALUE);
       } else {
-         field = tab.addText(name, name, toolTip);
+         field = this.tab.addText(name, text, toolTip);
       }
 
       Object change = this.hiddenChanges.remove(name);
       if (change != null) {
          field.show(change);
       }
+   }
+
+   // The core has these options also for the networks that it was built without, and then they do nothing.
+   private boolean isMissingNetwork(String name) {
+      EnumNetwork network = ENABLE_OPTIONS.get(name.toLowerCase());
+      return network != null && this.networkCollection.size() > 0 && this.networkCollection.getByEnum(network) == null;
    }
 
    private static String getToolTip(Option option) {
@@ -224,6 +270,13 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       } catch (NumberFormatException notANumber) {
          return false;
       }
+   }
+
+   // Shows which options wait for a restart now.
+   protected void refresh() {
+      Point origin = this.tab.getControl().getOrigin();
+      this.createFields();
+      this.tab.getControl().setOrigin(origin);
    }
 
    private void keepChanges() {
