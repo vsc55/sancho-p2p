@@ -14,7 +14,6 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.List;
-import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import sancho.core.Sancho;
@@ -244,9 +243,7 @@ public class FileDetailDialog extends AbstractDetailDialog {
    }
 
    private void cancelFile() {
-      MessageBox messageBox = new MessageBox(this.getShell(), SWT.YES | SWT.NO | SWT.ICON_QUESTION);
-      messageBox.setMessage(SResources.getString("dd.f.reallyCancel"));
-      if (messageBox.open() == SWT.YES) {
+      if (CancelDownloadsDialog.ask(this.getShell(), java.util.List.of(this.file))) {
          this.file.setState(EnumFileState.CANCELLED);
       }
    }

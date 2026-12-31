@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -80,6 +81,8 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       "enable_overnet", "p.partOfDonkey",
       "enable_servers", "p.connectsToServers"
    );
+   // Each start of the core gives them another default value by chance, so it means nothing.
+   private static final Set<String> RANDOM_DEFAULTS = Set.of("BT-dht_port", "ED2K-Kademlia-port", "ED2K-Overnet-port", "ED2K-port");
    private final List<Option> options = new ArrayList<>();
    private final OptionCollection optionCollection;
    private final NetworkCollection networkCollection;
@@ -222,7 +225,7 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       this.tab.setRestartKey("p.restartCore");
 
       for (Option option : this.options) {
-         if (pattern.matcher(option.getName()).find() && !(onlyChanged && option.getValue().equals(option.getDefaultValue()))) {
+         if (pattern.matcher(option.getName()).find() && !(onlyChanged && !isChanged(option))) {
             this.createField(option);
          }
       }
@@ -230,6 +233,10 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       this.tab.finish();
       this.area.layout();
       this.area.setRedraw(true);
+   }
+
+   private static boolean isChanged(Option option) {
+      return !RANDOM_DEFAULTS.contains(option.getName()) && !option.getValue().equals(option.getDefaultValue());
    }
 
    private void createField(Option option) {
@@ -282,7 +289,7 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       String description = option.getDescription();
       String text = description == null || description.isEmpty() ? option.getName() : description;
       String defaultValue = option.getDefaultValue();
-      return defaultValue == null || defaultValue.isEmpty() ? text : text + "\n(" + SResources.getString("b.default") + ": " + defaultValue + ")";
+      return defaultValue == null || defaultValue.isEmpty() || RANDOM_DEFAULTS.contains(option.getName()) ? text : text + "\n(" + SResources.getString("b.default") + ": " + defaultValue + ")";
    }
 
    private static boolean isBoolean(String value) {
@@ -316,6 +323,10 @@ class MLDonkeyPreferencePage extends CPreferencePage {
    // An old core does not say the default values, and then only a text can be empty.
    protected void loadDefaults() {
       for (PreferenceField field : this.getFields()) {
+         if (RANDOM_DEFAULTS.contains(field.getName())) {
+            continue;
+         }
+
          if (field instanceof PreferenceField.Line || !this.getStore().getDefaultString(field.getName()).isEmpty()) {
             field.loadDefault();
          }

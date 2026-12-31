@@ -2,7 +2,6 @@ package sancho.view.preferences;
 
 import java.util.ArrayList;
 import java.util.List;
-import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Button;
@@ -14,6 +13,7 @@ import org.eclipse.swt.widgets.Shell;
 import sancho.utility.VersionInfo;
 import sancho.view.utility.SResources;
 import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.NoticeDialog;
 
 class WinRegPreferencePage extends CPreferencePage {
    // The protocols and the file extensions.
@@ -78,7 +78,7 @@ class WinRegPreferencePage extends CPreferencePage {
    // status labels so they reflect what the registry now contains.
    private void updateRegistry() {
       if (!WinRegAssociations.isWindows()) {
-         MessageDialog.openInformation(this.shell, VersionInfo.getName(), SResources.getString("l.regeditWin32Only"));
+         NoticeDialog.openProblem(this.shell, SResources.getString("dlg.registry.onlyWindows"), "", "");
          return;
       }
 
@@ -92,11 +92,7 @@ class WinRegPreferencePage extends CPreferencePage {
          }
       }
 
-      if (WinRegAssociations.writeAndImport(actions, this.perUser)) {
-         MessageDialog.openInformation(this.shell, VersionInfo.getName(), SResources.getString("l.regUpdated"));
-      } else {
-         MessageDialog.openWarning(this.shell, VersionInfo.getName(), SResources.getString("l.regUpdateFailed"));
-      }
+      AssociationChecker.showResult(this.shell, WinRegAssociations.writeAndImport(actions, this.perUser));
 
       this.rows.forEach(AssocRow::reset);
       this.updateButton.setEnabled(false);

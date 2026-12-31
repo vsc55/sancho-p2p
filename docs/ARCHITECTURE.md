@@ -142,7 +142,7 @@ Source: `Sancho.main` (`sancho/core/Sancho.java`).
    wantToConnect`.
 7. If links were collected → **automated mode** (`automatedLaunch`) then `exit(0)`.
 8. **Single instance** (unless `debug` or the `allowMultipleInstances` pref): `<home>/.lock` file. If
-   it exists, a yes/no `MessageBox`; if the user cancels, `exit(0)`. _(Existence-only
+   it exists, a `QuestionDialog`; if the user chooses *Quit*, `exit(0)`. _(Existence-only
    check on an empty file; no `FileLock` — see §2.7.)_
 9. `interactiveLaunch()`: shows `Splash`; if `coreExecutable` set → `spawnCore()` (waits
    up to ~59 s for `coreStarted()`); if `noCore` **or** `coreFactory.interactiveConnect() == 0` → `new

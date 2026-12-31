@@ -20,7 +20,6 @@ import org.eclipse.swt.dnd.FileTransfer;
 import org.eclipse.swt.dnd.TextTransfer;
 import org.eclipse.swt.dnd.Transfer;
 import org.eclipse.swt.program.Program;
-import org.eclipse.swt.widgets.MessageBox;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.AccountCollection;
 import sancho.model.mldonkey.Client;
@@ -32,6 +31,7 @@ import sancho.model.mldonkey.enums.EnumPriority;
 import sancho.utility.SwissArmy;
 import sancho.view.accounts.FileOwnerDialog;
 import sancho.view.preferences.PreferenceLoader;
+import sancho.view.transfer.CancelDownloadsDialog;
 import sancho.view.transfer.ClientDetailDialog;
 import sancho.view.transfer.FileClient;
 import sancho.view.transfer.FileDetailDialog;
@@ -354,12 +354,16 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
    }
 
    private void cancelSelectedFiles() {
-      MessageBox messageBox = new MessageBox(this.gView.getShell(), 196);
-      messageBox.setMessage(SResources.getString("m.d.reallyCancel") + (this.selectedObjects.size() > 1 ? " (" + this.selectedObjects.size() + " selected)" : ""));
-      int result = messageBox.open();
-      if (result == 64) {
-         for (int i = 0; i < this.selectedObjects.size(); i++) {
-            File file = (File)this.selectedObjects.get(i);
+      List<File> files = new ArrayList<>();
+      for (Object selected : this.selectedObjects) {
+         if (((File)selected).getFileStateEnum() != EnumFileState.DOWNLOADED) {
+            files.add((File)selected);
+         }
+      }
+
+      if (!files.isEmpty() && CancelDownloadsDialog.ask(this.gView.getShell(), files)) {
+         for (File file : files) {
+            // It can finish while the window is open.
             if (file.getFileStateEnum() != EnumFileState.DOWNLOADED) {
                file.setState(EnumFileState.CANCELLED);
             }

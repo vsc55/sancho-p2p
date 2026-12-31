@@ -22,6 +22,9 @@ import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.SResources;
 import sancho.view.utility.Splash;
 import sancho.view.utility.dialogs.BugDialog;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.HeaderDialog;
+import sancho.view.utility.dialogs.QuestionDialog;
 
 public class Sancho {
    private static CoreFactory coreFactory;
@@ -218,10 +221,17 @@ public class Sancho {
             deleteLockFile = true;
             createLockFile();
          } else {
-            MessageBox messageBox = new MessageBox(new Shell(display), 193);
-            messageBox.setText(SResources.getString("core.multipleCoresTitle"));
-            messageBox.setMessage(SResources.getString("core.multipleCoresText"));
-            if (messageBox.open() == 128) {
+            // The file also stays after a crash, so it has to be possible to go on.
+            QuestionDialog dialog = new QuestionDialog(
+               null,
+               HeaderDialog.Tone.WARNING,
+               DialogIcon.INFO,
+               SResources.getString("dlg.running.heading"),
+               SResources.getString("dlg.running.info"),
+               SResources.getString("b.openAnyway")
+            );
+            String preference = SResources.getString("p.r.general.multipleInstances").replace(" (*)", "");
+            if (!dialog.withText(HeaderDialog.format("dlg.running.text", preference)).withCancel("b.quit").ask()) {
                deleteLockFile = false;
                exit(0);
             } else {

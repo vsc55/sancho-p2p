@@ -19,7 +19,6 @@ import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.MenuItem;
-import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Spinner;
 import sancho.core.Sancho;
@@ -35,10 +34,12 @@ import sancho.view.utility.SResources;
 import sancho.view.utility.VersionChecker;
 import sancho.view.utility.WebLauncher;
 import sancho.view.utility.dialogs.AboutDialog;
+import sancho.view.utility.dialogs.ConfirmDialog;
 import sancho.view.utility.dialogs.CoreVerbosityDialog;
 import sancho.view.utility.dialogs.DebugDialog;
 import sancho.view.utility.dialogs.DialogIcon;
 import sancho.view.utility.dialogs.HeaderDialog;
+import sancho.view.utility.dialogs.NoticeDialog;
 import sancho.view.utility.dialogs.TextDialog;
 import sancho.view.utility.setupWizard.ConnectionsDialog;
 
@@ -94,10 +95,7 @@ public class MenuBar implements Runnable {
          }
       } catch (Exception exception) {
          // Don't let a failed save (e.g. a non-writable target path) disappear silently.
-         MessageBox box = new MessageBox(this.shell, SWT.ICON_ERROR | SWT.OK);
-         box.setText(VersionInfo.getName());
-         box.setMessage(SResources.getString("l.saveFailed") + " " + exception);
-         box.open();
+         NoticeDialog.openProblem(this.shell, SResources.getString("dlg.notSaved.heading"), "", exception.getMessage());
       } finally {
          // The window-sized Image was never disposed (neither on save nor on
          // cancel), leaking a large native bitmap on every screenshot.
@@ -160,9 +158,14 @@ public class MenuBar implements Runnable {
             if (Sancho.getCoreFactory().isConnected() && Sancho.getCoreConsole() == null) {
                MenuBar.this.createMenuItem(fileMenu, "&" + SResources.getString("menu.file.killCore"), "nuke", new Listener() {
                   public void handleEvent(Event event) {
-                     MessageBox box = new MessageBox(MenuBar.this.shell, 196);
-                     box.setMessage(SResources.getString("mi.areYouSure"));
-                     if (box.open() == 64 && MenuBar.this.mainWindow.getCore() != null) {
+                     ConfirmDialog dialog = new ConfirmDialog(
+                        MenuBar.this.shell,
+                        DialogIcon.POWER,
+                        SResources.getString("dlg.killCore.question"),
+                        Sancho.getCoreFactory().getDescription(),
+                        "menu.file.killCore"
+                     );
+                     if (dialog.withText(SResources.getString("dlg.killCore.text")).ask() && MenuBar.this.mainWindow.getCore() != null) {
                         Sancho.send((short)3);
                      }
                   }
@@ -266,9 +269,9 @@ public class MenuBar implements Runnable {
          public void handleEvent(Event event) {
             File logFile = new File(VersionInfo.getDownloadLogFile());
             if (!logFile.exists()) {
-               MessageBox box = new MessageBox(MenuBar.this.shell, 34);
-               box.setMessage(SResources.getString("l.noCompleteDownloads") + "\n" + VersionInfo.getDownloadLogFile());
-               box.open();
+               NoticeDialog.open(
+                  MenuBar.this.shell, DialogIcon.CLOCK, SResources.getString("dlg.noHistory.heading"), SResources.getString("dlg.noHistory.info"), ""
+               );
             } else {
                new DownloadCompleteShell(MenuBar.this.mainWindow.getShell()).open();
             }

@@ -120,7 +120,7 @@ Backlog of improvements for the modernized `sancho-p2p` build. Done items live i
 
 ## Common look of the windows
 
-Every window moves to `HeaderDialog` (`sancho.view.utility.dialogs`), one family at a time. Rules: a header with
+All the windows below use `HeaderDialog` (`sancho.view.utility.dialogs`), and the new ones have to use it too. Rules: a header with
 an icon, a title and one line that explains the window; labels without a colon; the accepting button says the
 verb; red windows (delete, stop) cancel with Enter; a refused request leaves the window open.
 
@@ -198,25 +198,28 @@ verb; red windows (delete, stop) cancel with Enter; a refused request leaves the
 - [x] Connections, with the SSH tunnel
 - [x] Preferences
 
-### Questions and notices (2 of 17)
+### Questions and notices (20 of 20)
 
 - [x] Certificate that is not valid
-- [ ] Cancel downloads
-- [ ] Kill core
+- [x] Cancel downloads
+- [x] Kill core
 - [x] Clear graph history
-- [ ] Already downloaded
-- [ ] Core not found
-- [ ] Invalid login
-- [ ] Access locked
-- [ ] Connection denied
-- [ ] Invalid host
-- [ ] SSH failed
-- [ ] Another instance
-- [ ] Windows associations
-- [ ] Up to date
-- [ ] Version check failed
-- [ ] Server lookup error
-- [ ] No history log
+- [x] Already downloaded
+- [x] Core not found
+- [x] Invalid login
+- [x] Access locked
+- [x] Connection denied
+- [x] Invalid host
+- [x] SSH failed
+- [x] Another instance
+- [x] Windows associations
+- [x] Up to date
+- [x] Version check failed
+- [x] Server lookup error (inside the window to add a server)
+- [x] No history log
+- [x] Screenshot not saved
+- [x] Web browser not opened
+- [x] Question and message of the SSH server
 
 ## Housekeeping
 

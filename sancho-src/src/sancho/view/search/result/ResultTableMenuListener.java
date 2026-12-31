@@ -36,7 +36,6 @@ import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.List;
 import org.eclipse.swt.widgets.Listener;
-import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.ScrollBar;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
@@ -54,6 +53,9 @@ import sancho.view.SearchTab;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.HeaderDialog;
+import sancho.view.utility.dialogs.QuestionDialog;
 import sancho.view.viewer.actions.WebServicesAction;
 import sancho.view.viewer.table.GTableMenuListener;
 import sancho.view.viewer.table.GTableView;
@@ -125,10 +127,15 @@ public class ResultTableMenuListener extends GTableMenuListener {
          boolean force = PreferenceLoader.loadBoolean("searchForceDownload");
          if (result.downloaded() && !force) {
             Shell shell = this.tableViewer.getTable().getShell();
-            MessageBox messageBox = new MessageBox(shell, 194);
-            messageBox.setText(SResources.getString("s.alreadyDownloadedTitle"));
-            messageBox.setMessage(result.getName() + "\n" + SResources.getString("s.alreadyDownloadedText"));
-            if (messageBox.open() == 64) {
+            QuestionDialog dialog = new QuestionDialog(
+               shell,
+               HeaderDialog.Tone.NORMAL,
+               DialogIcon.QUESTION,
+               SResources.getString("dlg.downloaded.heading"),
+               result.getName(),
+               SResources.getString("dlg.downloaded.again")
+            );
+            if (dialog.ask()) {
                this.gView.getCore().getResultCollection().download(result, true);
                this.updateItem(5000, result);
                return true;

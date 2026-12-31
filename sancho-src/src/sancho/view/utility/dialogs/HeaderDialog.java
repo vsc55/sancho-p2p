@@ -101,6 +101,10 @@ public abstract class HeaderDialog extends Dialog {
       }
    }
 
+   protected Tone getTone() {
+      return this.tone;
+   }
+
    protected void setTone(Tone tone) {
       this.tone = tone;
    }

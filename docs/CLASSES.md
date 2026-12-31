@@ -200,7 +200,7 @@ request for each user that comes or goes, one after the other, and the own user 
 lists. Protocol:
 [API §4.2.6](API.md#426-users-and-groups).
 
-These windows have the common look of `sancho.view.utility.dialogs`, which the rest are adopting one by one
+These windows have the common look of `sancho.view.utility.dialogs`, which all of them have now
 (see [the list in ToDo.md](https://github.com/vsc55/sancho-p2p/blob/main/ToDo.md#common-look-of-the-windows)):
 
 - `HeaderDialog` — base of the windows: header with icon, title and explanation, content, and a button that
@@ -211,7 +211,11 @@ These windows have the common look of `sancho.view.utility.dialogs`, which the r
   tables, and only *Close*. `AbstractDetailDialog` (`sancho.view.transfer`) adds the bars of chunks and the live
   update.
 - `TextDialog` and `HostDialog` — ask for one text, or for a host and a port, without a class for each case.
-- `ConfirmDialog` — red question before something that cannot be undone; `ask()` returns the answer.
+- `QuestionDialog` — a question with buttons that say what they do. It can have a text, a list of names, a check and a
+  third button. `ConfirmDialog` is the red one, before something that cannot be undone, and `NoticeDialog` only
+  tells something. They replace `MessageBox` and JFace's `MessageDialog`.
+- `ConnectionProblemDialog` (`sancho.view.utility.setupWizard`) — why there is no connection: try again, change the
+  connection or leave. While the login is locked it counts the time that is left. `CoreFactory` opens it.
 - `BandwidthDialog` — the limits of the core and the saved options (`BandwidthPreset`). `addToMenu` builds the
   bandwidth menu of the tray, the status bar and the drop box.
 - `DialogIcon` — the icons, drawn as lines so that they are sharp at any size.

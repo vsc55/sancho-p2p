@@ -54,7 +54,13 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   extractor, history, about...) **and for the first start, the host manager and the preferences.** They
   have a header that says what the window is for, and the button says what it does (*Add*, *Save*,
   *Delete*...) instead of *Ok*. In most of them, *Save* is only enabled when something changes. In the windows
-  that delete something, the Enter key cancels. The questions and the notices will follow.
+  that delete something, the Enter key cancels.
+- **Questions and notices.** They have the same look, and their buttons say what they do instead of *Yes* and *No*.
+  To cancel several downloads, the question has the list of them. The one to kill the core says what happens.
+- **When Sancho cannot connect.** The notice says why, with the address, and has *Try again*, *Change connection...*
+  and *Quit*. Before, *Yes* always opened the list of connections. With a wrong password, *Try again* asks for
+  another one. While the access is locked, the time that is left goes down, and *Try again* is enabled at the end.
+  If you cancel the list of connections, Sancho goes back to the notice instead of closing.
 - **They check what you type.** The windows for an address say how it has to start, and when a server is not
   found or the destination folder does not exist, the window stays open to correct it.
 - **Details of a download, in tabs.** The information, the names of the file, the comments and the files inside
@@ -90,6 +96,12 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ### Fixed
 
+- **Ports that changed by chance.** *Restore defaults* put another port in some options of the core, because their
+  default value is a random one each time that it starts. It no longer touches them: the ports of Donkey, Overnet
+  and Kademlia, and the one of the DHT of BitTorrent.
+- **SSH tunnel without an answer.** If the server accepted the connection and did not answer, Sancho waited for ever
+  without a window. It now uses the limit of *Wait for the core*.
+- **Check for a new version.** Sancho said that there was a new version when the published one was older than yours.
 - **A core of this computer, in the first start.** Sancho did not start the program that you chose until the next
   time that you opened it, so the first connection failed.
 - **Changes kept after *Cancel* in the preferences.** The language, the double click on a file and the preview

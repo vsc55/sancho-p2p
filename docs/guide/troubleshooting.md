@@ -2,18 +2,21 @@
 
 ## Sancho does not connect
 
+The message says why. *Try again* repeats it, *Change connection...* opens your
+[connections](connect.md), and Sancho goes on as soon as one works.
+
 - **Is the core running?** Open its web page, normally `http://<core>:4080`.
 - **Is it the right port?** Sancho uses the GUI port (`4001`), not the one of the web page.
 - **Is the core on another computer?** Its `allowed_ips` option has to include yours, and the firewall has
   to allow the port.
 
-## "Invalid login!"
+## "Wrong user or password"
 
-The user or the password is wrong. A new core has the user `admin` without a password.
+*Try again* asks for another password, only for this time. To save it, use *Change connection...*. A new core has the user `admin` without a password.
 
-## "Access temporarily locked!"
+## "Access locked for..."
 
-There were too many wrong passwords. Wait for the time shown. Trying again before does not help.
+There were too many wrong passwords. Wait for the time shown: *Try again* is then enabled.
 
 ## "Users and groups" is not in the Tools menu
 
@@ -26,9 +29,9 @@ always there, and disabled if it could not be used.
 The core is older than GUI protocol 44, so it cannot send the list of users. See
 [Users and groups](users.md#owner-and-group-of-a-download).
 
-## "Another instance might already be running!"
+## "Sancho is already open"
 
-It did not close properly the last time. Press *Yes* to continue. If the message comes back, delete the `.lock` file in the [settings folder](install.md#where-the-settings-are).
+If you do not see it, it did not close well the last time. Press *Open anyway*. If the message comes back, delete the `.lock` file in the [settings folder](install.md#where-the-settings-are).
 
 ## macOS does not open Sancho
 

@@ -3,10 +3,9 @@ package sancho.view.utility;
 import java.io.IOException;
 import org.eclipse.swt.program.Program;
 import org.eclipse.swt.widgets.Display;
-import org.eclipse.swt.widgets.MessageBox;
-import org.eclipse.swt.widgets.Shell;
 import sancho.utility.VersionInfo;
 import sancho.view.preferences.PreferenceLoader;
+import sancho.view.utility.dialogs.NoticeDialog;
 
 public class WebLauncher {
    private static String webBrowser = "";
@@ -129,10 +128,7 @@ public class WebLauncher {
    private static void openWebBrowserError(final Display display) {
       display.asyncExec(new Runnable() {
          public void run() {
-            MessageBox messageBox = new MessageBox(new Shell(display), 1);
-            messageBox.setText(SResources.getString("l.webBrowserErrorTitle"));
-            messageBox.setMessage(SResources.getString("l.webBrowserError"));
-            messageBox.open();
+            NoticeDialog.openProblem(display.getActiveShell(), SResources.getString("dlg.noBrowser.heading"), SResources.getString("dlg.noBrowser.info"), "");
          }
       });
    }

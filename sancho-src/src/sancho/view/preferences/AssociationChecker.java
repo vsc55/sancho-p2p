@@ -2,11 +2,13 @@ package sancho.view.preferences;
 
 import java.util.ArrayList;
 import java.util.List;
-import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
-import sancho.utility.VersionInfo;
 import sancho.view.utility.SResources;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.HeaderDialog;
+import sancho.view.utility.dialogs.NoticeDialog;
+import sancho.view.utility.dialogs.QuestionDialog;
 
 // Startup check for the Windows file/URL associations. When enabled (preference
 // "checkAssociations", default on) and some associations are completely missing, it offers
@@ -48,35 +50,23 @@ public class AssociationChecker {
    }
 
    private static void prompt(Shell shell, List<WinRegAssociations.AssocItem> missing) {
-      StringBuilder message = new StringBuilder(SResources.getString("l.assoc.missingIntro"));
-      for (WinRegAssociations.AssocItem item : missing) {
-         message.append("\n    • ").append(item.label);
+      QuestionDialog dialog = new QuestionDialog(
+         shell,
+         HeaderDialog.Tone.NORMAL,
+         DialogIcon.WINDOWS,
+         SResources.getString("dlg.assoc.question"),
+         SResources.getString("dlg.assoc.info"),
+         SResources.getString("dlg.assoc.user")
+      );
+      dialog.withNames(missing.stream().map(item -> item.label).toList()).withCheck("l.assoc.dontAskAgain").withOther("dlg.assoc.machine").withCancel("dlg.assoc.notNow");
+      int answer = dialog.open();
+      if (dialog.isChecked()) {
+         PreferenceLoader.getPreferenceStore().setValue("checkAssociations", false);
+         PreferenceLoader.saveStore();
       }
 
-      String[] buttons = new String[]{
-         SResources.getString("l.assoc.associateUser"),
-         SResources.getString("l.assoc.associateMachine"),
-         SResources.getString("l.assoc.dontAskAgain"),
-         SResources.getString("b.close")
-      };
-      MessageDialog dialog = new MessageDialog(
-         shell, SResources.getString("l.assoc.checkTitle"), null, message.toString(), MessageDialog.QUESTION, buttons, 3
-      );
-
-      switch (dialog.open()) {
-         case 0:
-            associate(shell, missing, true);
-            break;
-         case 1:
-            associate(shell, missing, false);
-            break;
-         case 2:
-            // "Don't ask again" simply disables the startup check preference.
-            PreferenceLoader.getPreferenceStore().setValue("checkAssociations", false);
-            PreferenceLoader.saveStore();
-            break;
-         default:
-            // Closed/cancelled: leave the associations as they are.
+      if (answer != QuestionDialog.CANCEL) {
+         associate(shell, missing, answer == QuestionDialog.OK);
       }
    }
 
@@ -86,10 +76,14 @@ public class AssociationChecker {
          actions.add(new WinRegAssociations.RegAction(item, true));
       }
 
-      if (WinRegAssociations.writeAndImport(actions, perUser)) {
-         MessageDialog.openInformation(shell, VersionInfo.getName(), SResources.getString("l.regUpdated"));
+      showResult(shell, WinRegAssociations.writeAndImport(actions, perUser));
+   }
+
+   static void showResult(Shell shell, boolean updated) {
+      if (updated) {
+         NoticeDialog.open(shell, DialogIcon.CHECK, SResources.getString("dlg.registry.updated"), SResources.getString("dlg.registry.updatedInfo"), "");
       } else {
-         MessageDialog.openWarning(shell, VersionInfo.getName(), SResources.getString("l.regUpdateFailed"));
+         NoticeDialog.openProblem(shell, SResources.getString("dlg.registry.failed"), SResources.getString("dlg.registry.failedInfo"), "");
       }
    }
 }
