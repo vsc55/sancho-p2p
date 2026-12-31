@@ -72,7 +72,7 @@ public class SharedFile extends AObject implements IObject_UID, IPreview {
          credentials = coreFactory.getUsername() + ":" + coreFactory.getPassword() + "@";
       }
 
-      return "http://" + credentials + coreFactory.getHostname() + ":" + coreFactory.getHTTPPort() + "/preview_upload?q=" + this.getId();
+      return "http://" + credentials + coreFactory.getHTTPAddress() + "/preview_upload?q=" + this.getId();
    }
 
    public synchronized Program getOSPreviewApp() {

@@ -68,6 +68,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   and *Quit*. Before, *Yes* always opened the list of connections. With a wrong password, *Try again* asks for
   another one. While the access is locked, the time that is left goes down, and *Try again* is enabled at the end.
   If you cancel the list of connections, Sancho goes back to the notice instead of closing.
+- **Simpler SSH tunnel.** The host and the port of a connection are always the ones of the core. Before, with a tunnel
+  they had to be `127.0.0.1` and a local port, and the ones of the core were in the other tab. Sancho now chooses the
+  local ports, and the SSH server can be empty if it is the computer of the core. The saved connections are converted,
+  but an older version of Sancho does not understand the new ones with a tunnel.
 - **Questions of the SSH tunnel.** They are in the language of Sancho, and say what to look at before you go on: the
   fingerprint of the server, or that its key is not the one of the last time. They were always in English.
 - **They check what you type.** The windows for an address say how it has to start, and when a server is not

@@ -21,6 +21,8 @@ final class SSHTunnel {
    private final HostObject host;
    private final UserInfo questions;
    private Session session;
+   private int localPort;
+   private int previewPort;
 
    SSHTunnel(HostObject host, UserInfo questions) {
       this.host = host;
@@ -39,7 +41,7 @@ final class SSHTunnel {
          this.addUsualKeys(jsch);
       }
 
-      this.session = jsch.getSession(this.host.ssh_user, this.host.ssh_host, this.host.ssh_port);
+      this.session = jsch.getSession(this.host.ssh_user, this.host.getSSHHost(), this.host.ssh_port);
       this.session.setProxy(this.createProxy());
       // The password of a chosen key is only for the key: the server must not get it.
       if (!hasOwnKey && !this.host.ssh_pass.isEmpty()) {
@@ -122,19 +124,43 @@ final class SSHTunnel {
       return Integer.parseInt(address.substring(address.indexOf(':') + 1));
    }
 
-   // From now on, the local ports go to the computer of the core.
+   // Opens the entrances of the tunnel in free ports of this computer.
    void forwardPorts() throws JSchException {
-      this.session.setPortForwardingL(this.host.ssh_lport, this.host.ssh_rhost, this.host.ssh_rport);
+      this.localPort = this.session.setPortForwardingL(0, this.host.getForwardHost(), this.host.port);
       if (this.host.ssh_fwd_p) {
-         this.session.setPortForwardingL(this.host.ssh_plport, this.host.ssh_rhost, this.host.ssh_prport);
+         this.previewPort = this.session.setPortForwardingL(0, this.host.getForwardHost(), this.host.ssh_prport);
+      }
+   }
+
+   int getLocalPort() {
+      return this.localPort;
+   }
+
+   int getPreviewPort() {
+      return this.previewPort;
+   }
+
+   // Whether it can still be used for this host.
+   boolean isOpenFor(HostObject otherHost) {
+      return this.host == otherHost && this.session != null && this.session.isConnected();
+   }
+
+   boolean reachesCore(int timeoutSeconds) {
+      try {
+         ChannelDirectTCPIP channel = this.createCoreChannel();
+         channel.connect(timeoutSeconds * 1000);
+         channel.disconnect();
+         return true;
+      } catch (JSchException exception) {
+         return false;
       }
    }
 
    // A connection to the core without a local port, not opened yet.
    ChannelDirectTCPIP createCoreChannel() throws JSchException {
       ChannelDirectTCPIP channel = (ChannelDirectTCPIP)this.session.openChannel("direct-tcpip");
-      channel.setHost(this.host.ssh_rhost);
-      channel.setPort(this.host.ssh_rport);
+      channel.setHost(this.host.getForwardHost());
+      channel.setPort(this.host.port);
       return channel;
    }
 

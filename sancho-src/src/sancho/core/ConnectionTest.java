@@ -112,7 +112,7 @@ public final class ConnectionTest {
       String result = "";
       if (this.host.use_ssh) {
          this.openTunnel(questions);
-         result = HeaderDialog.format("hm.test.tunnel", this.tunnel.getServerVersion().replaceFirst("^SSH-[\\d.]+-", ""), this.host.getRemoteAddress());
+         result = HeaderDialog.format("hm.test.tunnel", this.tunnel.getServerVersion().replaceFirst("^SSH-[\\d.]+-", ""), this.host.getAddress());
       }
 
       Timer timer = new Timer(true);
@@ -126,7 +126,7 @@ public final class ConnectionTest {
       try {
          if (this.onlyTunnel) {
             this.connectThroughTunnel(null);
-         } else if (this.host.entersTunnel()) {
+         } else if (this.host.use_ssh) {
             result = HeaderDialog.format("hm.test.throughTunnel", this.connectThroughTunnel(this::logIn));
          } else {
             result = this.connectDirectly();
@@ -135,7 +135,6 @@ public final class ConnectionTest {
          timer.cancel();
       }
 
-      this.checkLocalPort();
       return result;
    }
 
@@ -148,7 +147,7 @@ public final class ConnectionTest {
       try {
          newTunnel.open(this.timeoutSeconds);
       } catch (JSchException exception) {
-         String reason = SSHMessage.getReason(exception, this.host.ssh_host + ":" + this.host.ssh_port);
+         String reason = SSHMessage.getReason(exception, this.host.getSSHAddress());
          throw new Problem(SResources.getString("dlg.noTunnel.heading") + ". " + reason);
       }
    }
@@ -166,7 +165,7 @@ public final class ConnectionTest {
          channel.connect(this.timeoutSeconds * 1000);
          return login == null ? "" : login.logIn(input, output);
       } catch (JSchException | IOException exception) {
-         throw new Problem(HeaderDialog.format("hm.test.notForwarded", this.host.getRemoteAddress()));
+         throw new Problem(HeaderDialog.format("hm.test.notForwarded", this.host.getForwardHost() + ":" + this.host.port));
       }
    }
 
@@ -267,15 +266,5 @@ public final class ConnectionTest {
       byte[] bytes = new byte[Math.min(content.getShort() & 0xFFFF, content.remaining())];
       content.get(bytes);
       return new String(bytes, StandardCharsets.UTF_8);
-   }
-
-   // With its local port in use there is no tunnel: Sancho would connect to the program that has the port.
-   private void checkLocalPort() throws Problem {
-      if (this.host.use_ssh && SwissArmy.portInUse(this.host.ssh_lport)) {
-         CoreFactory factory = Sancho.getCoreFactory();
-         if (!(factory instanceof SSHCoreFactory) || !((SSHCoreFactory)factory).isLocalPort(this.host.ssh_lport)) {
-            throw new Problem(HeaderDialog.format("hm.test.portInUse", String.valueOf(this.host.ssh_lport)));
-         }
-      }
    }
 }

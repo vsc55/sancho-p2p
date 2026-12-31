@@ -27,7 +27,7 @@ final class SSHQuestions implements UserInfo {
       this.display = display;
       this.shell = shell;
       this.wanted = wanted;
-      this.address = host.ssh_host + ":" + host.ssh_port;
+      this.address = host.getSSHAddress();
    }
 
    private void show(Runnable window) {

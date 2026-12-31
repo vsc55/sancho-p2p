@@ -37,15 +37,16 @@ change from one to another, you can also use *File → Connect*.
 MLDonkey does not encrypt the connection: your password and everything else travel in the clear. This is
 fine on your own computer or a network you trust. Over the Internet, use an SSH tunnel:
 
-1. In the host manager, open the *SSH tunnel* tab and turn on *Connect through an SSH tunnel*.
-2. Fill in *SSH server*, *SSH user* and the *Password* next to it. These belong to the computer with the
-   core, not to MLDonkey.
+1. In the host manager, leave in the *Server* tab the address and the GUI port of the core, as without a tunnel. Then
+   open the *SSH tunnel* tab and turn on *Connect through an SSH tunnel*.
+2. Fill in *SSH user* and the *Password* next to it. These belong to the computer with the core, not to MLDonkey.
+   Leave *SSH server* empty if it is the same computer; fill it in only to go through another one.
 3. To log in with a key, choose its file in *Private key*: the private one, not the one that ends in `.pub`. The
    password is then the one of the key, and can be empty.
-4. Leave *Remote core* as `127.0.0.1`, with the GUI port of the core.
-5. The tunnel starts in this computer, so the *Host* of the *Core* tab has to be `127.0.0.1`, and its *Port*
-   the same as *Local port*. Sancho warns you if they are not.
-6. Press *Test tunnel* to check that Sancho gets to the core, and *Test connection* to also log in to it.
+4. Press *Test tunnel* to check that Sancho gets to the core, and *Test connection* to also log in to it.
+
+When the SSH server is the computer of the core, the core sees the connection as one of its own computer, so you do not
+need to change `allowed_ips`. A connection with a tunnel saved by an older version is converted when Sancho starts.
 
 The first time, Sancho shows the fingerprint of the SSH server. Go on only if it is the one that its administrator
 gave you. If Sancho says later that the key of the server is not the one of the last time, ask before you go on.

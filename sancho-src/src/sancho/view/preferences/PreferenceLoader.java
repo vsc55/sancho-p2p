@@ -24,6 +24,7 @@ import sancho.utility.VersionInfo;
 import sancho.view.utility.IDSelector;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.setupWizard.HostObject;
 
 public class PreferenceLoader {
    private static List colorArray = new ArrayList();
@@ -100,6 +101,7 @@ public class PreferenceLoader {
 
    public static void initialize2() {
       preferenceStore = (PreferenceStore)setDefaults(preferenceStore);
+      HostObject.convertOldTunnels();
    }
 
    public static boolean loadBoolean(String name) {
@@ -362,14 +364,9 @@ public class PreferenceLoader {
       store.setDefault("hm_0_username", "admin");
       store.setDefault("hm_0_password", "");
       store.setDefault("hm_0_port", 4001);
-      store.setDefault("hm_0_ssh_host", "192.168.0.1");
-      store.setDefault("hm_0_ssh_rhost", "127.0.0.1");
       store.setDefault("hm_0_ssh_port", 22);
-      store.setDefault("hm_0_ssh_rport", 4001);
-      store.setDefault("hm_0_ssh_lport", 4001);
       store.setDefault("hm_0_ssh_fwd_p", false);
       store.setDefault("hm_0_ssh_prport", 4080);
-      store.setDefault("hm_0_ssh_plport", 4080);
       store.setDefault("refineFilterNegation", false);
       store.setDefault("refineFilterAlternates", false);
       store.setDefault("searchSaveEntries", true);

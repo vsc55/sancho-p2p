@@ -47,12 +47,8 @@ public abstract class HostFormDialog extends FormDialog {
    private Text sshUser;
    private Text sshPassword;
    private Text sshKey;
-   private Text sshRemoteHost;
-   private Spinner sshRemotePort;
-   private Spinner sshLocalPort;
    private Button forwardPreview;
-   private Spinner previewLocalPort;
-   private Spinner previewRemotePort;
+   private Spinner previewPort;
    private Combo proxyType;
    private Text proxy;
    private Text proxyUser;
@@ -76,7 +72,7 @@ public abstract class HostFormDialog extends FormDialog {
       this.sshPage = this.createPage();
       this.createSshFields(this.sshPage);
       alignLabels(corePage, this.sshPage);
-      this.tabFolder.getItem(0).setText(escape(SResources.getString("hm.tab.core")));
+      this.tabFolder.getItem(0).setText(escape(SResources.getString("hm.tab.server")));
       this.sshTab = this.tabFolder.getItem(1);
       this.sshTab.setText(escape(SResources.getString("hm.tab.tunnel")));
       this.tabFolder.setSelection(0);
@@ -114,6 +110,7 @@ public abstract class HostFormDialog extends FormDialog {
       this.useSsh = this.createCheck(page, "hm.use_ssh");
       Composite row = this.createLabelledRow(page, "hm.ssh_host", 3);
       this.sshHost = this.createField(row, "", SWT.NONE);
+      this.sshHost.setMessage(SResources.getString("hm.sameHost"));
       this.sshPort = this.createPort(row, "hm.port");
       row = this.createLabelledRow(page, "hm.ssh_user", 3);
       this.sshUser = this.createField(row, "", SWT.NONE);
@@ -123,14 +120,11 @@ public abstract class HostFormDialog extends FormDialog {
       row = this.sshKey.getParent();
       ((GridLayout)row.getLayout()).numColumns++;
       new InfoButton(row, format("hm.ssh_key.help", VersionInfo.getSSHDirectory()));
-      row = this.createLabelledRow(page, "hm.ssh_rhost", 3);
-      this.sshRemoteHost = this.createField(row, "", SWT.NONE);
-      this.sshRemotePort = this.createPort(row, "hm.port");
-      this.sshLocalPort = this.createPort(page, "hm.ssh_lport");
-      this.forwardPreview = this.createCheck(page, "hm.ssh_fwd_p");
-      row = this.createLabelledRow(page, "hm.preview", 4);
-      this.previewLocalPort = this.createPort(row, "hm.local");
-      this.previewRemotePort = this.createPort(row, "hm.remote");
+      row = this.createRow(page, 3);
+      ((GridData)row.getLayoutData()).horizontalSpan = 2;
+      this.forwardPreview = this.createCheck(row, "hm.ssh_fwd_p");
+      this.forwardPreview.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, true, false));
+      this.previewPort = this.createPort(row, "hm.port");
       row = this.createLabelledRow(page, "hm.proxy", 2);
       this.proxyType = this.createCombo(row, SResources.getString("hm.noProxy"), "HTTP", "SOCKS5", "SOCKS4");
       this.proxy = this.createField(row, "", SWT.NONE);
@@ -219,12 +213,8 @@ public abstract class HostFormDialog extends FormDialog {
       this.sshUser.setText(host.ssh_user);
       this.sshPassword.setText(host.ssh_pass);
       this.sshKey.setText(host.ssh_key);
-      this.sshRemoteHost.setText(host.ssh_rhost);
-      this.sshRemotePort.setSelection(host.ssh_rport);
-      this.sshLocalPort.setSelection(host.ssh_lport);
       this.forwardPreview.setSelection(host.ssh_fwd_p);
-      this.previewLocalPort.setSelection(host.ssh_plport);
-      this.previewRemotePort.setSelection(host.ssh_prport);
+      this.previewPort.setSelection(host.ssh_prport);
       String[] proxies = {"", host.ssh_http_proxy, host.ssh_socks5_proxy, host.ssh_socks4_proxy};
       int type = 0;
 
@@ -303,13 +293,10 @@ public abstract class HostFormDialog extends FormDialog {
    private void showResult(boolean successful, String text) {
       this.connectionTest = null;
       this.updateTestButtons();
-      String warning = this.getWarning();
-      String message = text.contains(warning) ? text : text + "\n" + warning;
-      // Logging in is not enough if it does not go through the tunnel.
-      if (successful && warning.isEmpty()) {
-         this.showSuccess(message);
+      if (successful) {
+         this.showSuccess(text);
       } else {
-         this.showProblem(message);
+         this.showProblem(text);
       }
    }
 
@@ -336,12 +323,8 @@ public abstract class HostFormDialog extends FormDialog {
       host.ssh_user = this.sshUser.getText();
       host.ssh_pass = this.sshPassword.getText();
       host.ssh_key = this.sshKey.getText().trim();
-      host.ssh_rhost = this.sshRemoteHost.getText().trim();
-      host.ssh_rport = this.sshRemotePort.getSelection();
-      host.ssh_lport = this.sshLocalPort.getSelection();
       host.ssh_fwd_p = this.forwardPreview.getSelection();
-      host.ssh_plport = this.previewLocalPort.getSelection();
-      host.ssh_prport = this.previewRemotePort.getSelection();
+      host.ssh_prport = this.previewPort.getSelection();
       int type = this.proxyType.getSelectionIndex();
       String address = this.proxy.getText().trim();
       host.ssh_http_proxy = type == 1 ? address : "";
@@ -355,9 +338,7 @@ public abstract class HostFormDialog extends FormDialog {
       boolean tunnel = this.useSsh.getSelection();
       setFieldsEnabled(this.sshPage, tunnel);
       this.useSsh.setEnabled(true);
-      boolean preview = tunnel && this.forwardPreview.getSelection();
-      this.previewLocalPort.setEnabled(preview);
-      this.previewRemotePort.setEnabled(preview);
+      this.previewPort.setEnabled(tunnel && this.forwardPreview.getSelection());
       boolean hasProxy = tunnel && this.proxyType.getSelectionIndex() > 0;
       this.proxy.setEnabled(hasProxy);
       this.proxyUser.setEnabled(hasProxy);
@@ -391,7 +372,7 @@ public abstract class HostFormDialog extends FormDialog {
          return SResources.getString("hm.problem.host");
       } else if (!host.use_ssh) {
          return null;
-      } else if (host.ssh_host.isEmpty() || host.ssh_user.isEmpty() || host.ssh_rhost.isEmpty()) {
+      } else if (host.ssh_user.isEmpty()) {
          return SResources.getString("hm.problem.ssh");
       } else {
          String address = host.ssh_http_proxy + host.ssh_socks5_proxy + host.ssh_socks4_proxy;
@@ -410,12 +391,7 @@ public abstract class HostFormDialog extends FormDialog {
 
    protected String getWarning() {
       HostObject host = this.shownHost;
-      if (host == null || !host.use_ssh) {
-         return super.getWarning();
-      } else if (!host.ssh_key.isEmpty() && !new File(host.ssh_key).isFile()) {
-         return SResources.getString("hm.warning.key");
-      } else {
-         return host.entersTunnel() ? super.getWarning() : format("hm.warning.tunnel", HostObject.LOCAL_HOST, String.valueOf(host.ssh_lport));
-      }
+      boolean isKeyMissing = host != null && host.use_ssh && !host.ssh_key.isEmpty() && !new File(host.ssh_key).isFile();
+      return isKeyMissing ? SResources.getString("hm.warning.key") : super.getWarning();
    }
 }
