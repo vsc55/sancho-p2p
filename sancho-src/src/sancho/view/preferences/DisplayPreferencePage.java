@@ -14,14 +14,14 @@ class DisplayPreferencePage extends CPreferencePage {
 
    protected void createContents(Composite parent) {
       CTabFolder tabFolder = UnderlineTabRenderer.createTabFolder(parent);
-      this.createGeneralTab(createTab(this, tabFolder, "p.general"));
-      this.createDownloadsTab(createTab(this, tabFolder, "l.downloads"));
-      this.createSearchTab(createTab(this, tabFolder, "tab.search"));
-      this.createConsoleTab(createTab(this, tabFolder, "tab.console"));
-      this.createGraphsTab(createTab(this, tabFolder, "p.graphs"));
-      this.createServersTab(createTab(this, tabFolder, "tab.servers"));
-      this.createClientsTab(createTab(this, tabFolder, "l.clients"));
-      this.createChunksTab(createTab(this, tabFolder, "p.chunks"));
+      this.createGeneralTab(createTab(this, tabFolder, DialogIcon.GEAR, "p.general"));
+      this.createDownloadsTab(createTab(this, tabFolder, DialogIcon.DOWNLOAD, "l.downloads"));
+      this.createSearchTab(createTab(this, tabFolder, DialogIcon.SEARCH, "tab.search"));
+      this.createConsoleTab(createTab(this, tabFolder, DialogIcon.TERMINAL, "tab.console"));
+      this.createGraphsTab(createTab(this, tabFolder, DialogIcon.LEVEL, "p.graphs"));
+      this.createServersTab(createTab(this, tabFolder, DialogIcon.SERVER, "tab.servers"));
+      this.createClientsTab(createTab(this, tabFolder, DialogIcon.USERS, "l.clients"));
+      this.createChunksTab(createTab(this, tabFolder, DialogIcon.COLUMNS, "p.chunks"));
       tabFolder.setSelection(0);
    }
 

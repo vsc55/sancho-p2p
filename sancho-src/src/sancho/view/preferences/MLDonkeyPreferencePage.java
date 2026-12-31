@@ -11,7 +11,6 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
@@ -44,11 +43,21 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       Map.entry("security", DialogIcon.SHIELD),
       Map.entry("startup", DialogIcon.POWER)
    );
+   private static final Map<String, DialogIcon> NETWORK_ICONS = Map.of(
+      "bittorrent", DialogIcon.TORRENT,
+      "directconnect", DialogIcon.DIRECT_CONNECT,
+      "donkey", DialogIcon.DONKEY,
+      "fasttrack", DialogIcon.LIGHTNING,
+      "filetp", DialogIcon.FILE_DOWNLOAD,
+      "g2", DialogIcon.TRIANGLE_NODES,
+      "gnutella", DialogIcon.NODES,
+      "opennap", DialogIcon.MUSIC,
+      "soulseek", DialogIcon.HEADPHONES
+   );
    private final List<Option> options = new ArrayList<>();
    // The changes of the options that the filter hides.
    private final Map<String, Object> hiddenChanges = new HashMap<>();
    private final boolean canFilter;
-   private Image picture;
    private Composite area;
    private Text filterText;
    private Button changedButton;
@@ -106,16 +115,9 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       return new MLDonkeyPreferencePage(icon, getSectionTitle(section), store, false);
    }
 
-   // A network has the same picture as in the rest of the program.
    private static MLDonkeyPreferencePage createNetwork(String network, PreferenceStore store) {
-      MLDonkeyPreferencePage page = new MLDonkeyPreferencePage(DialogIcon.GLOBE, getSectionTitle(network), store, false);
-      String name = network.toLowerCase().replace(" ", "");
-      page.picture = SResources.getImage("e.network." + (name.equals("g2") ? "gnutella2" : name) + ".connected-16");
-      return page;
-   }
-
-   Image getPicture() {
-      return this.picture;
+      DialogIcon icon = NETWORK_ICONS.getOrDefault(network.toLowerCase().replace(" ", ""), DialogIcon.GLOBE);
+      return new MLDonkeyPreferencePage(icon, getSectionTitle(network), store, false);
    }
 
    // The name that the core gives, if there is no translation.

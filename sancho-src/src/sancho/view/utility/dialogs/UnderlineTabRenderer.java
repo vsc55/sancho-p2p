@@ -17,6 +17,11 @@ import org.eclipse.swt.widgets.Composite;
 public class UnderlineTabRenderer extends CTabFolderRenderer {
    private static final int LINE_HEIGHT = 3;
    private static final int VERTICAL_MARGIN = 8;
+   private static final int ICON_SIZE = 16;
+   private static final int ICON_GAP = 5;
+   // The tabs with an icon are closer, except for the first one, which is in line with the page.
+   private static final int ICON_TAB_MARGIN = 10;
+   private static final String ICON_KEY = "icon";
    private final Color background;
    private final Color foreground;
 
@@ -38,6 +43,14 @@ public class UnderlineTabRenderer extends CTabFolderRenderer {
       return tabFolder;
    }
 
+   public static void setIcon(CTabItem item, DialogIcon icon) {
+      item.setData(ICON_KEY, icon);
+   }
+
+   private int getLeftMargin(CTabItem item) {
+      return item.getData(ICON_KEY) == null || this.parent.indexOf(item) == 0 ? HeaderDialog.MARGIN : ICON_TAB_MARGIN;
+   }
+
    private static Font getBoldFont() {
       return JFaceResources.getFontRegistry().getBold(JFaceResources.DIALOG_FONT);
    }
@@ -49,8 +62,10 @@ public class UnderlineTabRenderer extends CTabFolderRenderer {
       }
 
       gc.setFont(getBoldFont());
-      Point size = gc.textExtent(this.parent.getItem(part).getText(), SWT.DRAW_MNEMONIC);
-      return new Point(size.x + HeaderDialog.MARGIN * 2, size.y + VERTICAL_MARGIN * 2 + LINE_HEIGHT);
+      CTabItem item = this.parent.getItem(part);
+      Point size = gc.textExtent(item.getText(), SWT.DRAW_MNEMONIC);
+      int margins = this.getLeftMargin(item) + (item.getData(ICON_KEY) == null ? HeaderDialog.MARGIN : ICON_SIZE + ICON_GAP + ICON_TAB_MARGIN);
+      return new Point(size.x + margins, size.y + VERTICAL_MARGIN * 2 + LINE_HEIGHT);
    }
 
    // The pages use all the space below the tabs.
@@ -79,15 +94,25 @@ public class UnderlineTabRenderer extends CTabFolderRenderer {
    private void drawItem(CTabItem item, boolean selected, Rectangle bounds, GC gc) {
       gc.setFont(selected ? getBoldFont() : JFaceResources.getDialogFont());
       Point size = gc.textExtent(item.getText(), SWT.DRAW_MNEMONIC);
+      Color accent = HeaderDialog.Tone.NORMAL.getColor(this.background);
+      Color color = selected ? this.foreground : HeaderDialog.mix(this.foreground, this.background, 70);
       int x = bounds.x + (bounds.width - size.x) / 2;
       int y = bounds.y + VERTICAL_MARGIN;
-      gc.setForeground(selected ? this.foreground : HeaderDialog.mix(this.foreground, this.background, 70));
+      int lineX = x;
+      DialogIcon icon = (DialogIcon)item.getData(ICON_KEY);
+      if (icon != null) {
+         lineX = bounds.x + this.getLeftMargin(item);
+         x = lineX + ICON_SIZE + ICON_GAP;
+         icon.draw(gc, lineX, y + (size.y - ICON_SIZE) / 2, ICON_SIZE, selected ? accent : color, 2);
+      }
+
+      gc.setForeground(color);
       gc.drawText(item.getText(), x, y, SWT.DRAW_TRANSPARENT | SWT.DRAW_MNEMONIC);
       if (selected) {
-         gc.setBackground(HeaderDialog.Tone.NORMAL.getColor(this.background));
-         gc.fillRectangle(x, bounds.y + bounds.height - LINE_HEIGHT, size.x, LINE_HEIGHT);
+         gc.setBackground(accent);
+         gc.fillRectangle(lineX, bounds.y + bounds.height - LINE_HEIGHT, x + size.x - lineX, LINE_HEIGHT);
          if (this.parent.isFocusControl()) {
-            gc.drawFocus(x - 3, y - 2, size.x + 6, size.y + 4);
+            gc.drawFocus(lineX - 3, y - 2, x + size.x - lineX + 6, size.y + 4);
          }
       }
    }

@@ -166,7 +166,7 @@ Why the injection and the unsigned JFace: see
 - `RootPreferencePage` — General/Downloads/Search/Console/Statistics/Servers/Rooms/Browser tabs.
   `DisplayPreferencePage` — colors and fonts.
 - `MLDonkeyPreferencePage` — the pages of the core, made from its options and grouped by section or network, and
-  the one with all the options and a filter.
+  the one with all the options and a filter. The icons of the sections and the networks are here.
 - `CertificatesPreferencePage` — the `https` sites allowed with a certificate that is not valid (`TrustedSites`).
 - `WinRegPreferencePage` (only on Windows, or with `-d`) — Windows associations (protocols and
   `.torrent`), per-association status and a startup check; backed by `WinRegAssociations` (SWT-free registry logic)

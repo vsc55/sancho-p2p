@@ -29,7 +29,7 @@ public class PreferencesDialog extends HeaderDialog {
    private static final int NAVIGATION_WIDTH = 200;
    private static final int NAVIGATION_ROW_HEIGHT = 26;
    private static final int NAVIGATION_ICON_SIZE = 16;
-   private static final int PAGE_WIDTH = 740;
+   private static final int PAGE_WIDTH = 760;
    private static final int PAGE_HEIGHT = 470;
    // The window opens with the last page.
    private static String lastTitle = "";
@@ -96,7 +96,7 @@ public class PreferencesDialog extends HeaderDialog {
       Color iconColor = Tone.NORMAL.getColor(tree.getBackground());
       tree.addListener(SWT.PaintItem, event -> {
          CPreferencePage page = (CPreferencePage)event.item.getData();
-         if (page != null && page.getPicture() == null) {
+         if (page != null) {
             Rectangle bounds = ((TreeItem)event.item).getImageBounds(0);
             int y = bounds.y + (bounds.height - NAVIGATION_ICON_SIZE) / 2;
             page.getIcon().draw(event.gc, bounds.x, y, NAVIGATION_ICON_SIZE, iconColor, 2);
@@ -125,7 +125,7 @@ public class PreferencesDialog extends HeaderDialog {
 
    private void createItem(TreeItem item, CPreferencePage page, Image space) {
       item.setText(page.getTitle());
-      item.setImage(page.getPicture() == null ? space : page.getPicture());
+      item.setImage(space);
       item.setData(page);
 
       for (CPreferencePage child : page.getChildren()) {

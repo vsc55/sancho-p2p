@@ -6,12 +6,12 @@ import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
-import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
 import sancho.view.utility.dialogs.DialogIcon;
 import sancho.view.utility.dialogs.HeaderDialog;
+import sancho.view.utility.dialogs.UnderlineTabRenderer;
 
 /** A page of the preferences window. Its content is created the first time that it is shown. */
 abstract class CPreferencePage {
@@ -51,11 +51,6 @@ abstract class CPreferencePage {
       return this.icon;
    }
 
-   // A picture for the list of pages, in place of the icon, or null.
-   Image getPicture() {
-      return null;
-   }
-
    String getTitle() {
       return this.title;
    }
@@ -84,9 +79,10 @@ abstract class CPreferencePage {
       return this.fields;
    }
 
-   protected static PreferenceTab createTab(CPreferencePage page, CTabFolder tabFolder, String titleKey) {
+   protected static PreferenceTab createTab(CPreferencePage page, CTabFolder tabFolder, DialogIcon icon, String titleKey) {
       CTabItem item = new CTabItem(tabFolder, SWT.NONE);
       item.setText(HeaderDialog.escape(SResources.getString(titleKey)));
+      UnderlineTabRenderer.setIcon(item, icon);
       PreferenceTab tab = new PreferenceTab(page, tabFolder);
       item.setControl(tab.getControl());
       return tab;
