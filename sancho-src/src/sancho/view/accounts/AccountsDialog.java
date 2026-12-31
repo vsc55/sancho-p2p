@@ -21,7 +21,6 @@ import sancho.core.Sancho;
 import sancho.model.mldonkey.Account;
 import sancho.model.mldonkey.AccountCollection;
 import sancho.model.mldonkey.AccountGroup;
-import sancho.model.mldonkey.AccountResult;
 import sancho.utility.MyObservable;
 import sancho.utility.MyObserver;
 import sancho.view.utility.SResources;
@@ -67,7 +66,7 @@ public class AccountsDialog extends HeaderDialog implements MyObserver {
          ProfileDialog dialog = new ProfileDialog(shell, accounts, accounts.getOwnAccount());
          dialog.open();
          if (dialog.getResult() != null) {
-            Sancho.showNotice(dialog.getResult().getMessage());
+            Sancho.showNotice(dialog.getDoneMessage());
          }
       }
    }
@@ -141,12 +140,14 @@ public class AccountsDialog extends HeaderDialog implements MyObserver {
       this.groupTable = this.createTable(composite, GROUP_COLUMNS, GROUP_WIDTHS);
       Composite buttons = this.createButtonColumn(composite);
       this.createGroupButton(buttons, "ac.button.add", GroupDialog.Action.ADD);
-      this.editGroupButton = this.createGroupButton(buttons, "ac.button.edit", GroupDialog.Action.EDIT);
+      this.editGroupButton = this.createActionButton(
+         buttons, "ac.button.edit", () -> this.run(new EditGroupDialog(this.getShell(), this.accounts, this.getSelectedGroup()))
+      );
       this.renameGroupButton = this.createGroupButton(buttons, "ac.button.rename", GroupDialog.Action.RENAME);
       this.deleteGroupButton = this.createGroupButton(buttons, "ac.button.delete", GroupDialog.Action.DELETE);
       this.groupTable.addListener(SWT.DefaultSelection, event -> {
-         if (this.editGroupButton.isEnabled()) {
-            this.run(new GroupDialog(this.getShell(), this.accounts, GroupDialog.Action.EDIT, this.getSelectedGroup()));
+         if (this.getSelectedGroup() != null) {
+            this.run(new EditGroupDialog(this.getShell(), this.accounts, this.getSelectedGroup()));
          }
       });
    }
@@ -191,11 +192,10 @@ public class AccountsDialog extends HeaderDialog implements MyObserver {
    private void run(AccountRequestDialog dialog) {
       this.messageLabel.setText("");
       dialog.open();
-      AccountResult result = dialog.getResult();
       // The connection can be lost meanwhile, which closes this window too.
-      if (result != null && !this.messageLabel.isDisposed()) {
-         this.messageLabel.setText(escape(result.getMessage()));
-         this.messageLabel.setFont(result.isNotSaved() ? JFaceResources.getFontRegistry().getBold(JFaceResources.DIALOG_FONT) : null);
+      if (dialog.getResult() != null && !this.messageLabel.isDisposed()) {
+         this.messageLabel.setText(escape(dialog.getDoneMessage()));
+         this.messageLabel.setFont(dialog.isNotSaved() ? JFaceResources.getFontRegistry().getBold(JFaceResources.DIALOG_FONT) : null);
          this.messageLabel.getParent().layout();
       }
    }
@@ -290,7 +290,8 @@ public class AccountsDialog extends HeaderDialog implements MyObserver {
       this.deleteUserButton.setEnabled(removable && !this.accounts.isOwn(account.getName()));
       AccountGroup group = this.getSelectedGroup();
       boolean changeable = group != null && !group.isBuiltIn();
-      this.editGroupButton.setEnabled(changeable);
+      // The members of a built-in group can be changed.
+      this.editGroupButton.setEnabled(group != null);
       this.renameGroupButton.setEnabled(changeable);
       this.deleteGroupButton.setEnabled(changeable);
    }

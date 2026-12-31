@@ -12,11 +12,10 @@ import sancho.model.mldonkey.AccountResult;
 import sancho.view.utility.SResources;
 import sancho.view.utility.dialogs.DialogIcon;
 
-/** Adds, edits, renames or deletes a group. */
+/** Adds, renames or deletes a group. EditGroupDialog edits it. */
 class GroupDialog extends AccountRequestDialog {
    enum Action {
       ADD("ac.addGroup", "b.add"),
-      EDIT("ac.editGroup", "b.save"),
       RENAME("ac.renameGroup", "b.rename"),
       DELETE("ac.deleteGroup", "b.delete");
 
@@ -59,12 +58,10 @@ class GroupDialog extends AccountRequestDialog {
          this.nameText.selectAll();
       }
 
-      if (this.action == Action.ADD || this.action == Action.EDIT) {
+      if (this.action == Action.ADD) {
          this.adminButton = new Button(composite, SWT.CHECK);
          this.adminButton.setText(SResources.getString("ac.groupAdmin"));
          this.adminButton.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
-         this.adminButton.setSelection(this.group != null && this.group.isAdmin());
-         this.adminButton.addListener(SWT.Selection, event -> this.changed());
       }
 
       if (this.action == Action.DELETE) {
@@ -86,8 +83,6 @@ class GroupDialog extends AccountRequestDialog {
    protected String validate() {
       if (this.action == Action.DELETE) {
          return this.group.getMembers() > 0 || this.group.getDownloads() > 0 ? "" : null;
-      } else if (this.action == Action.EDIT) {
-         return this.adminButton.getSelection() == this.group.isAdmin() ? "" : null;
       }
 
       String name = this.nameText.getText();
@@ -109,8 +104,6 @@ class GroupDialog extends AccountRequestDialog {
       switch (this.action) {
          case ADD:
             return this.accounts.addGroup(this.nameText.getText(), this.adminButton.getSelection());
-         case EDIT:
-            return this.accounts.editGroup(this.group.getName(), this.adminButton.getSelection());
          case RENAME:
             return this.accounts.renameGroup(this.group.getName(), this.nameText.getText());
          default:

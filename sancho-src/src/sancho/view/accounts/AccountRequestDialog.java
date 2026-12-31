@@ -1,5 +1,7 @@
 package sancho.view.accounts;
 
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.ModifyListener;
@@ -37,6 +39,7 @@ abstract class AccountRequestDialog extends HeaderDialog implements MyObserver {
    private Label messageLabel;
    private int pendingRequest = NONE;
    private AccountResult result;
+   private boolean notSaved;
 
    protected AccountRequestDialog(Shell shell, AccountCollection accounts, String title) {
       super(shell, title);
@@ -48,12 +51,41 @@ abstract class AccountRequestDialog extends HeaderDialog implements MyObserver {
    // The text of the problem, which can be empty, or null if the request can be sent.
    protected abstract String validate();
 
+   // What can be done, but has a consequence that is easy to miss.
+   protected String getWarning() {
+      return "";
+   }
+
+   // Whether the connected user would stop being an administrator with these groups. Only another one can undo it.
+   protected boolean losesPermission(Account account, Predicate<AccountGroup> member) {
+      return this.accounts.isOwn(account.getName()) && account.isAdmin() && !account.isBuiltIn() && Stream.of(this.accounts.getGroups()).noneMatch(member);
+   }
+
    // Returns the number of the request.
    protected abstract int sendRequest();
+
+   // Whether sendRequest has to be called again before closing the window.
+   protected boolean hasMoreRequests() {
+      return false;
+   }
 
    // Null if the window was cancelled.
    public AccountResult getResult() {
       return this.result;
+   }
+
+   // The change is made, but a restart of the core can lose it.
+   public boolean isNotSaved() {
+      return this.notSaved;
+   }
+
+   // What has been done, once the window is closed.
+   public String getDoneMessage() {
+      return this.notSaved ? this.getDoneText() + " " + SResources.getString("ac.notSaved") : this.getDoneText();
+   }
+
+   protected String getDoneText() {
+      return this.result.getMessage();
    }
 
    protected Control createDialogArea(Composite parent) {
@@ -92,7 +124,7 @@ abstract class AccountRequestDialog extends HeaderDialog implements MyObserver {
    protected void changed() {
       if (this.getButton(IDialogConstants.OK_ID) != null && this.pendingRequest == NONE) {
          String problem = this.updateAcceptButton();
-         this.showProblem(problem == null ? "" : problem);
+         this.showProblem(problem == null ? this.getWarning() : problem);
       }
    }
 
@@ -101,9 +133,8 @@ abstract class AccountRequestDialog extends HeaderDialog implements MyObserver {
       this.showMessage("");
       this.pendingRequest = this.sendRequest();
       // The core almost always answers at once, and then the text would only flash.
-      int request = this.pendingRequest;
       this.getShell().getDisplay().timerExec(WAITING_DELAY, () -> {
-         if (request == this.pendingRequest && !this.messageLabel.isDisposed()) {
+         if (this.pendingRequest != NONE && !this.messageLabel.isDisposed()) {
             this.showMessage(SResources.getString("ac.waiting"));
          }
       });
@@ -139,7 +170,10 @@ abstract class AccountRequestDialog extends HeaderDialog implements MyObserver {
    private void onResult(AccountResult result) {
       if (result.getRequest() == this.pendingRequest) {
          this.pendingRequest = NONE;
-         if (result.isDone()) {
+         this.notSaved |= result.isNotSaved();
+         if (result.isDone() && this.hasMoreRequests()) {
+            this.pendingRequest = this.sendRequest();
+         } else if (result.isDone()) {
             this.result = result;
             super.okPressed();
          } else {

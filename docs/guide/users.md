@@ -73,7 +73,17 @@ deleted, and you cannot delete yourself.
 ![The list of groups](../img/groups.png)
 
 In the *Groups* tab you can add, edit, rename and delete groups. A group with members or downloads cannot
-be deleted. The group `mldonkey` cannot be changed.
+be deleted. The group `mldonkey` cannot be renamed or deleted, and its members are always administrators.
+
+Press *Edit...* to choose the members:
+
+![The window to edit a group](../img/edit-group.png)
+
+- A user who leaves a group keeps their downloads. The ones of that group go to their default group. If it
+  was that one, they are left without a default group and those downloads have none, so the other members no
+  longer see them. The window says so before you save.
+- If you leave your last group of administrators, only another administrator can put you back. The window
+  also says so. The user `admin` is always an administrator.
 
 ## Owner and group of a download
 

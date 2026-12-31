@@ -45,8 +45,7 @@ public class AccountResult {
    // so the core can add new ones without a new protocol version.
    public String getMessage() {
       if (this.isDone()) {
-         String message = this.format("ac.done." + this.opcode);
-         return this.isNotSaved() ? message + " " + SResources.getString("ac.notSaved") : message;
+         return this.format("ac.done." + this.opcode);
       }
 
       String message = this.format("ac.error." + this.code);

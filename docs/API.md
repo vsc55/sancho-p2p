@@ -211,6 +211,9 @@ console text.
   has all the values, so the others have to be sent back unchanged, or the result is 2.
 - The commit dir is always added to the incoming folder, also if it starts with a slash. Only an
   administrator can use `..` in it.
+- When a user leaves a group (opcode 71), their downloads of that group go to the default group of the same
+  request, or to none if it is empty. Administrators can leave their last group of administrators, and then
+  cannot undo it; the user `admin` never loses the permission.
 - A request never ends the session that sends it. Changing the password or the name of a user, or deleting
   them, ends their other sessions.
 - When you change your own name or password, `CoreFactory.changeLogin` keeps the new one for reconnecting

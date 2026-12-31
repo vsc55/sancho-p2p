@@ -63,7 +63,7 @@ class ProfileDialog extends AccountRequestDialog {
       AccountResult result = dialog.getResult();
       // The connection can be lost meanwhile, which closes this window too.
       if (result != null && this.getShell() != null) {
-         this.showMessage(result.getMessage());
+         this.showMessage(dialog.getDoneMessage());
       }
    }
 

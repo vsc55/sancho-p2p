@@ -150,6 +150,12 @@ class AccountDialog extends AccountRequestDialog {
       return taken != null ? format("ac.error.3", taken) : validatePasswords(this.passwordText, this.repeatedText);
    }
 
+   protected String getWarning() {
+      List<String> checked = Arrays.asList(this.getCheckedGroups());
+      boolean losing = this.account != null && this.losesPermission(this.account, group -> group.isAdmin() && checked.contains(group.getName()));
+      return losing ? SResources.getString("ac.losePermission") : "";
+   }
+
    private boolean isUnchanged() {
       return Set.copyOf(Arrays.asList(this.getCheckedGroups())).equals(Set.copyOf(Arrays.asList(this.account.getGroups())))
          && this.getDefaultGroup().equals(this.account.getDefaultGroup())

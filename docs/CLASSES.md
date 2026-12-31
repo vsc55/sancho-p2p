@@ -175,7 +175,9 @@ protocol 44). Administrators get `AccountsDialog` (*Users and groups*), which li
 the core; the other users get `ProfileDialog` (*Edit profile*), for their own mail and password. Both close
 when the connection is lost. Each change has its own window over `AccountRequestDialog`,
 which stays open until the core answers so that a refused request can be corrected: `AccountDialog`,
-`ProfileDialog`, `PasswordDialog`, `RenameAccountDialog`, `DeleteAccountDialog` and `GroupDialog`.
+`ProfileDialog`, `PasswordDialog`, `RenameAccountDialog`, `DeleteAccountDialog`, `GroupDialog` and
+`EditGroupDialog`. The last one also changes the members: the core keeps the groups in each user, so it sends one
+request for each user that comes or goes, one after the other, and the own user last.
 `FileOwnerDialog` is the *Owner and group* entry of the menu of a download, and chooses from the same
 lists. Protocol:
 [API §4.2.6](API.md#426-users-and-groups).
