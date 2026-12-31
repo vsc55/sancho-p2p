@@ -144,7 +144,10 @@ public class CustomTableViewer extends TableViewer implements ICustomViewer {
          TableItem item = (TableItem)this.parentToItemMap.remove(element);
          if (item != null) {
             clearedIndices.add(indices[i]);
-            item.setData(null);
+            // After a reconnection the map still has the rows of the previous core.
+            if (!item.isDisposed()) {
+               item.setData(null);
+            }
          }
       }
 
@@ -259,7 +262,7 @@ public class CustomTableViewer extends TableViewer implements ICustomViewer {
 
    public boolean myUpdate(Object element, String[] properties) {
       TableItem item = (TableItem)this.parentToItemMap.get(element);
-      if (item == null) {
+      if (item == null || item.isDisposed()) {
          return this.passesFilters(element);
       } else {
          return this.failsFilters(element) ? true : this.internalUpdate(item, element, properties);
@@ -373,6 +376,10 @@ public class CustomTableViewer extends TableViewer implements ICustomViewer {
 
          for (Object element : selection) {
             TableItem item = (TableItem)this.parentToItemMap.get(element);
+            if (item != null && item.isDisposed()) {
+               item = null;
+            }
+
             int index = contentProvider.getSFIndex(element);
             if (index >= 0) {
                indices.add(index);

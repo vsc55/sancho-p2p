@@ -28,7 +28,7 @@ To choose the columns, right-click the title of the list (*Downloads*) and open 
 ### Add a download
 
 - **From a link:** *File → Input link*, and paste an `ed2k`, `magnet` or `sig2dat` link, or the address of
-  a `.torrent` file.
+  a `.torrent` file. `sig2dat` links need a core with the Fasttrack network.
 - **From a file:** *File → Load .torrent files*, or `Ctrl+T`.
 - **From the web browser:** see [Links and .torrent files](links.md).
 - **From a search:** double-click a result.

@@ -301,7 +301,7 @@ public class CustomTreeViewer extends TreeViewer implements ICustomViewer {
 
    public boolean myUpdate(Object element, String[] properties) {
       TreeItem item = (TreeItem)this.parentToItemMap.get(element);
-      if (item == null) {
+      if (item == null || item.isDisposed()) {
          return this.passesFilters(element);
       } else {
          return this.failsFilters(element) ? true : this.internalUpdate(item, element, properties);
@@ -402,6 +402,10 @@ public class CustomTreeViewer extends TreeViewer implements ICustomViewer {
 
          for (Object element : selection) {
             TreeItem item = (TreeItem)this.parentToItemMap.get(element);
+            if (item != null && item.isDisposed()) {
+               item = null;
+            }
+
             if (item != null) {
                items.add(item);
             } else {
@@ -517,7 +521,7 @@ public class CustomTreeViewer extends TreeViewer implements ICustomViewer {
    public void addChild(Object parent, Object childElement) {
       GTreeContentProvider contentProvider = (GTreeContentProvider)this.getContentProvider();
       TreeItem parentItem = (TreeItem)this.parentToItemMap.get(parent);
-      if (parentItem != null) {
+      if (parentItem != null && !parentItem.isDisposed()) {
          Hashtable childMap = (Hashtable)this.parentToChildrenMap.get(parent);
          if (childMap == null) {
             Object[] sortedChildren = this.getSortedChildren(parent);
@@ -586,7 +590,7 @@ public class CustomTreeViewer extends TreeViewer implements ICustomViewer {
 
    public void setChildCount(Object element, int count) {
       TreeItem item = (TreeItem)this.parentToItemMap.get(element);
-      if (item != null) {
+      if (item != null && !item.isDisposed()) {
          item.setItemCount(count);
       }
    }

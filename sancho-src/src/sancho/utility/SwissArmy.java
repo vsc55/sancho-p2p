@@ -30,8 +30,10 @@ import java.util.Random;
 import sancho.core.ICore;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.Network;
+import sancho.model.mldonkey.NetworkCollection;
 import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.view.preferences.PreferenceLoader;
+import sancho.view.utility.SResources;
 
 public class SwissArmy {
    private static final float k = 1024.0F;
@@ -617,7 +619,26 @@ public class SwissArmy {
       }
    }
 
-   public static void sendLink(ICore core, String link) {
+   // Only Fasttrack understands sig2dat links, not every core has that network, and the
+   // core says nothing about a link that it cannot use. False when it was not sent.
+   public static boolean checkLinkNetwork(ICore core, String link) {
+      if (link.toLowerCase().startsWith("sig2dat:") && core != null && Sancho.hasCollectionFactory()) {
+         NetworkCollection networks = core.getNetworkCollection();
+         if (networks.size() > 0 && networks.getByEnum(EnumNetwork.FT) == null) {
+            Sancho.showNotice(SResources.getString("sl.noFasttrack"));
+            return false;
+         }
+      }
+
+      return true;
+   }
+
+   // False when the core cannot use the link, so it was not sent.
+   public static boolean sendLink(ICore core, String link) {
+      if (!checkLinkNetwork(core, link)) {
+         return false;
+      }
+
       String lower = link.toLowerCase();
       if (lower.startsWith("sfdl://")) {
          link = sfdl2ed2k(link);
@@ -635,6 +656,8 @@ public class SwissArmy {
             Sancho.send((short)29, "http " + link);
          }
       }
+
+      return true;
    }
 
    public static int readLastFile() {

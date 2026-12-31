@@ -6,11 +6,11 @@
 
 ## 2.1 Package structure
 
-428 `.java` files (tree recovered by decompilation and modernized). Breakdown by package:
+429 `.java` files (tree recovered by decompilation and modernized). Breakdown by package:
 
 | Package | Files | Role |
 |---|---:|---|
-| `sancho.core` | 7 | Entry point, core connection, protocol reader thread |
+| `sancho.core` | 8 | Entry point, core connection, protocol reader thread |
 | `sancho.model.mldonkey` | 64 | Domain entities and observable collections |
 | `sancho.model.mldonkey.utility` | 25 | Wire format: `MessageBuffer`/`MessageEncoder`, opcodes, `Tag`, `Addr`, `Kind`… |
 | `sancho.model.mldonkey.enums` | 15 | Typed protocol enumerations |

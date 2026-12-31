@@ -373,6 +373,15 @@ public class Sancho {
       stringBuffer.append(VersionInfo.getName() + " " + VersionInfo.getVersion() + "\n");
    }
 
+   // Without the main window the text comes out on exit, like the command-line help.
+   public static void showNotice(String text) {
+      if (automated) {
+         stringBuffer.append(text + "\n");
+      } else {
+         getCoreFactory().notifyObject(new Notice(text));
+      }
+   }
+
    private static void sendDownloadLinks() {
       if (getCore() != null) {
          for (int i = 0; i < linkList.size(); i++) {
