@@ -222,6 +222,8 @@ These windows have the common look of `sancho.view.utility.dialogs`, which all o
 - `BandwidthDialog` — the limits of the core and the saved options (`BandwidthPreset`). `addToMenu` builds the
   bandwidth menu of the tray, the status bar and the drop box.
 - `DialogIcon` — the icons, drawn as lines so that they are sharp at any size.
+- `NetworkIcon` (`sancho.view.utility`) — the icon of a network with its color and the mark of its state, drawn from the
+  lines of `DialogIcon` for each display scaling. `EnumNetwork` says which icon and color each network has.
 - `UnderlineTabRenderer` — the tabs inside a window.
 - `InfoButton` — an "i" next to an option that shows more help about it, such as examples. It works with the
   pointer, a click or the space key.

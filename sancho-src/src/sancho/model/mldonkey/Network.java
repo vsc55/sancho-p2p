@@ -6,16 +6,13 @@ import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.model.mldonkey.utility.MessageBuffer;
 import sancho.model.mldonkey.utility.NetworkStatCollection;
 import sancho.utility.SwissArmy;
+import sancho.view.utility.NetworkIcon;
 import sancho.view.utility.SResources;
 
 public class Network extends AObject {
    private static final String RS_CONNECTED_TO = SResources.getString("sl.n.connectedTo");
    private static final String RS_ENABLED = SResources.getString("sl.n.enabled");
    private static final String RS_DISABLED = SResources.getString("sl.n.disabled");
-   private static final String S_CONNECTED = "connected";
-   private static final String S_DISABLED = "disabled";
-   private static final String S_DISCONNECTED = "disconnected";
-   private static final String S_BAD_CONNECT = "badconnect";
    protected String configFile;
    protected long downloaded;
    private boolean enabled;
@@ -57,15 +54,15 @@ public class Network extends AObject {
 
    public synchronized Image getImage() {
       if (!this.isEnabled()) {
-         return this.enumNetwork.getImage("disabled");
+         return this.enumNetwork.getImage(NetworkIcon.State.DISABLED);
       } else if (this.core.getProtocol() >= 18 && !this.isVirtual() && (this.hasServers() || this.hasSupernodes())) {
          int maxConnected = this.core.getOptionCollection().getMaxConnected(this);
          int connectedServers = this.numConnectedServers();
          return (connectedServers < 1 || this.enumNetwork != EnumNetwork.DC) && connectedServers < maxConnected
-            ? this.enumNetwork.getImage(connectedServers == 0 ? "disconnected" : "badconnect")
-            : this.enumNetwork.getImage("connected");
+            ? this.enumNetwork.getImage(connectedServers == 0 ? NetworkIcon.State.DISCONNECTED : NetworkIcon.State.BADCONNECT)
+            : this.enumNetwork.getImage();
       } else {
-         return this.enumNetwork.getImage("connected");
+         return this.enumNetwork.getImage();
       }
    }
 

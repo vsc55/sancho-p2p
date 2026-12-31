@@ -21,6 +21,7 @@ import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.program.Program;
 import org.eclipse.swt.widgets.Display;
 import sancho.model.mldonkey.enums.EnumExtension;
+import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.utility.VersionInfo;
 import sancho.view.preferences.PreferenceLoader;
 
@@ -760,24 +761,10 @@ public class SResources {
    }
 
    public static void createNetworksIcons(ImageRegistry registry) {
-      String[] names = new String[]{"directconnect", "donkey", "gnutella", "gnutella2", "fasttrack", "soulseek", "opennap", "unknown"};
-
-      for (int i = 0; i < names.length; i++) {
-         String key = "e.network." + names[i];
-         registry.put(key + ".connected", createID_N(names[i] + "_connected"));
-         registry.put(key + ".connected-16", createID_N(names[i] + "_connected-16"));
-         registry.put(key + ".disconnected", createID_N(names[i] + "_disconnected"));
-         registry.put(key + ".disabled", createID_N(names[i] + "_disabled"));
-         registry.put(key + ".badconnect", createID_N(names[i] + "_badconnect"));
-      }
-
-      names = new String[]{"bittorrent", "multinet", "filetp"};
-
-      for (int i = 0; i < names.length; i++) {
-         String key = "e.network." + names[i];
-         registry.put(key + ".connected", createID_N(names[i] + "_connected"));
-         registry.put(key + ".connected-16", createID_N(names[i] + "_connected-16"));
-         registry.put(key + ".disabled", createID_N(names[i] + "_disabled"));
+      for (EnumNetwork network : EnumNetwork.ALL) {
+         for (NetworkIcon.State state : NetworkIcon.State.values()) {
+            registry.put(network.getImageString(state), NetworkIcon.createDescriptor(network.getIcon(), network.getColor(), state));
+         }
       }
    }
 
@@ -831,10 +818,6 @@ public class SResources {
 
    private static ImageDescriptor createID_F(String name) {
       return createRawImage("f/" + name + ".png");
-   }
-
-   private static ImageDescriptor createID_N(String name) {
-      return createRawImage("n/" + name + ".png");
    }
 
    // The language of the texts.
