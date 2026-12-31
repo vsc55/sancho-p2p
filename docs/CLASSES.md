@@ -68,6 +68,7 @@ flowchart LR
 | `ObjectMap` (extends `MyObservable`) | Observable set with deltas. Constants `ADDED=0/UPDATED=1/REMOVED=2`; main map `HashMap` or `WeakHashMap`; side-maps `WeakHashMap` populated only if observed; `getAndClear{Added,Removed,Updated}` drains them |
 | `VersionInfo` | Static info: `getName()`→`"sancho"`, `getVersion()` (from `version.properties`, fallback `0.9.4-dev`), `getOSPlatform()`, `getSWTPlatform()`, `hasTray()` (win32/fox/gtk), `getHomeDirectory()`, URLs of the home page, GitHub Releases and GitHub Issues |
 | `SwissArmy` | Static grab-bag: human-readable sizes (`calcStringSize`, `stringSizeToLong` with a TB-overflow fix), times, rates/percents, link regexes (`parseLinks`), `replaceEnvVars` (`%VAR%`), MD4 hex, process spawning (`execInThread`), link sending (`sendLink`/`sfdl2ed2k`), and the **`disableUTF8`** flag (hidden console-decoding switch — keep it; see project memory) |
+| `TrustedSites` | `https` connections to addresses that the user gives (`HttpsTorrent`, `LinkRipper`): the checks of Java plus the exceptions of the user. `httpsTrustedSites` has `host:port\|fingerprint;`, with `*` for any certificate; `httpsTrustAll` accepts all. A refusal is an `UntrustedSiteException`, which `CertificateDialog.ask` shows. `VersionChecker` does not use it, so that it always needs a valid certificate |
 | `HttpsTorrent` | Brings the `.torrent` of an `https://` address, which the core cannot use, and sends it like a local file. `sendLink` calls it; it works in its own thread, except with `-l` |
 
 ### 3.1.3 Package `sancho.view` (UI)
@@ -164,6 +165,7 @@ Why the injection and the unsigned JFace: see
 - `RootPreferencePage` — General/Downloads/Search/Console/Graph/Servers/Rooms/WebBrowser tabs.
 - `MLDonkeyPreferencePage extends FieldEditorPreferencePage` — one editor per core `Option` (with a
   reflective `clearEditors` shim over JFace internals).
+- `CertificatesPreferencePage` — the `https` sites allowed with a certificate that is not valid (`TrustedSites`).
 - `WinRegPreferencePage` — Windows associations (protocols + `.torrent`), per-association status and a
   startup check; backed by `WinRegAssociations` (SWT-free registry logic) and `AssociationChecker`
   (startup prompt from `MainWindow.java`).

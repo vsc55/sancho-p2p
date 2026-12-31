@@ -106,6 +106,14 @@ Backlog of improvements for the modernized `sancho-p2p` build. Done items live i
   `wix-multilang.ps1` now replays jpackage's own `wix build` (recovered from its `--verbose`
   log) per culture and uses the COM `Database.GenerateTransform` in place of `torch`.
 
+- [ ] **Certificate exceptions shared with the core.** Sancho keeps the `https://` sites whose certificate is
+  accepted although it is not valid (`TrustedSites`). The core has no `https` yet. When it has it, the same
+  exceptions should serve for both: when you allow a site, you would choose only Sancho, only the core, or both.
+  It needs new messages of the GUI protocol (list, add, remove, and the notice of a refused certificate), agreed
+  first with the core. To keep in mind: the exceptions of the core are for all its users, so only an
+  administrator should change them, and the core can receive a different certificate than Sancho for the same
+  site, so the fingerprint has to be compared again.
+
 ## Common look of the windows
 
 Every window moves to `HeaderDialog` (`sancho.view.utility.dialogs`), one family at a time. Rules: a header with
@@ -186,8 +194,9 @@ verb; red windows (delete, stop) cancel with Enter; a refused request leaves the
 - [ ] Connections, with the SSH tunnel
 - [ ] Preferences
 
-### Questions and notices (1 of 16)
+### Questions and notices (2 of 17)
 
+- [x] Certificate that is not valid
 - [ ] Cancel downloads
 - [ ] Kill core
 - [x] Clear graph history

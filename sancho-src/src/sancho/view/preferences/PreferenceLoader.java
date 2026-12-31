@@ -276,6 +276,8 @@ public class PreferenceLoader {
       store.setDefault("explorerExecutable", SWT.getPlatform().equals("win32") ? "explorer" : "");
       store.setDefault("explorerOpenFolder", "");
       store.setDefault("linkRipperShowAll", false);
+      store.setDefault("httpsTrustAll", false);
+      store.setDefault("httpsTrustedSites", "");
       store.setDefault("dlFileDoubleClick", 0);
       store.setDefault("dlPercentDecimals", 0);
       store.setDefault("dlRateDecimals", 1);

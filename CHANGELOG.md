@@ -28,6 +28,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Rename and delete bandwidth options.** The window of the bandwidth has the buttons for it. The three that
   come with Sancho cannot be deleted.
 - **Copy in the *Debug* window.** Copies the whole text.
+- **Certificates that are not valid.** When an `https://` site has one, for example a server of your own network
+  that signs its own, Sancho shows the certificate and you can allow the site, as in a web browser. It asks again
+  if the certificate changes. The new page *https certificates* of the preferences has the list of allowed sites,
+  and an option to accept any certificate.
 
 ### Changed
 

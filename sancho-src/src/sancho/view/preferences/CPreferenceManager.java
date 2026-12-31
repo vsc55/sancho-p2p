@@ -27,6 +27,7 @@ public class CPreferenceManager extends PreferenceManager {
       this.preferenceStore = store;
       this.addNode(this.getRoot(), new RootPreferencePage(VersionInfo.getName() + ": " + SResources.getString("p.node.main")), "preferences");
       this.addNode(this.getRoot(), new DisplayPreferencePage(VersionInfo.getName() + ": " + SResources.getString("p.node.display")), "display");
+      this.addNode(this.getRoot(), new CertificatesPreferencePage(VersionInfo.getName() + ": " + SResources.getString("p.node.certificates")), "lock");
       this.addWinRegistryPage(this.getRoot());
    }
 

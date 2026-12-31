@@ -409,6 +409,10 @@ public class Sancho {
       }
    }
 
+   public static Display getDisplay() {
+      return display;
+   }
+
    public static void send(short opcode, Object[] args) {
       if (getCore() != null) {
          getCore().send(opcode, args);

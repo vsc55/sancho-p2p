@@ -31,7 +31,8 @@ To choose the columns, right-click the title of the list (*Downloads*) and open 
 - **From a link:** *File → Input link*, and paste an `ed2k`, `magnet` or `sig2dat` link, or the address of
   a `.torrent` file. `sig2dat` links need a core with the Fasttrack network. The core cannot use `https://`
   addresses: Sancho downloads the `.torrent` file from this computer and sends it. Other files cannot be
-  downloaded from an `https://` address.
+  downloaded from an `https://` address. If the certificate of the site is not valid, Sancho asks you
+  (see [Preferences](preferences.md#https-certificates)).
 - **From a file:** *File → Load .torrent files*, or `Ctrl+T`.
 - **From the web browser:** see [Links and .torrent files](links.md).
 - **From a search:** double-click a result.

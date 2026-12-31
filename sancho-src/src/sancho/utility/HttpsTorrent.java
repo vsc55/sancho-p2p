@@ -3,23 +3,28 @@ package sancho.utility;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import sancho.core.ICore;
 import sancho.core.Sancho;
+import sancho.view.utility.dialogs.CertificateDialog;
 import sancho.view.utility.dialogs.HeaderDialog;
 
 /** The core cannot use https. Sancho brings the .torrent file, and sends it as if it were a file of this computer. */
 final class HttpsTorrent {
-   private static final int CONNECT_TIMEOUT = 15000;
-   private static final int READ_TIMEOUT = 30000;
    private static final int MAX_SIZE = 32 * 1024 * 1024;
    private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(task -> {
       Thread thread = new Thread(task, "HttpsTorrent");
       thread.setDaemon(true);
       return thread;
    });
+
+   private static final AtomicInteger PENDING = new AtomicInteger();
+   // To ask only once for the links of a site that are sent together.
+   private static final Set<String> REFUSED_SITES = new HashSet<>();
 
    private HttpsTorrent() {
    }
@@ -29,7 +34,13 @@ final class HttpsTorrent {
       if (Sancho.automated) {
          transfer(address);
       } else {
-         EXECUTOR.execute(() -> transfer(address));
+         PENDING.incrementAndGet();
+         EXECUTOR.execute(() -> {
+            transfer(address);
+            if (PENDING.decrementAndGet() == 0) {
+               REFUSED_SITES.clear();
+            }
+         });
       }
    }
 
@@ -42,17 +53,22 @@ final class HttpsTorrent {
          } else if (core == null || !SwissArmy.sendTorrent(torrent, core)) {
             Sancho.showNotice(HeaderDialog.format("sl.httpsNotSent", getShortAddress(address)));
          }
+      } catch (UntrustedSiteException untrustedSite) {
+         REFUSED_SITES.add(untrustedSite.getSite());
+         Sancho.showNotice(HeaderDialog.format("sl.httpsUntrusted", untrustedSite.getExplanation()));
       } catch (IOException | RuntimeException exception) {
          Sancho.pDebug("HttpsTorrent: " + exception.getClass().getName());
          Sancho.showNotice(HeaderDialog.format("sl.httpsFailed", getShortAddress(address)));
       }
    }
 
+   private static boolean ask(UntrustedSiteException untrustedSite) {
+      return !Sancho.automated && !REFUSED_SITES.contains(untrustedSite.getSite()) && CertificateDialog.ask(untrustedSite);
+   }
+
    // Null if it is not a torrent. It only reads the first bytes of any other file, which can be very big.
    private static byte[] download(String address) throws IOException {
-      HttpURLConnection connection = (HttpURLConnection)new URL(address).openConnection();
-      connection.setConnectTimeout(CONNECT_TIMEOUT);
-      connection.setReadTimeout(READ_TIMEOUT);
+      HttpURLConnection connection = TrustedSites.connect(address, HttpsTorrent::ask);
 
       try {
          if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {

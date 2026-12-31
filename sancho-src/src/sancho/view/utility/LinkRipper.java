@@ -2,8 +2,8 @@ package sancho.view.utility;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -32,9 +32,12 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import sancho.core.Sancho;
 import sancho.utility.SwissArmy;
+import sancho.utility.TrustedSites;
+import sancho.utility.UntrustedSiteException;
 import sancho.view.MainWindow;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.transfer.UniformResourceLocator;
+import sancho.view.utility.dialogs.CertificateDialog;
 import sancho.view.utility.dialogs.DetailDialog;
 import sancho.view.utility.dialogs.DialogIcon;
 
@@ -53,6 +56,7 @@ public class LinkRipper extends DetailDialog implements Runnable, IMenuListener 
    List urlList;
    Text urlText;
    String URLtoRip;
+   private String errorText;
 
    public LinkRipper(Shell shell, MainWindow mainWindow) {
       super(shell, SResources.getString("dlg.ripper"), 640, true);
@@ -199,16 +203,9 @@ public class LinkRipper extends DetailDialog implements Runnable, IMenuListener 
    }
 
    protected String getRawPage(String urlString) {
-      URL url;
       try {
-         url = new URL(urlString);
-      } catch (MalformedURLException malformedUrl) {
-         Sancho.pDebug("LinkRipper: " + malformedUrl);
-         return null;
-      }
-
-      try {
-         BufferedReader reader = new BufferedReader(new InputStreamReader(url.openStream()));
+         InputStream input = TrustedSites.connect(urlString, CertificateDialog::ask).getInputStream();
+         BufferedReader reader = new BufferedReader(new InputStreamReader(input));
          StringBuffer buffer = new StringBuffer();
 
          String line;
@@ -218,6 +215,9 @@ public class LinkRipper extends DetailDialog implements Runnable, IMenuListener 
 
          reader.close();
          return buffer.toString();
+      } catch (UntrustedSiteException untrustedSite) {
+         this.errorText = untrustedSite.getExplanation();
+         return null;
       } catch (IOException ioException) {
          Sancho.pDebug("LinkRipper: " + ioException);
          return null;
@@ -254,6 +254,7 @@ public class LinkRipper extends DetailDialog implements Runnable, IMenuListener 
    }
 
    public void run() {
+      this.errorText = SResources.getString("rip.error");
       // Null if the page can't be read.
       String[] links = isFTP(this.URLtoRip) ? this.getFolderLinks() : this.getPageLinks();
       Display display = this.mainWindow.getShell().getDisplay();
@@ -262,7 +263,7 @@ public class LinkRipper extends DetailDialog implements Runnable, IMenuListener 
             this.ripping = false;
             if (!this.urlList.isDisposed()) {
                if (links == null) {
-                  this.statusLabel.setText(SResources.getString("rip.error"));
+                  this.statusLabel.setText(escape(this.errorText));
                } else {
                   this.showLinks(links);
                }
