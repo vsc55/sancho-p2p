@@ -174,8 +174,8 @@ Why the injection and the unsigned JFace: see
   `.torrent`), per-association status and a startup check; backed by `WinRegAssociations` (SWT-free registry logic)
   and `AssociationChecker` (startup prompt from `MainWindow.java`).
 - `MLDonkeyPreferenceStore extends PreferenceStore` — **adapter** over the live `OptionCollection`.
-- `RestartDialog` — tells which of the saved options wait for a restart of the core. It opens when the core has
-  sent back the new values, so the refused ones are not in it.
+- `SavedOptions` — waits for the answer of the core to the options that were just saved, and opens a notice with the
+  ones that it refused and `RestartDialog` with the ones that wait for a restart.
 
 #### Connections (`sancho.view.utility.setupWizard`)
 

@@ -148,6 +148,13 @@ reasons need no new protocol version; new fields can only be added at the end. R
 and 37 are ignored, because Sancho sends some of those requests on its own. The core also sends the text
 to the console (opcode 19), which is all that older versions get.
 
+A refused option (field 4) has no opcode 1, so `OptionCollection.getRefusal` keeps the reason for the notice of the
+preferences. Sancho translates these texts of field 5, one for each line:
+
+- `Can't set <option>: the <TCP or UDP> port <n> is already in use`
+- `Can't set <option>: the <TCP or UDP> port <n> is already used by the option <option>`
+- `Can't set <option>: the value is not a valid port`
+
 Console commands (opcode 29) have no opcode 60: the core answers them only in the console, with the command
 (`Eval command: reshare`) and a text that starts with "You are not allowed to". `ConsoleMessage` recognizes
 it and shows it in the status bar too, translated through the `refused.command*` keys if it knows the command.

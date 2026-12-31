@@ -174,7 +174,7 @@ public class PreferencesDialog extends HeaderDialog {
    protected void buttonPressed(int buttonId) {
       if (buttonId == APPLY_ID) {
          this.save(this.pages);
-         this.tellRestart(this.getShell(), () -> this.refresh(this.pages));
+         this.tellResult(this.getShell(), () -> this.refresh(this.pages));
       } else {
          super.buttonPressed(buttonId);
       }
@@ -182,14 +182,14 @@ public class PreferencesDialog extends HeaderDialog {
 
    protected void okPressed() {
       this.save(this.pages);
-      this.tellRestart(this.getParentShell(), () -> {
+      this.tellResult(this.getParentShell(), () -> {
       });
       super.okPressed();
    }
 
-   private void tellRestart(Shell shell, Runnable whenKnown) {
+   private void tellResult(Shell shell, Runnable whenKnown) {
       if (this.coreStore != null) {
-         RestartDialog.openWhenAccepted(shell, this.coreStore.getOptionCollection(), this.coreStore.takeRestartValues(), whenKnown);
+         SavedOptions.tellResult(shell, this.coreStore.getOptionCollection(), this.coreStore.takePreviousValues(), whenKnown);
       }
    }
 

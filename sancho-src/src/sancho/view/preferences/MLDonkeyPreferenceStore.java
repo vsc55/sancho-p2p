@@ -8,8 +8,8 @@ import sancho.model.mldonkey.OptionCollection;
 
 public class MLDonkeyPreferenceStore extends PreferenceStore {
    private final OptionCollection optionCollection;
-   // The new values of the options that need a restart of the core.
-   private final Map<String, String> restartValues = new HashMap<>();
+   // Of the options that were saved, the values that they had.
+   private final Map<String, String> previousValues = new HashMap<>();
 
    MLDonkeyPreferenceStore(OptionCollection optionCollection) {
       this.optionCollection = optionCollection;
@@ -20,9 +20,9 @@ public class MLDonkeyPreferenceStore extends PreferenceStore {
    }
 
    // The ones that were saved since the last time.
-   Map<String, String> takeRestartValues() {
-      Map<String, String> values = new HashMap<>(this.restartValues);
-      this.restartValues.clear();
+   Map<String, String> takePreviousValues() {
+      Map<String, String> values = new HashMap<>(this.previousValues);
+      this.previousValues.clear();
       return values;
    }
 
@@ -81,10 +81,9 @@ public class MLDonkeyPreferenceStore extends PreferenceStore {
    public void setValue(String name, String value) {
       String currentValue = this.getString(name);
       if (currentValue == null || !currentValue.equals(value)) {
+         this.optionCollection.forgetRefusal(name);
+         this.previousValues.put(name, String.valueOf(currentValue));
          this.getOption(name).setValue(value);
-         if (this.optionCollection.needsRestart(name)) {
-            this.restartValues.put(name, value);
-         }
       }
    }
 }

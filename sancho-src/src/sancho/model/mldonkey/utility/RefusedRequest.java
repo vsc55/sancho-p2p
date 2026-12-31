@@ -1,5 +1,9 @@
 package sancho.model.mldonkey.utility;
 
+import java.util.Arrays;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import sancho.core.ICore;
 import sancho.model.mldonkey.Client;
 import sancho.model.mldonkey.File;
@@ -13,6 +17,9 @@ public class RefusedRequest {
    private static final int OPTION_LOCKED = 2;
    private static final int OPTION_INVALID = 3;
    private static final String NO_HTTPS_TEXT = "https addresses are not supported";
+   private static final Pattern PORT_IN_USE = Pattern.compile("Can't set (\\S+): the (\\w+) port (\\d+) is already in use");
+   private static final Pattern PORT_OF_OPTION = Pattern.compile("Can't set (\\S+): the (\\w+) port (\\d+) is already used by the option (\\S+)");
+   private static final Pattern PORT_INVALID = Pattern.compile("Can't set (\\S+): the value is not a valid port");
    private int opcode;
    private int reason;
    private int id;
@@ -33,10 +40,19 @@ public class RefusedRequest {
       return this.opcode == 25 || this.opcode == 34 || this.opcode == 37;
    }
 
+   // Empty if the request was not to change one option.
+   public String getOptionName() {
+      return this.optionName;
+   }
+
    // Falls back to the text of the core (always in English) for any reason, request or item
    // that is not known here, so the core can add new ones without a new protocol version.
    public String getMessage(ICore core) {
-      String message = null;
+      String message = this.getPortMessage();
+      if (message != null) {
+         return message;
+      }
+
       if (this.reason == NO_PERMISSION) {
          String action = format("refused.op." + this.opcode, this.getItemName(core));
          message = action != null ? format("refused.noPermission", action) : null;
@@ -49,6 +65,33 @@ public class RefusedRequest {
       }
 
       return message != null ? message : this.coreText.trim().replaceAll("\\s+", " ");
+   }
+
+   // The core has one line for each option. Null if none of them is about a port.
+   private String getPortMessage() {
+      if (!this.coreText.contains("port")) {
+         return null;
+      }
+
+      String[] lines = this.coreText.trim().split("\\s*\n\\s*");
+      String[] translated = Arrays.stream(lines).map(RefusedRequest::translatePort).toArray(String[]::new);
+      return Arrays.equals(lines, translated) ? null : Arrays.stream(translated).collect(Collectors.joining(". "));
+   }
+
+   private static String translatePort(String line) {
+      for (Pattern pattern : new Pattern[]{PORT_IN_USE, PORT_OF_OPTION, PORT_INVALID}) {
+         Matcher matcher = pattern.matcher(line);
+         if (matcher.matches()) {
+            String text = SResources.getString(pattern == PORT_IN_USE ? "refused.portInUse" : pattern == PORT_OF_OPTION ? "refused.portOfOption" : "refused.portInvalid");
+            for (int i = 1; i <= matcher.groupCount(); i++) {
+               text = text.replace("{" + (i - 1) + "}", matcher.group(i));
+            }
+
+            return text;
+         }
+      }
+
+      return line;
    }
 
    // Null if the text does not exist, or if it needs a name and there is none.
