@@ -1,10 +1,13 @@
 # Users and groups
 
-MLDonkey can have several users, each with their own password and downloads. Open
-*Tools → Users and groups* to manage them.
+MLDonkey can have several users, each with their own password and downloads. The *Tools* menu has one of
+these entries:
 
-> **It needs a core with GUI protocol 44.** With an older core this menu entry is disabled, and the rest
-> of Sancho works as usual. The number at the end of the status bar, when you are connected, is the
+- **Users and groups**, if you are an administrator, to manage them.
+- **Edit profile**, if you are not, to change [your own data](#edit-your-profile).
+
+> **It needs a core with GUI protocol 44.** With an older core, or without a connection, neither entry
+> appears, and the rest of Sancho works as usual. The number at the end of the status bar, when you are connected, is the
 > protocol of the connection.
 
 ![The list of users](../img/users.png)
@@ -16,12 +19,21 @@ MLDonkey can have several users, each with their own password and downloads. Ope
 | See | All the users and groups | Themselves and their groups |
 | Add, rename and delete users | Yes | No |
 | Change a password | Of anyone | Their own |
-| Change the mail, default group and folder | Of anyone | Their own |
-| Change the groups of a user | Yes | Only leave one |
+| Change the mail | Of anyone | Their own |
+| Change the groups, default group and folder of a user | Yes | No |
 | Limit the downloads at once | Yes | No |
 | Add, change and delete groups | Yes | No |
 
 The user `admin` and the members of a group of administrators are administrators.
+
+This is what Sancho offers. The core also lets users leave a group and change their own default group and
+folder with console commands (`usergroupdel`, `userdgroup` and `usercommit`).
+
+## Edit your profile
+
+If you are not an administrator, open *Tools → Edit profile*. You can change your mail and, with
+*Change password...*, your password. Your groups, default group, folder and limit of downloads are only
+shown: ask an administrator to change them.
 
 ## Add a user
 
@@ -42,7 +54,8 @@ If the core does not accept something, the window stays open and says why.
 
 ## Change a password
 
-Choose the user and press *Password...*. To change your own, you need the current one. Sancho saves the
+Choose the user and press *Password...*, or *Change password...* in your profile. To change your own, you
+need the current one. Sancho saves the
 new password in the connection if the old one was saved, so the next time it connects as usual.
 
 Changing the password of another user closes their open sessions.

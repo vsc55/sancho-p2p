@@ -15,10 +15,11 @@ The user or the password is wrong. A new core has the user `admin` without a pas
 
 There were too many wrong passwords. Wait for the time shown. Trying again before does not help.
 
-## "Users and groups" is disabled
+## "Users and groups" is not in the Tools menu
 
-You are not connected, or the core is older than GUI protocol 44. If the entry does not appear at all,
-update Sancho to 0.9.17 or newer.
+You are not connected, the core is older than GUI protocol 44, or your user is not an administrator. In
+the last case there is [Edit profile](users.md#edit-your-profile) instead. Before 0.9.20 the entry was
+always there, and disabled if it could not be used.
 
 ## The menu of a download says "chown" and "chgrp"
 

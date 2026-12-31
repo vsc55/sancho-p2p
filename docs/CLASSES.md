@@ -170,10 +170,12 @@ Why the injection and the unsigned JFace: see
 
 #### Users and groups (`sancho.view.accounts`)
 
-`AccountsDialog` (*Tools → Users and groups*, enabled from protocol 44) lists the users and groups of the
-core and closes when the connection is lost. Each change has its own window over `AccountRequestDialog`,
+The entry of the *Tools* menu is chosen each time the menu opens (`MenuBar.updateAccountsItem`, from
+protocol 44). Administrators get `AccountsDialog` (*Users and groups*), which lists the users and groups of
+the core; the other users get `ProfileDialog` (*Edit profile*), for their own mail and password. Both close
+when the connection is lost. Each change has its own window over `AccountRequestDialog`,
 which stays open until the core answers so that a refused request can be corrected: `AccountDialog`,
-`PasswordDialog`, `RenameAccountDialog`, `DeleteAccountDialog` and `GroupDialog`.
+`ProfileDialog`, `PasswordDialog`, `RenameAccountDialog`, `DeleteAccountDialog` and `GroupDialog`.
 `FileOwnerDialog` is the *Owner and group* entry of the menu of a download, and chooses from the same
 lists. Protocol:
 [API §4.2.6](API.md#426-users-and-groups).

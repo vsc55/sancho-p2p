@@ -53,6 +53,7 @@ public class MenuBar implements Runnable {
    private Menu mainMenuBar;
    private Menu subMenu;
    private MenuItem menuItem;
+   private MenuItem accountsItem;
    private boolean fullScreen;
 
    public MenuBar(MainWindow mainWindow) {
@@ -328,16 +329,11 @@ public class MenuBar implements Runnable {
          }
       });
       this.menuItem = new MenuItem(this.subMenu, 2);
-      final MenuItem accountsItem = this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.tools.accounts"), "group", new Listener() {
-         public void handleEvent(Event event) {
-            if (hasAccounts()) {
-               new AccountsDialog(MenuBar.this.shell).open();
-            }
-         }
-      });
-      this.subMenu.addMenuListener(new MenuAdapter() {
+      final Menu toolsMenu = this.subMenu;
+      final int accountsIndex = toolsMenu.getItemCount();
+      toolsMenu.addMenuListener(new MenuAdapter() {
          public void menuShown(MenuEvent event) {
-            accountsItem.setEnabled(hasAccounts());
+            MenuBar.this.updateAccountsItem(toolsMenu, accountsIndex);
          }
       });
       this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.tools.hostManager"), "cabinet", new Listener() {
@@ -373,9 +369,31 @@ public class MenuBar implements Runnable {
       });
    }
 
-   // Older cores can only do it with console commands, which show the passwords.
+   // Users who cannot manage the others get an item for their own data. There is none without a connection, or with
+   // an older core, which can only do it with console commands that show the passwords.
+   private void updateAccountsItem(Menu menu, int index) {
+      if (this.accountsItem != null) {
+         this.accountsItem.dispose();
+         this.accountsItem = null;
+      }
+
+      if (hasAccounts()) {
+         boolean manager = Sancho.getCore().getAccountCollection().isManager();
+         this.accountsItem = new MenuItem(menu, SWT.PUSH, index);
+         this.accountsItem.setText("&" + SResources.getString(manager ? "menu.tools.accounts" : "menu.tools.profile"));
+         this.accountsItem.setImage(SResources.getImage(manager ? "group" : "user"));
+         this.accountsItem.addListener(SWT.Selection, event -> {
+            if (hasAccounts()) {
+               AccountsDialog.openFor(this.shell, Sancho.getCore().getAccountCollection());
+            }
+         });
+      }
+   }
+
    private static boolean hasAccounts() {
-      return Sancho.hasCollectionFactory() && AccountCollection.isSupported(Sancho.getCore());
+      return Sancho.hasCollectionFactory()
+         && AccountCollection.isSupported(Sancho.getCore())
+         && Sancho.getCore().getAccountCollection().isLoaded();
    }
 
    public MenuItem createMenuItem(Menu menu, String text, String imageName, Listener listener) {
