@@ -109,6 +109,19 @@ public class CToolBar implements DisposeListener {
       return this.mainToolButtons;
    }
 
+   public void removeMainToolButton(ToolButton button) {
+      this.mainToolButtons.remove(button);
+   }
+
+   // New buttons go last, and an item cannot be moved: the ones that go after it are created again.
+   public void moveLastMainToolButton(int index) {
+      this.mainToolButtons.add(index, this.mainToolButtons.remove(this.mainToolButtons.size() - 1));
+
+      for (int i = index; i < this.mainToolButtons.size(); i++) {
+         ((ToolButton)this.mainToolButtons.get(i)).resetItem(this.mainTools);
+      }
+   }
+
    public ToolBar getToolBar() {
       return this.mainTools;
    }

@@ -148,6 +148,10 @@ reasons need no new protocol version; new fields can only be added at the end. R
 and 37 are ignored, because Sancho sends some of those requests on its own. The core also sends the text
 to the console (opcode 19), which is all that older versions get.
 
+Console commands (opcode 29) have no opcode 60: the core answers them only in the console, with the command
+(`Eval command: reshare`) and a text that starts with "You are not allowed to". `ConsoleMessage` recognizes
+it and shows it in the status bar too, translated through the `refused.command*` keys if it knows the command.
+
 ### 4.2.6 Users and groups
 
 Protocol 44 adds the requests to manage the users and groups of the core (`AccountCollection`, the

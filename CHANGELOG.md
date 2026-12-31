@@ -8,6 +8,23 @@ The upstream project's original changelog (2004–2006) is preserved at
 authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 (`git checkout 0.9.4-23`).
 
+## [0.9.20] — Unreleased
+
+### Changed
+
+- **No Shares tab or uploads panel without permission.** The core sends the shared files only to users who
+  can list or add them, and the uploads (at the bottom of Transfers) only to users who can see them, so for
+  the others both were always empty. They are now hidden, and come back if the user gets the permission.
+  This needs a core with GUI protocol 44; with older ones they stay.
+
+### Fixed
+
+- **Buttons that did nothing without permission.** Some buttons, such as *Reshare directories* in the
+  Shares tab, send a console command. If the core refused it, only the console said so. The status bar now
+  shows it too.
+- **Negative "Remaining".** If the core reports more downloaded data than the size of the file, the
+  Remaining column and the file details show 0 instead of a negative number.
+
 ## [0.9.19] — 2026-12-31
 
 ### Added

@@ -205,7 +205,7 @@ public class File extends AObjectO implements MyObserver, IObject_UID, IPreview 
       if (this.rate == 0.0F) {
          this.etaSeconds = Long.MAX_VALUE;
       } else {
-         this.etaSeconds = (long)((float)(this.getSize() - this.getDownloaded()) / (this.getRate() + 1.0F));
+         this.etaSeconds = (long)((float)this.getRemaining() / (this.getRate() + 1.0F));
       }
 
       String previousEtaString = this.getEtaString();
@@ -215,7 +215,7 @@ public class File extends AObjectO implements MyObserver, IObject_UID, IPreview 
          this.etaString = SwissArmy.calcStringOfSeconds(this.etaSeconds);
          if (useEta2) {
             long downloaded = this.getDownloaded();
-            long remaining = this.getSize() - downloaded;
+            long remaining = this.getRemaining();
             if (downloaded != 0L && remaining != 0L && this.getAge() != 0L) {
                if (this.ageTS == 0L) {
                   this.ageTS = System.currentTimeMillis();
@@ -328,7 +328,8 @@ public class File extends AObjectO implements MyObserver, IObject_UID, IPreview 
    }
 
    public synchronized long getRemaining() {
-      return this.getSize() - this.getDownloaded();
+      // The core can report more bytes than the size while it verifies a file again.
+      return Math.max(0L, this.getSize() - this.getDownloaded());
    }
 
    public synchronized String getDownloadedString() {

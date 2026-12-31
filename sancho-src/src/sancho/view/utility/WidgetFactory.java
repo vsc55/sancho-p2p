@@ -170,7 +170,7 @@ public class WidgetFactory {
          control.addDisposeListener(new DisposeListener() {
             public void widgetDisposed(DisposeEvent event) {
                Control control = (Control)event.widget;
-               if (control.getBounds().width > 10 && control.getBounds().height > 10) {
+               if (!hasHiddenControl(sashForm) && control.getBounds().width > 10 && control.getBounds().height > 10) {
                   PreferenceConverter.setValue(preferenceStore, sashChildPrefString + childNumber, control.getBounds());
                }
             }
@@ -190,11 +190,37 @@ public class WidgetFactory {
       return true;
    }
 
+   // Hides a part of the split, or shows it again as it was. Unlike maximizing the other part, the user cannot
+   // undo it, and the sizes that the user has chosen are kept.
+   public static void setSashFormControlHidden(SashForm sashForm, Control control, boolean hidden) {
+      if (hidden != hasHiddenControl(sashForm)) {
+         if (hidden) {
+            sashForm.setData("maximizedBefore", sashForm.getMaximizedControl());
+            sashForm.setMaximizedControl(null);
+         }
+
+         sashForm.setData("hiddenControl", hidden ? control : null);
+         control.setVisible(!hidden);
+         sashForm.layout();
+         if (!hidden) {
+            sashForm.setMaximizedControl((Control)sashForm.getData("maximizedBefore"));
+         }
+      }
+   }
+
+   public static boolean hasHiddenControl(SashForm sashForm) {
+      return sashForm.getData("hiddenControl") != null;
+   }
+
    public static boolean setMaximizedSashFormControl(SashForm sashForm, int index) {
       return index > sashForm.getChildren().length ? false : toggleMaximizedSashFormControl(sashForm, sashForm.getChildren()[index]);
    }
 
    public static boolean toggleMaximizedSashFormControl(SashForm sashForm, Control control) {
+      if (hasHiddenControl(sashForm)) {
+         return false;
+      }
+
       PreferenceStore preferenceStore = PreferenceLoader.getPreferenceStore();
       String prefString = null;
       if (sashForm.getData("prefString") != null) {

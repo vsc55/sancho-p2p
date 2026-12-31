@@ -13,6 +13,9 @@ import sancho.view.utility.WidgetFactory;
 import sancho.view.viewFrame.ViewFrame;
 
 public class TransferTab extends AbstractTab {
+   private SashForm transferSash;
+   private SashForm uploadsSash;
+
    public TransferTab(MainWindow mainWindow, String name) {
       super(mainWindow, name);
    }
@@ -23,6 +26,12 @@ public class TransferTab extends AbstractTab {
       this.createDownloadsViews(sashForm);
       this.createUploadsView(sashForm);
       WidgetFactory.loadSashForm(sashForm, sashName);
+      this.transferSash = sashForm;
+   }
+
+   // The uploaders and the clients that wait, which the core does not send to every user.
+   public void setUploadsHidden(boolean hidden) {
+      WidgetFactory.setSashFormControlHidden(this.transferSash, this.uploadsSash, hidden);
    }
 
    private void createDownloadsViews(SashForm sashForm) {
@@ -43,6 +52,7 @@ public class TransferTab extends AbstractTab {
       this.addViewFrame(new UploadersViewFrame(childSashForm, "l.uploaders", "up_arrow_blue", this));
       this.addViewFrame(new PendingViewFrame(childSashForm, "l.pending", "up_arrow_blue", this));
       WidgetFactory.loadSashForm(childSashForm, sashName);
+      this.uploadsSash = childSashForm;
    }
 
    private void createDownloadsView(SashForm sashForm) {
