@@ -161,6 +161,8 @@ Why the injection and the unsigned JFace: see
   `addText`, `addProgram`, `addFolder`, `addChoice`, `addColors`, `addFont`. A label with `(*)` adds the note of the
   restart, and a text in parentheses at the end of the label of a number, such as `(seconds)`, goes after the
   number.
+- `PreferenceSections` — a long tab divided in sections, each one a `PreferenceTab`, with the row of buttons of
+  `SectionBar` (`sancho.view.utility.dialogs`).
 - `PreferenceField` — the value of a preference in its control. It only saves what the user changed.
   `PreviewProgramsField` is the one with the preview programs of each extension.
 - `RootPreferencePage` — General/Downloads/Search/Console/Statistics/Servers/Rooms/Browser tabs.

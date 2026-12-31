@@ -80,12 +80,23 @@ abstract class CPreferencePage {
    }
 
    protected static PreferenceTab createTab(CPreferencePage page, CTabFolder tabFolder, DialogIcon icon, String titleKey) {
+      PreferenceTab tab = new PreferenceTab(page, tabFolder);
+      createItem(tabFolder, icon, titleKey).setControl(tab.getControl());
+      return tab;
+   }
+
+   // A tab with sections, each one with its own fields.
+   protected static PreferenceSections createSections(CPreferencePage page, CTabFolder tabFolder, DialogIcon icon, String titleKey) {
+      PreferenceSections sections = new PreferenceSections(page, tabFolder);
+      createItem(tabFolder, icon, titleKey).setControl(sections.getControl());
+      return sections;
+   }
+
+   private static CTabItem createItem(CTabFolder tabFolder, DialogIcon icon, String titleKey) {
       CTabItem item = new CTabItem(tabFolder, SWT.NONE);
       item.setText(HeaderDialog.escape(SResources.getString(titleKey)));
       UnderlineTabRenderer.setIcon(item, icon);
-      PreferenceTab tab = new PreferenceTab(page, tabFolder);
-      item.setControl(tab.getControl());
-      return tab;
+      return item;
    }
 
    protected void save() {

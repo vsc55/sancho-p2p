@@ -15,7 +15,7 @@ class DisplayPreferencePage extends CPreferencePage {
    protected void createContents(Composite parent) {
       CTabFolder tabFolder = UnderlineTabRenderer.createTabFolder(parent);
       this.createGeneralTab(createTab(this, tabFolder, DialogIcon.GEAR, "p.general"));
-      this.createDownloadsTab(createTab(this, tabFolder, DialogIcon.DOWNLOAD, "l.downloads"));
+      this.createDownloadsTab(createSections(this, tabFolder, DialogIcon.DOWNLOAD, "l.downloads"));
       this.createSearchTab(createTab(this, tabFolder, DialogIcon.SEARCH, "tab.search"));
       this.createConsoleTab(createTab(this, tabFolder, DialogIcon.TERMINAL, "tab.console"));
       this.createGraphsTab(createTab(this, tabFolder, DialogIcon.LEVEL, "p.graphs"));
@@ -56,9 +56,9 @@ class DisplayPreferencePage extends CPreferencePage {
       tab.finish();
    }
 
-   private void createDownloadsTab(PreferenceTab tab) {
-      tab.addGroup("l.colors");
-      tab.addColors(
+   private void createDownloadsTab(PreferenceSections sections) {
+      PreferenceTab colors = sections.addSection("l.colors");
+      colors.addColors(
          "downloadsAvailableFileColor", "p.d.downloads.available",
          "downloadsUnAvailableFileColor", "p.d.downloads.unavailable",
          "downloadsPausedFileColor", "p.d.downloads.paused",
@@ -69,14 +69,15 @@ class DisplayPreferencePage extends CPreferencePage {
          "downloadsRateAbove10FileColor", "p.d.downloads.rateAbove10",
          "downloadsRateAbove0FileColor", "p.d.downloads.rateAbove0"
       );
-      tab.addGroup("l.fonts");
-      tab.addFont("downloadsPausedFontData", "p.d.downloads.pausedFontData");
-      tab.addFont("downloadsQueuedFontData", "p.d.downloads.queuedFontData");
-      tab.addFont("downloadsDownloadedFontData", "p.d.downloads.downloadedFontData");
-      tab.addFont("downloadsRateAbove20FontData", "p.d.downloads.rateAbove20FontData");
-      tab.addFont("downloadsRateAbove10FontData", "p.d.downloads.rateAbove10FontData");
-      tab.addFont("downloadsRateAbove0FontData", "p.d.downloads.rateAbove0FontData");
-      tab.finish();
+      colors.finish();
+      PreferenceTab fonts = sections.addSection("l.fonts");
+      fonts.addFont("downloadsPausedFontData", "p.d.downloads.pausedFontData");
+      fonts.addFont("downloadsQueuedFontData", "p.d.downloads.queuedFontData");
+      fonts.addFont("downloadsDownloadedFontData", "p.d.downloads.downloadedFontData");
+      fonts.addFont("downloadsRateAbove20FontData", "p.d.downloads.rateAbove20FontData");
+      fonts.addFont("downloadsRateAbove10FontData", "p.d.downloads.rateAbove10FontData");
+      fonts.addFont("downloadsRateAbove0FontData", "p.d.downloads.rateAbove0FontData");
+      fonts.finish();
    }
 
    private void createSearchTab(PreferenceTab tab) {

@@ -67,8 +67,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   another one. The fields of the SSH tunnel only show if you use it, and Sancho warns you if the host and the port
   do not go through the tunnel. After an error, the window opens with the connection that failed, not with the
   default one.
-- **Preferences.** The options are in groups with a title, with shorter texts, and there are no tabs inside
-  other tabs. The language is chosen by its name. The pages of the core are together, below *Core*. Only what you
+- **Preferences.** The options are in groups with a title, with shorter texts. The longest tabs, such as
+  *Downloads*, have a row of buttons below the tabs for their sections. The language is chosen by its name. The pages of the core are together, below *Core*. Only what you
   change is saved, so an option of the core that another person changed at the same time is not lost. The mouse
   wheel moves the page and never changes a value.
 - **Error report.** Sancho no longer adds the folder of its settings or the SSH server to the text, because the

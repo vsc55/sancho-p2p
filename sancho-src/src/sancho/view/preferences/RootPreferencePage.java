@@ -29,13 +29,13 @@ class RootPreferencePage extends CPreferencePage {
    protected void createContents(Composite parent) {
       CTabFolder tabFolder = UnderlineTabRenderer.createTabFolder(parent);
       this.createGeneralTab(createTab(this, tabFolder, DialogIcon.GEAR, "p.general"));
-      this.createDownloadsTab(createTab(this, tabFolder, DialogIcon.DOWNLOAD, "l.downloads"));
+      this.createDownloadsTab(createSections(this, tabFolder, DialogIcon.DOWNLOAD, "l.downloads"));
       this.createSearchTab(createTab(this, tabFolder, DialogIcon.SEARCH, "tab.search"));
       this.createConsoleTab(createTab(this, tabFolder, DialogIcon.TERMINAL, "tab.console"));
       this.createStatisticsTab(createTab(this, tabFolder, DialogIcon.LEVEL, "tab.statistics"));
       this.createServersTab(createTab(this, tabFolder, DialogIcon.SERVER, "tab.servers"));
       this.createRoomsTab(createTab(this, tabFolder, DialogIcon.CHAT, "tab.rooms"));
-      this.createWebBrowserTab(createTab(this, tabFolder, DialogIcon.GLOBE, "l.browser"));
+      this.createWebBrowserTab(createSections(this, tabFolder, DialogIcon.GLOBE, "l.browser"));
       tabFolder.setSelection(0);
    }
 
@@ -86,7 +86,14 @@ class RootPreferencePage extends CPreferencePage {
       tab.addChoice("locale", "p.r.general.locale", values.toArray(new String[0]), texts.toArray(new String[0]));
    }
 
-   private void createDownloadsTab(PreferenceTab tab) {
+   private void createDownloadsTab(PreferenceSections sections) {
+      this.createDownloadsGeneral(sections.addSection("p.general"));
+      this.createPreview(sections.addSection("p.section.preview"));
+      this.createExplorer(sections.addSection("p.explorer"));
+      this.createWebServices(sections.addSection("mi.webServices"));
+   }
+
+   private void createDownloadsGeneral(PreferenceTab tab) {
       tab.addGroup("p.group.update");
       tab.addNumber("updateDelay", "p.r.downloads.updateDelay", 0, 600);
       tab.addNumber("requestFileInfoDelay", "p.r.downloads.requestFileInfoDelay", 0, 99999);
@@ -114,7 +121,10 @@ class RootPreferencePage extends CPreferencePage {
       tab.addGroup("p.group.completed");
       tab.addCheck("downloadCompleteDialog", "p.r.downloads.downloadCompleteDialog");
       tab.addCheck("downloadCompleteLog", "p.r.downloads.downloadCompleteLog");
-      tab.addGroup("m.d.preview");
+      tab.finish();
+   }
+
+   private void createPreview(PreferenceTab tab) {
       tab.addInfo("p.previewInfo");
       tab.addProgram("previewExecutable", "p.r.downloads.previewExecutable");
       tab.addFolder("previewWorkingDirectory", "p.r.downloads.previewWorkingDirectory");
@@ -122,12 +132,17 @@ class RootPreferencePage extends CPreferencePage {
       tab.addCheck("previewUseHttp", "p.r.downloads.previewUseHttp");
       tab.addInfo("p.previewHttpInfo");
       this.addField(new PreviewProgramsField(tab, this.getStore()));
-      tab.addGroup("p.explorer");
+      tab.finish();
+   }
+
+   private void createExplorer(PreferenceTab tab) {
       tab.addInfo("p.explorerInfo");
       tab.addProgram("explorerExecutable", "p.r.downloads.explorerExecutable");
       tab.addFolder("explorerOpenFolder", "p.r.downloads.explorerOpenFolder");
-      tab.addGroup("mi.webServices");
+      tab.finish();
+   }
 
+   private void createWebServices(PreferenceTab tab) {
       for (int i = 1; i < 6; i++) {
          tab.addPair(String.valueOf(i), "webServiceName" + i, "p.r.downloads.webservice.name", "webServiceURL" + i, "p.r.downloads.webservice.url");
       }
@@ -179,21 +194,23 @@ class RootPreferencePage extends CPreferencePage {
       tab.finish();
    }
 
-   private void createWebBrowserTab(PreferenceTab tab) {
+   private void createWebBrowserTab(PreferenceSections sections) {
       // Windows and macOS always open the web pages with the browser of the system.
       if (SWT.getPlatform().equals("gtk")) {
-         tab.addGroup("p.r.general.defaultBrowser");
-         tab.addInfo("p.webBrowserInfo");
-         tab.addProgram("defaultWebBrowser", "hm.program");
+         PreferenceTab program = sections.addSection("p.r.general.defaultBrowser");
+         program.addInfo("p.webBrowserInfo");
+         program.addProgram("defaultWebBrowser", "hm.program");
+         program.finish();
       }
 
-      tab.addGroup("l.favorites");
-      tab.addFile("bookmarksFile", "p.r.webbrowser.bookmarksFile", "*.html", "*.htm");
-      tab.addFile("adrFile", "p.r.webbrowser.adrFile", "*.adr");
-      tab.addNumber("maxFavoriteLength", "p.r.webbrowser.maxFavoriteLength", 0, 500);
-      tab.addGroup("l.toolItems");
-      this.addToolItems(tab, "webBrowserToolItem", "p.r.webbrowser.toolItems", "p.r.webbrowser.toolItem");
-      tab.finish();
+      PreferenceTab favorites = sections.addSection("l.favorites");
+      favorites.addFile("bookmarksFile", "p.r.webbrowser.bookmarksFile", "*.html", "*.htm");
+      favorites.addFile("adrFile", "p.r.webbrowser.adrFile", "*.adr");
+      favorites.addNumber("maxFavoriteLength", "p.r.webbrowser.maxFavoriteLength", 0, 500);
+      favorites.finish();
+      PreferenceTab buttons = sections.addSection("l.toolItems");
+      this.addToolItems(buttons, "webBrowserToolItem", "p.r.webbrowser.toolItems", "p.r.webbrowser.toolItem");
+      buttons.finish();
    }
 
    private static String[] getLocales() {
