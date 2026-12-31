@@ -155,6 +155,7 @@ preferences. Sancho translates these texts of field 5, one for each line:
 - `Can't set <option>: the <TCP or UDP> port <n> is already used by the option <option>`
 - the same two with `of <port option>` after the number, when the option turns on a network
 - `Can't set <option>: the value is not a valid port`
+- `Can't set <option>: this core was built without this network`
 
 Console commands (opcode 29) have no opcode 60: the core answers them only in the console, with the command
 (`Eval command: reshare`) and a text that starts with "You are not allowed to". `ConsoleMessage` recognizes

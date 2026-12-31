@@ -23,6 +23,7 @@ public class RefusedRequest {
       "Can't set (\\S+): the (\\w+) port (\\d+)(?: of (\\S+))? is already (?:in use|used by the option (\\S+))"
    );
    private static final Pattern PORT_INVALID = Pattern.compile("Can't set (\\S+): the value is not a valid port");
+   private static final Pattern MISSING_NETWORK = Pattern.compile("Can't set (\\S+): this core was built without this network");
    private int opcode;
    private int reason;
    private int id;
@@ -51,7 +52,7 @@ public class RefusedRequest {
    // Falls back to the text of the core (always in English) for any reason, request or item
    // that is not known here, so the core can add new ones without a new protocol version.
    public String getMessage(ICore core) {
-      String message = this.getPortMessage();
+      String message = this.getOptionMessage();
       if (message != null) {
          return message;
       }
@@ -70,18 +71,19 @@ public class RefusedRequest {
       return message != null ? message : this.coreText.trim().replaceAll("\\s+", " ");
    }
 
-   // The core has one line for each option. Null if none of them is about a port.
-   private String getPortMessage() {
-      if (!this.coreText.contains("port")) {
-         return null;
-      }
-
+   // The core has one line for each option. Null if none of them has a known reason.
+   private String getOptionMessage() {
       String[] lines = this.coreText.trim().split("\\s*\n\\s*");
-      String[] translated = Arrays.stream(lines).map(RefusedRequest::translatePort).toArray(String[]::new);
+      String[] translated = Arrays.stream(lines).map(RefusedRequest::translateReason).toArray(String[]::new);
       return Arrays.equals(lines, translated) ? null : Arrays.stream(translated).collect(Collectors.joining(". "));
    }
 
-   private static String translatePort(String line) {
+   private static String translateReason(String line) {
+      Matcher missing = MISSING_NETWORK.matcher(line);
+      if (missing.matches()) {
+         return HeaderDialog.format("refused.missingNetwork", missing.group(1));
+      }
+
       Matcher matcher = PORT_INVALID.matcher(line);
       if (matcher.matches()) {
          return HeaderDialog.format("refused.portInvalid", matcher.group(1));
