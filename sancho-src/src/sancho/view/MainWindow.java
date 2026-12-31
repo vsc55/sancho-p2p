@@ -30,6 +30,7 @@ import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import sancho.core.CoreFactory;
+import sancho.model.mldonkey.AccountCollection;
 import sancho.model.mldonkey.File;
 import sancho.core.ICore;
 import sancho.core.Notice;
@@ -91,6 +92,8 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    // tabs exist), and the splash pumps the event loop while tabs are created, so without
    // this guard a tray double-click during startup restores a half-built, empty window.
    private volatile boolean guiReady;
+   private static final int SHARES_TAB_INDEX = 3;
+   private boolean sharesTabHidden;
 
    public MainWindow(Display display) {
       Sancho.bHasLoaded = true;
@@ -187,6 +190,9 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
 
       // The window is fully built and opened now, so the tray icon may act on clicks.
       this.guiReady = true;
+      if (this.coolBar != null) {
+         this.updateSharesTab();
+      }
 
       try {
          while (!this.shell.isDisposed()) {
@@ -278,6 +284,7 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
       Composite statusComposite = new Composite(sashForm, 0);
       statusComposite.setLayout(new FillLayout());
       WidgetFactory.loadSashForm(sashForm, sashPrefName);
+      this.observeAccounts();
       this.addTabs();
       this.coolBar.layoutCoolBar();
       this.statusLine = new StatusLine(this, sashForm, this.pageContainer, statusComposite);
@@ -346,15 +353,93 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
 
    private void addTabs() {
       String ids = IDSelector.loadIDs("mainWindowTabs", this.getAllTabIDs());
+      this.sharesTabHidden = this.isSharesTabUseless();
 
       for (int i = 0; i < ids.length(); i++) {
          int tabIndex = ids.charAt(i) - 'A';
-         this.addTab(tabIndex);
+         if (tabIndex != SHARES_TAB_INDEX || !this.sharesTabHidden) {
+            this.addTab(tabIndex);
+         }
+      }
+
+      if (this.registeredTabs.isEmpty()) {
+         this.addTab(SHARES_TAB_INDEX);
       }
 
       this.setVisible(true);
       AbstractTab tab = (AbstractTab)this.registeredTabs.get(0);
       tab.setActive();
+   }
+
+   private void observeAccounts() {
+      if (Sancho.hasCollectionFactory()) {
+         this.getCore().getAccountCollection().addObserver(this);
+      }
+   }
+
+   // The core sends no shared files to users who can neither list nor add them. Cores that do not say what the
+   // user can do keep the tab, and until the answer of a new connection arrives nothing changes.
+   private boolean isSharesTabUseless() {
+      if (!Sancho.hasCollectionFactory()) {
+         return this.sharesTabHidden;
+      } else if (!AccountCollection.isSupported(this.getCore())) {
+         return false;
+      } else {
+         AccountCollection accounts = this.getCore().getAccountCollection();
+         return accounts.isLoaded() ? !accounts.canUseShares() : this.sharesTabHidden;
+      }
+   }
+
+   private void updateSharesTab() {
+      boolean hidden = this.isSharesTabUseless();
+      if (hidden != this.sharesTabHidden) {
+         this.sharesTabHidden = hidden;
+         if (hidden) {
+            this.removeSharesTab();
+         } else {
+            this.restoreSharesTab();
+         }
+
+         this.coolBar.layoutCoolBar();
+      }
+   }
+
+   private AbstractTab findSharesTab() {
+      for (Object tab : this.registeredTabs) {
+         if (tab instanceof SharesTab) {
+            return (AbstractTab)tab;
+         }
+      }
+
+      return null;
+   }
+
+   // It stays if it is the only tab that the user has chosen.
+   private void removeSharesTab() {
+      AbstractTab tab = this.findSharesTab();
+      if (tab != null && this.registeredTabs.size() > 1) {
+         this.registeredTabs.remove(tab);
+         if (tab.isActive()) {
+            this.setCurrentTab(0);
+         }
+
+         this.coolBar.removeMainToolButton(tab.getToolButton());
+         tab.dispose();
+      }
+   }
+
+   // Back to its place in the order that the user has chosen, if it is one of the chosen tabs.
+   private void restoreSharesTab() {
+      String ids = IDSelector.loadIDs("mainWindowTabs", this.getAllTabIDs());
+      int end = ids.indexOf('A' + SHARES_TAB_INDEX);
+      if (end != -1 && this.findSharesTab() == null) {
+         int position = Sancho.noBrowser && ids.substring(0, end).indexOf('A' + 8) != -1 ? end - 1 : end;
+         this.addTab(SHARES_TAB_INDEX);
+         AbstractTab tab = (AbstractTab)this.registeredTabs.remove(this.registeredTabs.size() - 1);
+         this.registeredTabs.add(position, tab);
+         this.coolBar.moveLastMainToolButton(position);
+         tab.setVisible(this.shell.isVisible() && !this.shell.getMinimized());
+      }
    }
 
    public AbstractTab getActiveTab() {
@@ -450,7 +535,13 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
 
    public void update(MyObservable observable, final Object arg, int eventType) {
       if (this.shell != null && !this.shell.isDisposed() && !this.closing) {
-         if (observable instanceof CoreFactory) {
+         if (observable instanceof AccountCollection && arg == observable) {
+            this.shell.getDisplay().asyncExec(() -> {
+               if (!this.shell.isDisposed() && this.guiReady) {
+                  this.updateSharesTab();
+               }
+            });
+         } else if (observable instanceof CoreFactory) {
             // asyncExec so this core-thread observer callback doesn't block on the
             // UI thread; the update is fire-and-forget and asyncExec keeps order.
             this.shell.getDisplay().asyncExec(new Runnable() {
@@ -467,13 +558,17 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
                         }
                      } else if (arg instanceof Boolean) {
                         boolean connected = arg == Boolean.TRUE;
-
                         for (Object tabObject : MainWindow.this.registeredTabs) { AbstractTab tab = (AbstractTab)tabObject;
                            if (connected) {
                               tab.onConnect();
                            } else {
                               tab.onDisconnect();
                            }
+                        }
+
+                        if (connected && MainWindow.this.coolBar != null) {
+                           MainWindow.this.observeAccounts();
+                           MainWindow.this.updateSharesTab();
                         }
 
                         if (MainWindow.this.statusLine != null) {

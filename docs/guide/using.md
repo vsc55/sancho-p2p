@@ -8,7 +8,7 @@ Most of the actions are in the menu that opens when you **right-click** a row.
 | Transfers | Downloads, where they come from, and who is downloading from you |
 | Search | Searches and their results |
 | Servers | The servers the core knows, and their users |
-| Shares | The files you share |
+| Shares | The files you share. Hidden if the core does not let you list or add them |
 | Console | The text console of the core |
 | Statistics | Speed graphs and numbers for each network |
 | Friends | Your friends, their files and private messages |

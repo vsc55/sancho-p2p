@@ -85,6 +85,17 @@ public class AccountCollection extends MyObservable implements IObject {
       return this.manager;
    }
 
+   // Whether the list has arrived, so that what the connected user can do is known.
+   public synchronized boolean isLoaded() {
+      return !this.ownName.equals("");
+   }
+
+   // Whether the connected user can list or add shared files. The core allows both, and nothing in between, to
+   // the same users that can manage the others.
+   public synchronized boolean canUseShares() {
+      return this.manager;
+   }
+
    public synchronized boolean isOwn(String name) {
       return this.ownName.equals(name);
    }

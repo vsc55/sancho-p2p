@@ -10,6 +10,12 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ## [0.9.20] — Unreleased
 
+### Changed
+
+- **No Shares tab without permission.** The core sends the shared files only to users who can list or add
+  them, so for the others the tab was always empty. It is now hidden for them, and comes back if they get
+  the permission. This needs a core with GUI protocol 44; with older ones the tab stays.
+
 ### Fixed
 
 - **Buttons that did nothing without permission.** Some buttons, such as *Reshare directories* in the
