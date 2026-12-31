@@ -26,13 +26,9 @@ Backlog of improvements for the modernized `sancho-p2p` build. Done items live i
   bound to its `CTabItem` and every read/write resolves the selected/relevant tab's
   combo, so with multiple tabs the URL no longer lands in the last-created tab's bar.
   See CHANGELOG.
-- [ ] **Verify / fix chunk-bar blur on HiDPI (>100% display scaling).** The Downloads
-  "chunks" column and the chunk detail dialogs round-trip through
-  `ImageData.scaledTo()` (`ChunkImageData` / `ChunkCanvas`), which loses device
-  resolution on a scaled monitor (125/150/200%) → soft/blurry bars. Not visible at
-  100%. Fix candidates: blit the composed bar with the 8-arg scaled `drawImage`
-  instead of pre-scaling via `ImageData`, or at least `gc.setInterpolation(SWT.HIGH)`
-  + `setAntialias(SWT.ON)` before the blit. Needs a >100% Windows display to observe.
+- [x] ~~Verify / fix chunk-bar blur on HiDPI (>100% display scaling)~~ — done: `ChunkBar` replaces the two copies of
+  the painter and calculates the picture with the pixels of the screen (`ImageDataProvider`), so nothing is scaled.
+  Checked with `-Dswt.autoScale=150` and `200`. See CHANGELOG.
 
 - [x] ~~Verify UTF-8 decoding of core strings (charset fix)~~ — done: confirmed against
   a real MLDonkey core on Windows. `MessageBuffer.getString` decodes core strings as

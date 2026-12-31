@@ -1,6 +1,5 @@
 package sancho.view.transfer.downloads;
 
-import java.util.Hashtable;
 import org.eclipse.jface.viewers.ICustomViewer;
 import org.eclipse.jface.viewers.ITableFontProvider;
 import org.eclipse.swt.SWT;
@@ -16,7 +15,7 @@ import sancho.model.mldonkey.File;
 import sancho.model.mldonkey.enums.EnumFileState;
 import sancho.model.mldonkey.enums.EnumHostState;
 import sancho.view.preferences.PreferenceLoader;
-import sancho.view.transfer.ChunkImageData;
+import sancho.view.transfer.ChunkBar;
 import sancho.view.transfer.FileClient;
 import sancho.view.viewer.GView;
 import sancho.view.viewer.IGContentProvider;
@@ -41,7 +40,6 @@ public class DownloadTreeLabelProvider extends GTableLabelProvider implements IT
    private Color unAvailableFileColor;
    private Color containsFakeColor;
    private boolean indicateFakes;
-   private Hashtable chunkImageDataCache = new Hashtable();
    private int margin = SWT.getPlatform().equals("win32") ? 1 : 4;
 
    public DownloadTreeLabelProvider(GView gView) {
@@ -66,13 +64,6 @@ public class DownloadTreeLabelProvider extends GTableLabelProvider implements IT
       }
    }
 
-   // Evict a stale element's cached chunk image. Called by the viewer when a download
-   // is removed/replaced/cleared; without it this map grew unbounded (the viewer used to
-   // prune a different, never-populated field).
-   public void removeFromCache(Object element) {
-      this.chunkImageDataCache.remove(element);
-   }
-
    private void drawChunks(Event event) {
       ICustomViewer viewer = (ICustomViewer)this.gView.getViewer();
       if (viewer.getEditors()) {
@@ -80,23 +71,18 @@ public class DownloadTreeLabelProvider extends GTableLabelProvider implements IT
          Rectangle bounds = item.getBounds(event.index);
          Object data = item.getData();
          if (data != null) {
-            ChunkImageData chunkImageData = (ChunkImageData)this.chunkImageDataCache.get(data);
-            if (chunkImageData == null) {
-               File file = null;
-               Client client = null;
-               if (data instanceof File) {
-                  file = (File)data;
-               } else if (data instanceof FileClient) {
-                  FileClient fileClient = (FileClient)data;
-                  file = fileClient.getFile();
-                  client = fileClient.getClient();
-               }
-
-               chunkImageData = new ChunkImageData(this.gView.getComposite().getDisplay(), client, file, null, true, bounds.width, event.height);
-               this.chunkImageDataCache.put(data, chunkImageData);
+            Client client = null;
+            File file = null;
+            if (data instanceof File) {
+               file = (File)data;
+            } else if (data instanceof FileClient) {
+               client = ((FileClient)data).getClient();
+               file = ((FileClient)data).getFile();
             }
 
-            chunkImageData.drawTo(bounds.width - this.margin, event);
+            if (file != null) {
+               ChunkBar.paintRow(event.gc, new Rectangle(event.x, event.y + 1, bounds.width - this.margin, event.height - 2), client, file);
+            }
          }
       }
    }

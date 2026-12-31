@@ -11,8 +11,7 @@ import sancho.model.mldonkey.File;
 import sancho.model.mldonkey.enums.AbstractEnum;
 import sancho.model.mldonkey.enums.EnumExtension;
 import sancho.view.preferences.PreferenceLoader;
-import sancho.view.transfer.ChunkCanvas;
-import sancho.view.transfer.ChunkImageData;
+import sancho.view.transfer.ChunkBar;
 import sancho.view.transfer.clients.ClientTableView;
 import sancho.view.utility.WidgetFactory;
 import sancho.view.viewFrame.ViewFrame;
@@ -210,8 +209,7 @@ public class DownloadTreeView extends GTreeView implements ICellModifier {
       boolean displayChunkGraphs = PreferenceLoader.loadBoolean("displayChunkGraphs");
       this.treeViewer.setChunksColumn(this.columnIDs.indexOf("J"));
       this.treeViewer.setEditors(displayChunkGraphs);
-      ChunkCanvas.loadColors();
-      ChunkImageData.loadColors();
+      ChunkBar.loadPreferences();
       this.treeViewer.clearAll();
       this.getTree().clearAll(true);
    }

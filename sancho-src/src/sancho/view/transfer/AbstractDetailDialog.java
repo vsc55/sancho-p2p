@@ -23,7 +23,7 @@ public abstract class AbstractDetailDialog extends DetailDialog implements MyObs
 
    protected Label createChunkBar(Composite composite, String title, Client client, File file, Network network) {
       Label label = this.createTitle(composite, title);
-      ChunkCanvas chunkCanvas = new ChunkCanvas(composite, SWT.NO_BACKGROUND, client, file, network, false);
+      ChunkCanvas chunkCanvas = new ChunkCanvas(composite, client, file, network);
       GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
       gridData.heightHint = 18;
       chunkCanvas.setLayoutData(gridData);
