@@ -67,6 +67,7 @@ abstract class PreferenceField {
 
    static class Check extends PreferenceField {
       private final Button button;
+      private boolean available = true;
       private Consumer<Boolean> listener = value -> {
       };
 
@@ -83,11 +84,11 @@ abstract class PreferenceField {
       }
 
       protected Object read() {
-         return this.store.getBoolean(this.name);
+         return this.available && this.store.getBoolean(this.name);
       }
 
       protected Object readDefault() {
-         return this.store.getDefaultBoolean(this.name);
+         return this.available && this.store.getDefaultBoolean(this.name);
       }
 
       protected void write(Object value) {
@@ -105,6 +106,13 @@ abstract class PreferenceField {
 
       void setEnabled(boolean enabled) {
          this.button.setEnabled(enabled);
+      }
+
+      // For an option that does nothing. It shows off, also if it is saved as on, and does not count as a change.
+      void setUnavailable() {
+         this.available = false;
+         this.button.setEnabled(false);
+         this.load();
       }
    }
 

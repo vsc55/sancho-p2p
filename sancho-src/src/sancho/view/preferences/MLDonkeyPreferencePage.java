@@ -225,7 +225,7 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       this.tab.setRestartKey("p.restartCore");
 
       for (Option option : this.options) {
-         if (pattern.matcher(option.getName()).find() && !(onlyChanged && !isChanged(option))) {
+         if (pattern.matcher(option.getName()).find() && !(onlyChanged && !this.isChanged(option))) {
             this.createField(option);
          }
       }
@@ -235,8 +235,9 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       this.area.setRedraw(true);
    }
 
-   private static boolean isChanged(Option option) {
-      return !RANDOM_DEFAULTS.contains(option.getName()) && !option.getValue().equals(option.getDefaultValue());
+   private boolean isChanged(Option option) {
+      String name = option.getName();
+      return !RANDOM_DEFAULTS.contains(name) && !this.isMissingNetwork(name) && !option.getValue().equals(option.getDefaultValue());
    }
 
    private void createField(Option option) {
@@ -265,7 +266,10 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       PreferenceField field;
       if (option.getType() == EnumTagType.BOOL || isBoolean(value)) {
          PreferenceField.Check check = this.tab.addCheckText(name, text, toolTip);
-         check.setEnabled(!missingNetwork);
+         if (missingNetwork) {
+            check.setUnavailable();
+         }
+
          field = check;
       } else if (isInteger(value)) {
          field = this.tab.addNumberText(name, text, toolTip, Integer.MIN_VALUE, Integer.MAX_VALUE);

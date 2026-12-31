@@ -85,8 +85,9 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   Before, only the status bar said it. If the core says that a port is already in use, belongs to another option or is
   not valid, Sancho says it too, also when you turn on a network.
 - **Networks that the core does not have.** A core can be built without some networks, and its options to turn
-  them on do nothing. They are now disabled in the preferences, with the reason. The ones of Overnet, Kademlia and the
-  eDonkey servers say that they are part of Donkey or what they do.
+  them on do nothing. They are now off and disabled in the preferences, with the reason, also if the core has
+  them saved as on. The ones of Overnet, Kademlia and the eDonkey servers say that they are part of Donkey or
+  what they do.
 - **Pages for Overnet and Kademlia.** They are below *Donkey*, with a core that sends their options, such as the
   port. The cores up to now do not send them.
 - **Error report.** Sancho no longer adds the folder of its settings or the SSH server to the text, because the
