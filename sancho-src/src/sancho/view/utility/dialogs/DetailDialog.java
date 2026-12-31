@@ -96,6 +96,17 @@ public abstract class DetailDialog extends HeaderDialog {
       return valueLabel;
    }
 
+   // A file can have several hashes, one for each network.
+   protected Composite createFilePanel(Composite composite, String... hashes) {
+      Composite panel = this.createPanel(composite, DialogIcon.FILE, SResources.getString("l.file"));
+
+      for (String hash : hashes) {
+         setFact(this.createFact(panel, getLabelText("dd.f.hash"), 2), hash);
+      }
+
+      return panel;
+   }
+
    protected static void setFact(CLabel valueLabel, String value) {
       if (!valueLabel.isDisposed() && !value.equals(valueLabel.getData())) {
          valueLabel.setData(value);

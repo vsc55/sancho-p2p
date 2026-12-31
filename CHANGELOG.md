@@ -18,6 +18,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Members of a group.** The window to edit a group has the list of users, to choose who belongs to it
   without opening each user. It also works with the group `mldonkey`. It warns if a user is left without a
   default group, or if you would stop being an administrator.
+- **Details of any shared file.** *File details*, in the menu of the Shares tab, was only there for the ones
+  with several files inside. It now shows the size, uploads, requests, format and hashes of any of them.
 - **Download from the details.** The details of a search result and the files of a client have a *Download*
   button.
 

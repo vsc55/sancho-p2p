@@ -51,10 +51,7 @@ public class UploadTableMenuListener extends GTableMenuListenerClient {
    public void menuAboutToShow(IMenuManager menu) {
       if (this.selectedObjects.size() > 0) {
          SharedFile sharedFile = (SharedFile)this.selectedObjects.get(0);
-         if (sharedFile.getSubFileNames() != null) {
-            menu.add(new SharedFileDetailAction());
-         }
-
+         menu.add(new SharedFileDetailAction());
          if (Sancho.hasCollectionFactory() && Sancho.getCore().getProtocol() >= 34) {
             Network network = Sancho.getCore().getNetworkCollection().getByEnum(EnumNetwork.BT);
             if (network != null) {

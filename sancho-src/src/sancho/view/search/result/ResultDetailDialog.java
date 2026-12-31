@@ -80,11 +80,7 @@ public class ResultDetailDialog extends DetailDialog {
       }
 
       if (hashes != null && hashes.length > 0) {
-         Composite panel = this.createPanel(composite, DialogIcon.FILE, SResources.getString("l.file"));
-
-         for (String hash : hashes) {
-            setFact(this.createFact(panel, getLabelText("dd.f.hash"), 2), hash);
-         }
+         this.createFilePanel(composite, hashes);
       }
    }
 }
