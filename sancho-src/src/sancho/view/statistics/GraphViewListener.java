@@ -2,7 +2,6 @@ package sancho.view.statistics;
 
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IMenuManager;
-import org.eclipse.swt.widgets.MessageBox;
 import sancho.view.utility.SResources;
 import sancho.view.viewFrame.SashViewFrame;
 import sancho.view.viewFrame.SashViewListener;
@@ -35,7 +34,7 @@ public class GraphViewListener extends SashViewListener {
       }
 
       public void run() {
-         new GraphHistory(this.graph);
+         new GraphHistory(this.graph).open();
       }
    }
 
@@ -50,11 +49,7 @@ public class GraphViewListener extends SashViewListener {
       }
 
       public void run() {
-         MessageBox messageBox = new MessageBox(GraphViewListener.this.graphCanvas.getShell(), 196);
-         messageBox.setMessage(SResources.getString("mi.areYouSure"));
-         if (messageBox.open() == 64) {
-            this.graph.clearHistory();
-         }
+         GraphHistory.askToClear(GraphViewListener.this.graphCanvas.getShell(), this.graph);
       }
    }
 

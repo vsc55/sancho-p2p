@@ -24,7 +24,7 @@ see their details. The details also have the other names of the file, its commen
 it. If your core does not move the finished downloads to their final folder by itself, *Commit selected*
 does it.
 
-To choose the columns, right-click the title of the list (*Downloads*) and open *Column Selector*.
+To choose the columns, right-click the title of the list (*Downloads*) and open *Choose columns...*.
 
 ### Add a download
 
@@ -34,7 +34,8 @@ To choose the columns, right-click the title of the list (*Downloads*) and open 
 - **From the web browser:** see [Links and .torrent files](links.md).
 - **From a search:** double-click a result.
 
-*Tools → Download history* lists the downloads that are already complete.
+*Tools → Download history* lists the downloads that are already complete. *Delete history...* empties the list; the
+files are not touched.
 
 ## Shared files
 

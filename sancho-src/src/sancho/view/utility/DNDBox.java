@@ -240,7 +240,7 @@ public class DNDBox implements MyObserver, PaintListener {
 
             menuManager.add(new Separator());
             menuManager.add(new PreferencesAction(DNDBox.this.mainWindow));
-            new BandwidthDialog(DNDBox.this.shell, menuManager);
+            BandwidthDialog.addToMenu(DNDBox.this.shell, menuManager);
          }
       }
    }

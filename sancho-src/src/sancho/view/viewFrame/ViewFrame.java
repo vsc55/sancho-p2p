@@ -48,6 +48,10 @@ public class ViewFrame {
    protected MyViewForm viewForm;
    protected boolean visible;
 
+   public String getTitle() {
+      return SResources.getString(this.prefString);
+   }
+
    public ViewFrame(Composite parent, String prefString, String imageString, AbstractTab tab) {
       this(parent, prefString, imageString, tab, false);
    }

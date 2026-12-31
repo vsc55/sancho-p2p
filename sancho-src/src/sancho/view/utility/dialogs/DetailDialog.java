@@ -1,7 +1,6 @@
 package sancho.view.utility.dialogs;
 
 import org.eclipse.jface.dialogs.IDialogConstants;
-import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CLabel;
 import org.eclipse.swt.custom.CTabFolder;
@@ -16,8 +15,10 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Text;
 import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.view.MainWindow;
+import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
 
@@ -68,13 +69,7 @@ public abstract class DetailDialog extends HeaderDialog {
    }
 
    protected Label createTitle(Composite composite, String text) {
-      Label label = new Label(composite, SWT.NONE);
-      label.setText(escape(text));
-      label.setFont(JFaceResources.getFontRegistry().getBold(JFaceResources.DIALOG_FONT));
-      GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
-      gridData.verticalIndent = 2;
-      label.setLayoutData(gridData);
-      return label;
+      return this.createTitle(composite, text, 1);
    }
 
    // For a table, which takes the space that is left. Its own size does not count: it can be wider than the screen.
@@ -86,6 +81,19 @@ public abstract class DetailDialog extends HeaderDialog {
       gridData.heightHint = height;
       area.setLayoutData(gridData);
       return area;
+   }
+
+   // A long text to read or copy, which takes the space that is left.
+   protected static Text createTextArea(Composite composite, String value, int height) {
+      Text text = new Text(composite, SWT.MULTI | SWT.READ_ONLY | SWT.BORDER | SWT.H_SCROLL | SWT.V_SCROLL);
+      text.setBackground(text.getDisplay().getSystemColor(SWT.COLOR_LIST_BACKGROUND));
+      text.setFont(PreferenceLoader.loadFont("consoleFontData"));
+      GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
+      gridData.widthHint = 100;
+      gridData.heightHint = height;
+      text.setLayoutData(gridData);
+      text.setText(value);
+      return text;
    }
 
    protected static Composite createFacts(Composite composite, int columns) {

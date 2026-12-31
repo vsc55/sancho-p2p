@@ -291,10 +291,7 @@ public class PreferenceLoader {
       store.setDefault("tableHilightSorted", false);
       store.setDefault("tableSortIndicator", true);   // was !"carbon" (removed SWT platform); always true now
       setDColor(store, display, "tableSortedColumnBGColor", 29);
-      PreferenceConverter.setDefault(store, "downloadHistoryWindowBounds", new Rectangle(0, 0, 500, 400));
-      PreferenceConverter.setDefault(store, "downloadCompleteWindowBounds", new Rectangle(0, 0, 320, 300));
       PreferenceConverter.setDefault(store, "windowBounds", new Rectangle(40, 40, 580, 420));
-      PreferenceConverter.setDefault(store, "graphHistoryWindowBounds", new Rectangle(40, 40, 580, 420));
       PreferenceConverter.setDefault(store, "dndBoxWindowBounds", new Rectangle(-1, 0, 0, 0));
       setDColor(store, display, "dndBackgroundColor", 22);
       setDColor(store, display, "dndForegroundColor", 2);

@@ -26,6 +26,7 @@ import sancho.view.preferences.PreferenceLoader;
 
 public class SResources {
    private static ImageRegistry imageRegistry;
+   private static Locale locale;
    private static Hashtable stringRegistry;
    private static Hashtable ext2NameRegistry;
    private static final String epDirectory = "e/";
@@ -837,6 +838,11 @@ public class SResources {
       return createRawImage("n/" + name + ".png");
    }
 
+   // The language of the texts.
+   public static Locale getLocale() {
+      return locale;
+   }
+
    private static ImageDescriptor createID_E(String name) {
       return createRawImage("e/" + name + ".png");
    }
@@ -890,19 +896,20 @@ public class SResources {
                variant = localeParts.nextToken();
             }
 
-            Locale locale = new Locale(language, country, variant);
+            Locale preferredLocale = new Locale(language, country, variant);
             File homeOverride = new File(homeDir + bundleName + "_" + localeCode + ".properties");
             if (homeOverride.exists()) {
                URLClassLoader homeLoader = new URLClassLoader(new URL[]{new URL("file:///" + homeDir)}, classpathLoader);
-               bundle = ResourceBundle.getBundle(bundleName, locale, homeLoader, noOsFallback);
+               bundle = ResourceBundle.getBundle(bundleName, preferredLocale, homeLoader, noOsFallback);
             } else {
-               bundle = ResourceBundle.getBundle(bundleName, locale, classpathLoader, noOsFallback);
+               bundle = ResourceBundle.getBundle(bundleName, preferredLocale, classpathLoader, noOsFallback);
             }
          }
       } catch (Exception exception) {
          bundle = ResourceBundle.getBundle(bundleName, Locale.ROOT, classpathLoader, noOsFallback);
       }
 
+      locale = bundle.getLocale().equals(Locale.ROOT) ? Locale.ENGLISH : bundle.getLocale();
       stringRegistry = new Hashtable();
       Enumeration keys = bundle.getKeys();
 

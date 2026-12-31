@@ -7,13 +7,15 @@ import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
 import sancho.view.utility.IDSelector;
 import sancho.view.utility.SResources;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.HeaderDialog;
 import sancho.view.viewer.GView;
 
 public class ColumnSelectorAction extends Action {
    private List gViewList;
 
    private ColumnSelectorAction() {
-      super(SResources.getString("l.tableColumns") + " " + SResources.getString("l.selector"));
+      super(SResources.getString("dlg.columns.menu"));
       this.setImageDescriptor(SResources.getImageDescriptor("preferences"));
       this.gViewList = new ArrayList();
    }
@@ -37,7 +39,15 @@ public class ColumnSelectorAction extends Action {
    public void run() {
       if (this.gViewList.size() != 0) {
          GView gView = (GView)this.gViewList.get(0);
-         IDSelector idSelector = new IDSelector(gView.getShell(), gView.getColumnLabels(), gView.getPreferenceString(), "TableColumns", "l.tableColumns");
+         IDSelector idSelector = new IDSelector(
+            gView.getShell(),
+            gView.getColumnLabels(),
+            gView.getPreferenceString(),
+            "TableColumns",
+            SResources.getString("dlg.columns"),
+            HeaderDialog.format("dlg.columns.heading", gView.getViewFrame().getTitle()),
+            DialogIcon.COLUMNS
+         );
          if (idSelector.open() == 0) {
             idSelector.savePrefs();
 

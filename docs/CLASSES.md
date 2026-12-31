@@ -186,13 +186,16 @@ These windows have the common look of `sancho.view.utility.dialogs`, which the r
 (see [the list in ToDo.md](https://github.com/vsc55/sancho-p2p/blob/main/ToDo.md#common-look-of-the-windows)):
 
 - `HeaderDialog` — base of the windows: header with icon, title and explanation, content, and a button that
-  says what it does. `Tone.DANGER` is for the windows that delete something: red icon, and Enter cancels.
+  says what it does. `rememberBounds` keeps the size and position in a preference. `Tone.DANGER` is for the windows that delete something: red icon, and Enter cancels.
 - `FormDialog` — over it, for the windows with fields: validation, the line that says what is wrong, and the
   usual fields (text, folder, number, slider). `validate()` returns an empty text for what is only missing.
 - `DetailDialog` — over `HeaderDialog` too, for the windows that show details: facts that can be copied, titles,
   tables, and only *Close*. `AbstractDetailDialog` (`sancho.view.transfer`) adds the bars of chunks and the live
   update.
 - `TextDialog` and `HostDialog` — ask for one text, or for a host and a port, without a class for each case.
+- `ConfirmDialog` — red question before something that cannot be undone; `ask()` returns the answer.
+- `BandwidthDialog` — the limits of the core and the saved options (`BandwidthPreset`). `addToMenu` builds the
+  bandwidth menu of the tray, the status bar and the drop box.
 - `DialogIcon` — the icons, drawn as lines so that they are sharp at any size.
 - `UnderlineTabRenderer` — the tabs inside a window.
 

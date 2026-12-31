@@ -9,22 +9,14 @@ import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.events.SelectionListener;
-import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.widgets.Button;
-import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.Shell;
 import sancho.core.Sancho;
 import sancho.utility.VersionInfo;
 import sancho.view.StatusLine;
 import sancho.view.preferences.PreferenceLoader;
+import sancho.view.utility.dialogs.VersionDialog;
 
 public class VersionChecker implements Runnable {
    URL url;
@@ -184,71 +176,5 @@ public class VersionChecker implements Runnable {
       }
 
       return null;
-   }
-
-   // Modal dialog shown when a newer release is available.
-   private static class VersionDialog extends Dialog {
-      String string;
-
-      public VersionDialog(Shell shell, String version) {
-         super(shell);
-         this.string = version;
-      }
-
-      protected void configureShell(Shell shell) {
-         super.configureShell(shell);
-         shell.setText(SResources.getString("l.newVersionTitle"));
-      }
-
-      protected Control createDialogArea(Composite parent) {
-         Composite composite = (Composite)super.createDialogArea(parent);
-         composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 5, 5, false));
-         Label label = new Label(composite, 0);
-         GridData gridData = new GridData(832);
-         gridData.horizontalSpan = 2;
-         label.setLayoutData(gridData);
-         label.setText(VersionInfo.getName() + ": " + SResources.getString("l.newVersionText"));
-         this.createLabel(composite, SResources.getString("l.current"), 128);
-         this.createLabel(composite, VersionInfo.getVersion(), 32);
-         this.createLabel(composite, SResources.getString("l.latest"), 128);
-         this.createLabel(composite, this.string, 32);
-         return composite;
-      }
-
-      private void createLabel(Composite composite, String text, int style) {
-         Label label = new Label(composite, 0);
-         label.setLayoutData(new GridData(512 | style));
-         label.setText(text);
-      }
-
-      protected Control createButtonBar(Composite parent) {
-         Composite composite = new Composite(parent, 0);
-         composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 5, 5, false));
-         composite.setLayoutData(new GridData(768));
-         this.createButton(composite, 128, SResources.getString("b.close"), new SelectionAdapter() {
-            public void widgetSelected(SelectionEvent event) {
-               VersionDialog.this.close();
-            }
-         });
-         this.createButton(
-            composite,
-            768,
-            SResources.getString("l.visit") + " " + SResources.getString("ti.web.sancho"),
-            new SelectionAdapter() {
-               public void widgetSelected(SelectionEvent event) {
-                  WebLauncher.openLink(VersionInfo.getReleasesPage());
-                  VersionDialog.this.close();
-               }
-            }
-         );
-         return composite;
-      }
-
-      protected void createButton(Composite composite, int style, String text, SelectionListener listener) {
-         Button button = new Button(composite, 0);
-         button.setLayoutData(new GridData(style));
-         button.setText(text);
-         button.addSelectionListener(listener);
-      }
    }
 }

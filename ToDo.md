@@ -160,23 +160,23 @@ verb; red windows (delete, stop) cancel with Enter; a refused request leaves the
 - [x] Shared file
 - [x] MP3 tags
 
-### Tools (0 of 15)
+### Tools (15 of 15)
 
-- [ ] Bandwidth
-- [ ] Choose options
-- [ ] Columns
-- [ ] Chunk colours
-- [ ] Core verbosity
-- [ ] Link ripper
-- [ ] Download history
-- [ ] Download complete
-- [ ] Transfer
-- [ ] New version
-- [ ] About
-- [ ] Debug
-- [ ] Bug report
-- [ ] Core console
-- [ ] Graph history
+- [x] Bandwidth
+- [x] Choose options
+- [x] Columns
+- [x] Chunk colours
+- [x] Core verbosity
+- [x] Link ripper
+- [x] Download history
+- [x] Download complete
+- [x] Transfer
+- [x] New version
+- [x] About
+- [x] Debug
+- [x] Bug report
+- [x] Core console
+- [x] Graph history
 
 ### Settings (0 of 5)
 
@@ -186,11 +186,11 @@ verb; red windows (delete, stop) cancel with Enter; a refused request leaves the
 - [ ] Connections, with the SSH tunnel
 - [ ] Preferences
 
-### Questions and notices (0 of 16)
+### Questions and notices (1 of 16)
 
 - [ ] Cancel downloads
 - [ ] Kill core
-- [ ] Clear graph history
+- [x] Clear graph history
 - [ ] Already downloaded
 - [ ] Core not found
 - [ ] Invalid login

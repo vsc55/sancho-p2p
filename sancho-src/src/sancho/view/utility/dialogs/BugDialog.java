@@ -1,11 +1,7 @@
 package sancho.view.utility.dialogs;
 
-import org.eclipse.jface.dialogs.Dialog;
+import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
@@ -13,35 +9,87 @@ import org.eclipse.swt.widgets.Text;
 import sancho.core.ICore;
 import sancho.core.Sancho;
 import sancho.utility.VersionInfo;
+import sancho.view.MainWindow;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WebLauncher;
-import sancho.view.utility.WidgetFactory;
 
-public class BugDialog extends Dialog {
-   String string;
+/** An unexpected error. The report is public, so Sancho adds no names, folders or addresses to the error. */
+public class BugDialog extends DetailDialog {
+   private final String trace;
+   private Text text;
 
-   public BugDialog(Shell shell, String message) {
-      super(shell);
-      this.string = message;
-      this.setShellStyle(this.getShellStyle() | 16);
+   public BugDialog(Shell shell, String trace) {
+      super(shell, SResources.getString("dlg.bug.title"), 640, true);
+      this.trace = trace;
+      this.setTone(Tone.DANGER);
+      this.setHeader(DialogIcon.BUG, SResources.getString("dlg.bug.heading"), SResources.getString("dlg.bug.info"));
    }
 
-   protected void configureShell(Shell shell) {
-      super.configureShell(shell);
-      shell.setText("Boog Ditekted!");
+   protected Control createContents(Composite parent) {
+      Control contents = super.createContents(parent);
+      // It opens by itself: the Enter key of someone who is typing must neither close it nor open the browser.
+      this.text.setFocus();
+      return contents;
    }
 
-   protected int boolean2Int(boolean value) {
-      return value ? 1 : 0;
+   protected void createButtonsForButtonBar(Composite parent) {
+      this.createButton(parent, IDialogConstants.OK_ID, SResources.getString("b.copyAndReport"), true);
+      this.createButton(parent, IDialogConstants.CANCEL_ID, SResources.getString("b.close"), false);
+   }
+
+   protected void okPressed() {
+      MainWindow.copyToClipboard(this.text.getText());
+      WebLauncher.openLink(VersionInfo.getBugPage() + "/new?template=bug_report.yml");
    }
 
    protected Control createDialogArea(Composite parent) {
       Composite composite = (Composite)super.createDialogArea(parent);
-      String info = "";
-      if (Sancho.getCore() != null) {
-         ICore core = Sancho.getCore();
-         info = core.getProtocol()
+      this.createWrappedLabel(composite, SResources.getString("dlg.bug.text"), 60, 1);
+      this.text = createTextArea(composite, this.getReport(), 240);
+      return composite;
+   }
+
+   private String getReport() {
+      return VersionInfo.getName()
+         + " "
+         + VersionInfo.getVersion()
+         + VersionInfo.getBrand()
+         + "\n"
+         + System.getProperty("os.name")
+         + " "
+         + System.getProperty("os.version")
+         + " "
+         + System.getProperty("java.vm.specification.vendor")
+         + " "
+         + System.getProperty("java.version")
+         + "\nswt-"
+         + VersionInfo.getSWTPlatform()
+         + "-"
+         + SWT.getVersion()
+         + " "
+         + Sancho.getUptime()
+         + "\n"
+         + Runtime.getRuntime().freeMemory()
+         + "/"
+         + Runtime.getRuntime().totalMemory()
+         + "\n"
+         + getCoreInfo()
+         + "\nCG:"
+         + toInt(PreferenceLoader.loadBoolean("displayChunkGraphs"))
+         + "|CE:"
+         + toInt(!PreferenceLoader.loadString("coreExecutable").equals(""))
+         + "|KC:"
+         + toInt(PreferenceLoader.loadBoolean("killCoreOnExit"))
+         + "|\n\n"
+         + this.trace;
+   }
+
+   private static String getCoreInfo() {
+      ICore core = Sancho.getCore();
+      String info = core == null
+         ? "No Core"
+         : core.getProtocol()
             + "|"
             + core.getFileCollection().size()
             + "|"
@@ -54,85 +102,10 @@ public class BugDialog extends Dialog {
             + core.getResultCollection().size()
             + "|"
             + core.getResultCollection().getNumResults();
-      } else {
-         info = "No Core";
-      }
-
-      info = info
-         + "\nCF:"
-         + Sancho.getCoreFactory().getNumRetries()
-         + ":"
-         + Sancho.getCoreFactory().getUptime()
-         + ":"
-         + Sancho.getCoreFactory().getConnectedString();
-      String memoryInfo = Runtime.getRuntime().freeMemory() + "/" + Runtime.getRuntime().totalMemory();
-      String prefsInfo = "CG:"
-         + this.boolean2Int(PreferenceLoader.loadBoolean("displayChunkGraphs"))
-         + "|CE:"
-         + this.boolean2Int(!PreferenceLoader.loadString("coreExecutable").equals(""))
-         + "|KC:"
-         + this.boolean2Int(PreferenceLoader.loadBoolean("killCoreOnExit"))
-         + "|";
-      Text text = new Text(composite, 2826);
-      text.setFont(PreferenceLoader.loadFont("consoleFontData"));
-      GridData gridData = new GridData(1808);
-      gridData.heightHint = 300;
-      text.setLayoutData(gridData);
-      text.setText(
-         "Please report this bug, and say *exactly* what you\nwere doing when it happened. Thank you.\n(Describe exactly how to _reproduce_ the bug if you can.)\n\nThe report is public. Do not attach your ConfigFile,\nit can have your passwords.\n\nConfigFile: "
-            + PreferenceLoader.getPrefFile()
-            + "\n\n---<snip>--- PLEASE INCLUDE ALL OF THE FOLLOWING ---\n\n1. Are you using the latest version? (core and gui)\n\n2. Can you duplicate the error using the java binary\n   version? (this will report better stackTraces and\n   help locate the bug)\n\n3. Does the bug depend upon a certain configuration\n   setting?  Does renaming your ConfigFile and starting\n   with a new one fix the problem?\n\n"
-            + System.getProperty("os.name")
-            + " "
-            + System.getProperty("os.version")
-            + " "
-            + System.getProperty("java.vm.specification.vendor")
-            + " "
-            + System.getProperty("java.version")
-            + "\n"
-            + "swt-"
-            + VersionInfo.getSWTPlatform()
-            + "-"
-            + SWT.getVersion()
-            + " "
-            + Sancho.getUptime()
-            + "\n"
-            + VersionInfo.getName()
-            + " "
-            + VersionInfo.getVersion()
-            + VersionInfo.getBrand()
-            + "\n"
-            + memoryInfo
-            + "\n"
-            + info
-            + "\n"
-            + prefsInfo
-            + "\n"
-            + this.string
-      );
-      return composite;
+      return info + "\nCF:" + Sancho.getCoreFactory().getNumRetries() + ":" + Sancho.getCoreFactory().getUptime();
    }
 
-   protected Control createButtonBar(Composite parent) {
-      Composite composite = new Composite(parent, 0);
-      composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 5, 5, false));
-      composite.setLayoutData(new GridData(768));
-      Button reportButton = new Button(composite, 0);
-      reportButton.setLayoutData(new GridData(768));
-      reportButton.setText(SResources.getString("b.reportBug"));
-      reportButton.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            WebLauncher.openLink(VersionInfo.getBugPage() + "/new?template=bug_report.yml");
-         }
-      });
-      Button closeButton = new Button(composite, 0);
-      closeButton.setLayoutData(new GridData(128));
-      closeButton.setText(SResources.getString("b.close"));
-      closeButton.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            BugDialog.this.close();
-         }
-      });
-      return composite;
+   private static int toInt(boolean value) {
+      return value ? 1 : 0;
    }
 }

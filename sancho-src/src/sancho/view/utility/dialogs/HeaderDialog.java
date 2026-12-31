@@ -2,6 +2,7 @@ package sancho.view.utility.dialogs;
 
 import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.dialogs.IDialogConstants;
+import org.eclipse.jface.preference.PreferenceConverter;
 import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CLabel;
@@ -9,6 +10,7 @@ import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.RGB;
+import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
@@ -20,6 +22,7 @@ import org.eclipse.swt.widgets.Scale;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Spinner;
 import sancho.utility.VersionInfo;
+import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
 
@@ -58,6 +61,7 @@ public abstract class HeaderDialog extends Dialog {
    private String subheading = "";
    private CLabel headingLabel;
    private CLabel subheadingLabel;
+   private String boundsPreference;
 
    protected HeaderDialog(Shell shell, String title) {
       super(shell);
@@ -92,6 +96,35 @@ public abstract class HeaderDialog extends Dialog {
       this.tone = tone;
    }
 
+   // The window opens where it was the last time, and with the same size.
+   protected void rememberBounds(String preference) {
+      this.boundsPreference = preference;
+   }
+
+   protected void initializeBounds() {
+      super.initializeBounds();
+      if (this.boundsPreference != null) {
+         Shell shell = this.getShell();
+         Point minimum = shell.getSize();
+         shell.setMinimumSize(minimum);
+         Rectangle bounds = PreferenceLoader.loadRectangle(this.boundsPreference);
+         if (bounds != null) {
+            bounds.width = Math.max(bounds.width, minimum.x);
+            bounds.height = Math.max(bounds.height, minimum.y);
+            shell.setBounds(this.getConstrainedShellBounds(bounds));
+         }
+      }
+   }
+
+   public boolean close() {
+      Shell shell = this.getShell();
+      if (this.boundsPreference != null && shell != null && !shell.isDisposed() && !shell.getMaximized() && !shell.getMinimized()) {
+         PreferenceConverter.setValue(PreferenceLoader.getPreferenceStore(), this.boundsPreference, shell.getBounds());
+      }
+
+      return super.close();
+   }
+
    protected String getAcceptText() {
       return SResources.getString("b.ok");
    }
@@ -123,7 +156,7 @@ public abstract class HeaderDialog extends Dialog {
       return composite;
    }
 
-   private void createHeader(Composite parent) {
+   protected void createHeader(Composite parent) {
       Composite header = new Composite(parent, SWT.NONE);
       header.setLayout(WidgetFactory.createGridLayout(2, MARGIN, 12, 12, 0, false));
       header.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
@@ -209,6 +242,15 @@ public abstract class HeaderDialog extends Dialog {
    protected void createButtonBarStart(Composite row) {
    }
 
+   protected Button createStartButton(Composite row, String labelKey, Runnable action) {
+      Button button = new Button(row, SWT.PUSH);
+      button.setText(SResources.getString(labelKey));
+      this.setButtonLayoutData(button);
+      ((GridData)button.getLayoutData()).horizontalIndent = row.getChildren().length == 1 ? MARGIN : 0;
+      button.addListener(SWT.Selection, event -> action.run());
+      return button;
+   }
+
    protected void createButtonsForButtonBar(Composite parent) {
       boolean danger = this.tone == Tone.DANGER;
       this.createButton(parent, IDialogConstants.OK_ID, this.getAcceptText(), !danger);
@@ -222,6 +264,16 @@ public abstract class HeaderDialog extends Dialog {
    // The labels of the fields have no colon in these windows.
    protected static String getLabelText(String key) {
       return SResources.getString(key).replaceFirst("\\s*:\\s*$", "");
+   }
+
+   protected Label createTitle(Composite composite, String text, int columns) {
+      Label label = new Label(composite, SWT.NONE);
+      label.setText(escape(text));
+      label.setFont(JFaceResources.getFontRegistry().getBold(JFaceResources.DIALOG_FONT));
+      GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false, columns, 1);
+      gridData.verticalIndent = 2;
+      label.setLayoutData(gridData);
+      return label;
    }
 
    protected Label createLabel(Composite composite, String labelKey) {

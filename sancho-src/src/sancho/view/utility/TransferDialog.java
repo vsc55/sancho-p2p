@@ -1,43 +1,42 @@
 package sancho.view.utility;
 
-import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.MalformedURLException;
 import java.net.URL;
-import org.eclipse.jface.dialogs.Dialog;
-import org.eclipse.jface.preference.PreferenceConverter;
-import org.eclipse.jface.preference.PreferenceStore;
+import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.custom.CLabel;
-import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.ProgressBar;
 import org.eclipse.swt.widgets.Shell;
 import sancho.core.CoreFactory;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.IPreview;
 import sancho.utility.SwissArmy;
-import sancho.utility.VersionInfo;
-import sancho.view.preferences.PreferenceLoader;
+import sancho.view.utility.dialogs.DetailDialog;
+import sancho.view.utility.dialogs.DialogIcon;
 
-public class TransferDialog extends Dialog {
-   boolean cancel;
-   boolean cancelled;
-   boolean transferring;
-   String downloadDirectory;
-   CLabel label1;
-   CLabel label2;
-   CLabel label3;
-   IPreview iPreview;
-   int[] subFileNums;
+/** Brings a file from the core to a folder of this computer, and closes when it ends. */
+public class TransferDialog extends DetailDialog {
+   private static final int STEPS = 1000;
+   private static final int UPDATE_INTERVAL = 1000;
+   private volatile boolean cancel;
+   private final String downloadDirectory;
+   private final IPreview iPreview;
+   private int[] subFileNums;
+   private ProgressBar progressBar;
+   private Label statusLabel;
+   private Label percentLabel;
 
    public TransferDialog(Shell shell, IPreview iPreview, int[] subFileNums, String downloadDirectory) {
-      super(new Shell());
+      super(new Shell(shell.getDisplay()), SResources.getString("dlg.transfer"), 520, false);
       this.iPreview = iPreview;
       this.subFileNums = subFileNums;
       this.downloadDirectory = downloadDirectory;
@@ -45,222 +44,172 @@ public class TransferDialog extends Dialog {
          String[] subFileNames = iPreview.getSubFileNames();
          if (subFileNames != null) {
             this.subFileNums = new int[subFileNames.length];
-            int i = 0;
 
-            while (i < subFileNames.length) {
-               this.subFileNums[i] = i++;
+            for (int i = 0; i < subFileNames.length; i++) {
+               this.subFileNums[i] = i;
             }
          }
       }
 
-      this.setShellStyle(48 | (SWT.getPlatform().equals("fox") ? 0 : 0));
+      this.setHeader(DialogIcon.DOWNLOAD, iPreview.getName(), format("dlg.transfer.folder", downloadDirectory));
+      this.setShellStyle(SWT.TITLE | SWT.CLOSE | SWT.MIN);
       this.setBlockOnOpen(false);
-      this.startTransfer();
+      this.rememberBounds("transferDialogWindowBounds");
    }
 
+   // The transfer starts with the window open, because it writes in it.
+   public int open() {
+      int result = super.open();
+      Thread thread = new Thread(this::transferAll);
+      thread.setDaemon(true);
+      thread.start();
+      return result;
+   }
+
+   // The thread sees that it is cancelled after the piece of file that it is reading. There is no need to wait for it.
    public boolean close() {
-      // Signal cancel and close immediately. The transfer thread checks `cancel` each
-      // read chunk and only touches widgets through updateLabel()/closeInThread(),
-      // both isDisposed-guarded, so there's no need to busy-wait for it here — the old
-      // loop slept up to 20 x 200ms = 4s on the UI thread, freezing the GUI on cancel.
       this.cancel = true;
-      PreferenceStore preferenceStore = PreferenceLoader.getPreferenceStore();
-      PreferenceConverter.setValue(preferenceStore, "transferDialogWindowBounds", this.getShell().getBounds());
-      return super.close();
-   }
-
-   protected void configureShell(Shell shell) {
-      super.configureShell(shell);
-      shell.setImage(VersionInfo.getProgramIcon());
-      shell.setText(this.iPreview.getName());
-   }
-
-   protected void constrainShellSize() {
-      super.constrainShellSize();
-      Shell shell = this.getShell();
-      if (PreferenceLoader.contains("transferDialogWindowBounds")) {
-         shell.setBounds(PreferenceLoader.loadRectangle("transferDialogWindowBounds"));
-      } else {
-         shell.setSize(300, 175);
-         Point location = shell.getLocation();
-         this.getShell().setLocation(location.x - 200, location.y);
-      }
-   }
-
-   protected void createButtonsForButtonBar(Composite parent) {
-      this.createButton(parent, 1, SResources.getString("b.cancel"), false);
-   }
-
-   protected void buttonPressed(int buttonId) {
-      if (buttonId == 1) {
-         this.cancel = true;
+      Composite parent = this.getShell().getParent();
+      boolean closed = super.close();
+      if (parent != null) {
+         parent.dispose();
       }
 
-      super.buttonPressed(buttonId);
+      return closed;
    }
 
    protected Control createDialogArea(Composite parent) {
       Composite composite = (Composite)super.createDialogArea(parent);
-      composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 3, 2, false));
-      new CLabel(composite, 0).setText(SResources.getString("td.file"));
-      this.label1 = new CLabel(composite, 0);
-      this.label1.setLayoutData(new GridData(768));
-      new CLabel(composite, 0).setText(SResources.getString("td.destination"));
-      this.label2 = new CLabel(composite, 0);
-      new CLabel(composite, 0).setText(SResources.getString("td.status"));
-      this.label2.setLayoutData(new GridData(768));
-      this.label3 = new CLabel(composite, 0);
-      this.label3.setLayoutData(new GridData(768));
-      this.label1.setText(this.iPreview.getName());
-      this.label2.setText(this.downloadDirectory);
+      this.progressBar = new ProgressBar(composite, SWT.HORIZONTAL | SWT.SMOOTH);
+      this.progressBar.setMaximum(STEPS);
+      this.progressBar.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+      Composite row = this.createRow(composite, 2);
+      this.statusLabel = this.createWrappedLabel(row, SResources.getString("dlg.transfer.connecting"), 50, 1);
+      // An error can take two lines.
+      ((GridData)this.statusLabel.getLayoutData()).heightHint = this.convertHeightInCharsToPixels(2);
+      this.percentLabel = new Label(row, SWT.END);
+      GridData gridData = new GridData(SWT.END, SWT.BEGINNING, false, false);
+      gridData.widthHint = this.convertWidthInCharsToPixels(8);
+      this.percentLabel.setLayoutData(gridData);
       return composite;
    }
 
-   public static long getLongLength(HttpURLConnection connection) {
-      for (int i = 0; i < 20; i++) {
-         String key = connection.getHeaderFieldKey(i);
-         String value = connection.getHeaderField(i);
-         if (value == null) {
-            break;
-         }
-
-         if (key != null && key.toLowerCase().equals("content-length")) {
-            return Long.valueOf(value);
-         }
-      }
-
-      return (long)connection.getContentLength();
+   protected void createButtonsForButtonBar(Composite parent) {
+      this.createButton(parent, IDialogConstants.CANCEL_ID, SResources.getString("b.cancel"), false);
    }
 
-   public void updateLabel(final CLabel label, final String text) {
+   private void update(Runnable change) {
       Shell shell = this.getShell();
       if (shell != null && !shell.isDisposed()) {
-         shell.getDisplay().asyncExec(new Runnable() {
-            public void run() {
-               if (label != null && !label.isDisposed()) {
-                  label.setText(text);
-               }
+         shell.getDisplay().asyncExec(() -> {
+            if (!shell.isDisposed()) {
+               change.run();
             }
          });
       }
    }
 
-   public void closeInThread() {
-      Shell shell = this.getShell();
-      if (shell != null && !shell.isDisposed()) {
-         shell.getDisplay().asyncExec(new Runnable() {
-            public void run() {
-               TransferDialog.this.close();
+   private void showProgress(long bytes, long total, long rate) {
+      this.update(() -> {
+         String text = format("dlg.transfer.progress", SwissArmy.calcStringSize(bytes), total > 0 ? SwissArmy.calcStringSize(total) : "?");
+         this.statusLabel.setText(text + " (" + SwissArmy.calcStringSize(rate) + "/s)");
+         if (total > 0) {
+            this.progressBar.setSelection((int)(bytes * STEPS / total));
+            this.percentLabel.setText(bytes * 100 / total + " %");
+         }
+      });
+   }
+
+   private void showError(String text) {
+      this.update(() -> {
+         this.progressBar.setState(SWT.ERROR);
+         this.percentLabel.setText("");
+         this.statusLabel.setForeground(Tone.DANGER.getColor(this.statusLabel.getBackground()));
+         this.statusLabel.setText(escape(text));
+         this.getButton(IDialogConstants.CANCEL_ID).setText(SResources.getString("b.close"));
+      });
+   }
+
+   private void transferAll() {
+      if (!new File(this.downloadDirectory).isDirectory()) {
+         this.showError(SResources.getString("dlg.folder.notFound"));
+      } else {
+         try {
+            for (int subFileNum : this.subFileNums) {
+               if (this.cancel || !this.transfer(subFileNum)) {
+                  return;
+               }
             }
-         });
+
+            this.update(this::close);
+         } catch (IOException ioException) {
+            Sancho.pDebug("TransferDialog: " + ioException);
+            this.showError(format("dlg.transfer.error", String.valueOf(ioException.getMessage())));
+         }
       }
    }
 
-   public void startTransfer() {
-      Thread transferThread = new Thread() {
-         public void run() {
-            try {
-               for (int i = 0; i < TransferDialog.this.subFileNums.length; i++) {
-                  URL url = new URL(TransferDialog.this.iPreview.getPreviewURL());
-                  if (!new File(TransferDialog.this.downloadDirectory).exists()) {
-                     TransferDialog.this.updateLabel(TransferDialog.this.label3, SResources.getString("td.invalidDirectory"));
-                     return;
-                  }
+   // The number is -1 for the whole file.
+   private String getFileName(int subFileNum) {
+      String[] subFileNames = subFileNum == -1 ? null : this.iPreview.getSubFileNames();
+      return subFileNames != null && subFileNum < subFileNames.length ? subFileNames[subFileNum] : this.iPreview.getName();
+   }
 
-                  String name = TransferDialog.this.iPreview.getName();
-                  int subFileNum = TransferDialog.this.subFileNums[i];
-                  if (subFileNum != -1) {
-                     String[] subFileNames = TransferDialog.this.iPreview.getSubFileNames();
-                     if (subFileNames != null && subFileNames.length >= subFileNum) {
-                        name = subFileNames[subFileNum];
-                        if (name.indexOf("/") != -1) {
-                           String subDirectory = name.substring(0, name.lastIndexOf("/"));
-                           new File(TransferDialog.this.downloadDirectory + File.separator + subDirectory).mkdirs();
-                        }
-                     }
-                  }
+   private File createTarget(int subFileNum) {
+      String name = this.getFileName(subFileNum);
+      File target = new File(this.downloadDirectory, name);
+      if (name.indexOf("/") != -1) {
+         target.getParentFile().mkdirs();
+      }
 
-                  String uniqueName = name;
-                  int suffix = 1;
+      for (int suffix = 1; target.exists(); suffix++) {
+         target = new File(this.downloadDirectory, name + "." + suffix);
+      }
 
-                  while (new File(TransferDialog.this.downloadDirectory + File.separator + uniqueName).exists()) {
-                     uniqueName = name + "." + suffix++;
-                  }
+      return target;
+   }
 
-                  TransferDialog.this.updateLabel(TransferDialog.this.label1, uniqueName);
-                  HttpURLConnection connection = (HttpURLConnection)url.openConnection();
-                  CoreFactory coreFactory = Sancho.getCoreFactory();
-                  String credentials = "";
-                  if (!coreFactory.getPassword().equals("")) {
-                     credentials = coreFactory.getUsername() + ":" + coreFactory.getPassword();
-                  }
+   private boolean transfer(int subFileNum) throws IOException {
+      HttpURLConnection connection = (HttpURLConnection)new URL(this.iPreview.getPreviewURL()).openConnection();
+      CoreFactory coreFactory = Sancho.getCoreFactory();
+      if (!coreFactory.getPassword().equals("")) {
+         String credentials = coreFactory.getUsername() + ":" + coreFactory.getPassword();
+         connection.setRequestProperty("Authorization", "Basic " + Base64.encode(credentials.getBytes()));
+      }
 
-                  if (!credentials.equals("")) {
-                     connection.setRequestProperty("Authorization", "Basic " + Base64.encode(credentials.getBytes()));
-                  }
+      if (subFileNum != -1) {
+         connection.setRequestProperty("Range", this.iPreview.getContentRange(subFileNum));
+      }
 
-                  if (subFileNum != -1) {
-                     connection.setRequestProperty("Range", TransferDialog.this.iPreview.getContentRange(subFileNum));
-                  }
+      int responseCode = connection.getResponseCode();
+      if (responseCode != HttpURLConnection.HTTP_OK && responseCode != HttpURLConnection.HTTP_PARTIAL) {
+         // Without the address, which has the password.
+         this.showError(format("dlg.transfer.answer", responseCode + " " + connection.getResponseMessage()));
+         return false;
+      }
 
-                  connection.connect();
-                  int responseCode = connection.getResponseCode();
-                  if (responseCode != 200 && responseCode != 206) {
-                     TransferDialog.this.updateLabel(TransferDialog.this.label3, responseCode + ": " + connection.getResponseMessage() + ": " + TransferDialog.this.iPreview.getPreviewURL());
-                     return;
-                  }
+      File target = this.createTarget(subFileNum);
+      this.update(() -> this.setHeading(target.getName()));
+      long total = connection.getContentLengthLong();
 
-                  String filePath = TransferDialog.this.downloadDirectory + File.separator + uniqueName;
-                  BufferedInputStream inputStream = new BufferedInputStream(connection.getInputStream());
-                  BufferedOutputStream outputStream = new BufferedOutputStream(new FileOutputStream(filePath));
-                  long contentLength = TransferDialog.getLongLength(connection);
-                  int bufferSize = 131072;
-                  byte[] buffer = new byte[bufferSize];
-                  long totalBytes = 0L;
-                  long startTime = System.currentTimeMillis();
-                  long lastUpdateTime = startTime;
-                  String totalSizeString = SwissArmy.calcStringSize(contentLength);
-                  TransferDialog.this.transferring = true;
+      try (InputStream input = connection.getInputStream(); OutputStream output = new BufferedOutputStream(new FileOutputStream(target))) {
+         byte[] buffer = new byte[131072];
+         long bytes = 0L;
+         long startTime = System.currentTimeMillis();
+         long lastUpdateTime = 0L;
+         int count;
 
-                  while (true) {
-                     int bytesRead;
-                     if ((bytesRead = inputStream.read(buffer, 0, bufferSize)) != -1) {
-                        totalBytes += (long)bytesRead;
-                        outputStream.write(buffer, 0, bytesRead);
-                        long now = System.currentTimeMillis();
-                        if (now > lastUpdateTime + 1001L || totalBytes == (long)bytesRead) {
-                           lastUpdateTime = now;
-                           long elapsed = now - startTime;
-                           long rate = elapsed > 1000L && totalBytes > 0L ? totalBytes / (elapsed / 1000L) : totalBytes;
-                           String rateString = SwissArmy.calcStringSize(rate) + "/s";
-                           String statusString = SwissArmy.calcStringSize(totalBytes) + "/" + totalSizeString + " (" + rateString + ")";
-                           TransferDialog.this.updateLabel(TransferDialog.this.label3, statusString);
-                        }
-
-                        if (!TransferDialog.this.cancel) {
-                           continue;
-                        }
-
-                        TransferDialog.this.cancelled = true;
-                     }
-
-                     inputStream.close();
-                     outputStream.close();
-                     TransferDialog.this.transferring = false;
-                     break;
-                  }
-               }
-
-               if (!TransferDialog.this.cancelled) {
-                  TransferDialog.this.closeInThread();
-               }
-            } catch (MalformedURLException malformedURL) {
-               TransferDialog.this.updateLabel(TransferDialog.this.label1, malformedURL.toString());
-            } catch (IOException ioException) {
-               TransferDialog.this.updateLabel(TransferDialog.this.label1, ioException.toString());
+         while (!this.cancel && (count = input.read(buffer)) != -1) {
+            output.write(buffer, 0, count);
+            bytes += count;
+            long now = System.currentTimeMillis();
+            if (now > lastUpdateTime + UPDATE_INTERVAL) {
+               lastUpdateTime = now;
+               this.showProgress(bytes, total, bytes * 1000L / Math.max(1000L, now - startTime));
             }
          }
-      };
-      transferThread.start();
+      }
+
+      return true;
    }
 }

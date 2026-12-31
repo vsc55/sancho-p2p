@@ -176,7 +176,7 @@ public class MinimizerTray extends Minimizer implements DisposeListener, IMenuLi
       menuManager.add(new DNDBoxAction(this.mainWindow));
       menuManager.add(new Separator());
       menuManager.add(new PreferencesAction(this.mainWindow));
-      new BandwidthDialog(this.shell, menuManager);
+      BandwidthDialog.addToMenu(this.shell, menuManager);
       menuManager.add(new Separator());
       menuManager.add(new HideRestoreAction());
       menuManager.add(new CloseAction());

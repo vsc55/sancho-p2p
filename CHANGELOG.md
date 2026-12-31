@@ -25,6 +25,9 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   list, the uploads and the requests are updated every 5 seconds while the window is open.
 - **Download from the details.** The details of a search result and the files of a client have a *Download*
   button.
+- **Rename and delete bandwidth options.** The window of the bandwidth has the buttons for it. The three that
+  come with Sancho cannot be deleted.
+- **Copy in the *Debug* window.** Copies the whole text.
 
 ### Changed
 
@@ -36,8 +39,9 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   the others both were always empty. They are now hidden, and come back if the user gets the permission.
   This needs a core with GUI protocol 44; with older ones they stay.
 - **New look for the windows of users and groups, for the ones that ask for a value** (rename, add a
-  server or a friend, share a folder, priority, password of the core...) **and for the ones with
-  details**. They have a header that says what the window is for, and the button says what it does (*Add*,
+  server or a friend, share a folder, priority, password of the core...), **for the ones with
+  details and for the ones of the Tools and Help menus** (bandwidth, columns, colours, core log, link
+  extractor, history, about...). They have a header that says what the window is for, and the button says what it does (*Add*,
   *Save*, *Delete*...) instead of *Ok*. *Save* is only enabled when something changes. In the windows that
   delete something, the Enter key cancels. The rest of the windows will follow.
 - **They check what you type.** The windows for an address say how it has to start, and when a server is not
@@ -45,6 +49,11 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Details of a download, in tabs.** The information, the names of the file, the comments and the files inside
   each have their own tab, and the window can be resized. The values can still be copied with the right button.
   *Rename* is only enabled with a different name.
+- **Deleting the history asks first.** Both the download history and the graph history.
+- **Graph history.** Two bars for each hour, average and maximum, with the time of the clock. It opens at the
+  last hours.
+- **Error report.** Sancho no longer adds the folder of its settings or the SSH server to the text, because the
+  report is public. The same button copies it and opens the form.
 
 ### Fixed
 
@@ -55,6 +64,11 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   shows it too.
 - **MP3 tags.** The window to edit them was always in English. A file without a genre keeps it that way when
   you save, and a genre that is not in the list can no longer be typed, because it was lost.
+- **Link extractor.** It did not work with the pages that start with `https://`.
+- **Password on the screen.** If a download from the web interface of the core failed, the message had the
+  address with the password in it.
+- **Core log.** Saving the window removed the words that it did not know from the setting of the core.
+- **Default columns.** The *Default* button also showed the columns that are hidden by default.
 - **"&" in the details.** A name or a comment with this sign was shown without it.
 - **Connection lost with a row selected in Shares.** It gave an error, and the tabs after it and the status
   bar did not notice that there was no connection.

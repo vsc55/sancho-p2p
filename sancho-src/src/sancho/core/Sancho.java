@@ -399,7 +399,7 @@ public class Sancho {
          Splash.updateText("splash.spawningAborted");
       } else {
          if (execConsole == null && coreExe.exists() && coreExe.isFile()) {
-            execConsole = new ExecConsole(display);
+            execConsole = new ExecConsole();
             int attempts = 0;
 
             while (attempts++ < 235 && !execConsole.coreStarted()) {

@@ -58,6 +58,7 @@ import sancho.view.utility.Splash;
 import sancho.view.utility.VersionChecker;
 import sancho.view.utility.WidgetFactory;
 import sancho.view.utility.dialogs.BugDialog;
+import sancho.view.utility.dialogs.DialogIcon;
 
 public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    private static final int TRANSFER = 0;
@@ -615,7 +616,15 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    }
 
    public void configureTabs() {
-      IDSelector idSelector = new IDSelector(this.shell, this.getTabLegend(), this.getPreferenceString(), "Tabs", "l.tabs");
+      IDSelector idSelector = new IDSelector(
+         this.shell,
+         this.getTabLegend(),
+         this.getPreferenceString(),
+         "Tabs",
+         SResources.getString("l.tabs"),
+         SResources.getString("dlg.tabs.heading"),
+         DialogIcon.TAB
+      );
       if (idSelector.open() == 0) {
          idSelector.savePrefs();
          this.resetTabs();

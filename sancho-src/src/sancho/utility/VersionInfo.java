@@ -22,10 +22,6 @@ public class VersionInfo {
       return "https://github.com/vsc55/sancho-p2p/issues";
    }
 
-   public static String getBruceHomePage() {
-      return "http://www.fliptopbox.com/";
-   }
-
    public static boolean hasTray() {
       String platform = SWT.getPlatform();
       return platform.equals("win32") || platform.equals("fox") || platform.equals("gtk");

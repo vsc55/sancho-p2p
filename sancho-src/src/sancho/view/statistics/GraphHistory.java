@@ -1,166 +1,159 @@
 package sancho.view.statistics;
 
-import gnu.trove.TIntArrayList;
-import org.eclipse.jface.preference.PreferenceConverter;
-import org.eclipse.jface.preference.PreferenceStore;
-import org.eclipse.swt.events.ControlAdapter;
-import org.eclipse.swt.events.ControlEvent;
-import org.eclipse.swt.events.DisposeEvent;
-import org.eclipse.swt.events.DisposeListener;
-import org.eclipse.swt.events.PaintEvent;
-import org.eclipse.swt.events.PaintListener;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
+import org.eclipse.jface.dialogs.IDialogConstants;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GC;
-import org.eclipse.swt.graphics.Image;
-import org.eclipse.swt.layout.FillLayout;
+import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Canvas;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.ScrollBar;
 import org.eclipse.swt.widgets.Shell;
-import sancho.utility.VersionInfo;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.SResources;
+import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.dialogs.ConfirmDialog;
+import sancho.view.utility.dialogs.DetailDialog;
+import sancho.view.utility.dialogs.DialogIcon;
 
-public class GraphHistory implements PaintListener {
-   private Shell shell;
-   private GraphData graph;
-   private TIntArrayList maxList;
-   private TIntArrayList avgList;
-   private Color gridColor = PreferenceLoader.loadColor("graphGridColor");
-   private Color backgroundColor = PreferenceLoader.loadColor("graphBackgroundColor");
-   private Color textColor = PreferenceLoader.loadColor("graphTextColor");
-   private ScrollBar hScrollBar;
-   private static String RS_HOUR = SResources.getString("graph.historyHour");
-   private static String RS_AVG = SResources.getString("graph.historyAvg");
-   private static String RS_MAX = SResources.getString("graph.historyMax");
-   private static String RS_KBS = SResources.getString("graph.historyKBS");
-   private static int BAR_WIDTH = 100;
+/** The maximum and the average speed of each hour since Sancho started, as bars. */
+public class GraphHistory extends DetailDialog {
+   private static final int HOUR = 3600000;
+   private static final int HOUR_WIDTH = 78;
+   private static final int BAR_WIDTH = 30;
+   private static final int GAP = 6;
+   private final GraphData graph;
+   private final Color backgroundColor = PreferenceLoader.loadColor("graphBackgroundColor");
+   private final Color textColor = PreferenceLoader.loadColor("graphTextColor");
+   private final Color maxColor;
+   private final Color avgColor;
+   private Canvas canvas;
+   private Button clearButton;
 
    public GraphHistory(GraphData graph) {
+      super(null, SResources.getString("graph.hourlyHistory"), 760, true);
       this.graph = graph;
-      this.maxList = graph.getMaxList();
-      this.avgList = graph.getAvgList();
-      this.createContents();
+      this.avgColor = PreferenceLoader.loadColor("graph" + graph.getGraphName() + "Color1");
+      this.maxColor = PreferenceLoader.loadColor("graph" + graph.getGraphName() + "Color2");
+      this.setHeader(DialogIcon.LEVEL, format("dlg.graph.heading", graph.getTitle()), SResources.getString("dlg.graph.info"));
+      this.setShellStyle(SWT.SHELL_TRIM);
+      this.setBlockOnOpen(false);
+      this.rememberBounds("graphHistoryWindowBounds");
    }
 
-   public void createContents() {
-      this.shell = new Shell(331120);
-      this.hScrollBar = this.shell.getHorizontalBar();
-      this.hScrollBar.setVisible(false);
-      this.hScrollBar.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            GraphHistory.this.shell.redraw();
-         }
-      });
-      this.shell.setImage(VersionInfo.getProgramIcon());
-      this.shell.setText(this.graph.getTitle());
-      this.shell.setLayout(new FillLayout());
-      this.shell.addDisposeListener(new DisposeListener() {
-         public synchronized void widgetDisposed(DisposeEvent event) {
-            PreferenceStore preferenceStore = PreferenceLoader.getPreferenceStore();
-            PreferenceConverter.setValue(preferenceStore, "graphHistoryWindowBounds", GraphHistory.this.shell.getBounds());
-         }
-      });
-      this.shell.addControlListener(new ControlAdapter() {
-         public void controlResized(ControlEvent event) {
-            GraphHistory.this.adjustScrollBar();
-         }
-      });
-      this.shell.addPaintListener(this);
-      this.shell.setBounds(PreferenceLoader.loadRectangle("graphHistoryWindowBounds"));
-      this.adjustScrollBar();
-      this.shell.open();
+   // Asks before it forgets the hours of a graph. True if they were forgotten.
+   static boolean askToClear(Shell shell, GraphData graph) {
+      ConfirmDialog dialog = new ConfirmDialog(
+         shell, DialogIcon.DELETE, format("dlg.graph.question", graph.getTitle()), SResources.getString("dlg.graph.consequence"), "b.delete"
+      );
+      boolean accepted = dialog.ask();
+      if (accepted) {
+         graph.clearHistory();
+      }
+
+      return accepted;
    }
 
-   public void adjustScrollBar() {
-      int width = this.shell.getClientArea().width;
-      int count = this.maxList.size();
-      if (width >= BAR_WIDTH * count) {
-         this.hScrollBar.setVisible(false);
-      } else {
-         this.hScrollBar.setVisible(true);
-         this.hScrollBar.setMinimum(0);
-         this.hScrollBar.setMaximum(count);
-         this.hScrollBar.setIncrement(1);
-         this.hScrollBar.setPageIncrement(1);
-         this.hScrollBar.setSelection(0);
-         this.hScrollBar.setThumb(width / BAR_WIDTH);
+   protected Control createDialogArea(Composite parent) {
+      Composite composite = (Composite)super.createDialogArea(parent);
+      this.canvas = new Canvas(composite, SWT.H_SCROLL | SWT.DOUBLE_BUFFERED | SWT.NO_BACKGROUND);
+      GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
+      gridData.widthHint = 100;
+      gridData.heightHint = 260;
+      this.canvas.setLayoutData(gridData);
+      this.canvas.addListener(SWT.Resize, event -> this.updateScrollBar());
+      this.canvas.addListener(SWT.Paint, event -> this.paint(event.gc));
+      this.canvas.getHorizontalBar().addListener(SWT.Selection, event -> this.canvas.redraw());
+      Composite legend = new Composite(composite, SWT.NONE);
+      legend.setLayout(WidgetFactory.createGridLayout(4, 0, 0, 6, 0, false));
+      this.createLegend(legend, this.maxColor, "dlg.graph.max", 0);
+      this.createLegend(legend, this.avgColor, "dlg.graph.avg", 14);
+      return composite;
+   }
+
+   private void createLegend(Composite legend, Color color, String labelKey, int indent) {
+      Canvas square = new Canvas(legend, SWT.NO_FOCUS);
+      square.setBackground(color);
+      GridData gridData = new GridData(SWT.BEGINNING, SWT.CENTER, false, false);
+      gridData.widthHint = 14;
+      gridData.heightHint = 14;
+      gridData.horizontalIndent = indent;
+      square.setLayoutData(gridData);
+      new Label(legend, SWT.NONE).setText(SResources.getString(labelKey));
+   }
+
+   protected void createButtonBarStart(Composite row) {
+      this.clearButton = this.createStartButton(row, "dlg.history.delete", () -> {
+         if (askToClear(this.getShell(), this.graph)) {
+            this.updateScrollBar();
+            this.canvas.redraw();
+            this.getButton(IDialogConstants.CANCEL_ID).setFocus();
+            this.clearButton.setEnabled(false);
+         }
+      });
+      this.clearButton.setEnabled(this.getHourCount() > 0);
+   }
+
+   private int getHourCount() {
+      return this.graph.getMaxList().size();
+   }
+
+   // It shows the last hours first.
+   private void updateScrollBar() {
+      ScrollBar scrollBar = this.canvas.getHorizontalBar();
+      int visible = Math.max(1, this.canvas.getClientArea().width / HOUR_WIDTH);
+      int count = this.getHourCount();
+      scrollBar.setVisible(count > visible);
+      scrollBar.setValues(Math.max(0, count - visible), 0, Math.max(1, count), Math.min(visible, Math.max(1, count)), 1, visible);
+   }
+
+   private void paint(GC gc) {
+      Point size = new Point(this.canvas.getClientArea().width, this.canvas.getClientArea().height);
+      gc.setBackground(this.backgroundColor);
+      gc.fillRectangle(0, 0, size.x, size.y);
+      gc.setForeground(this.textColor);
+      int count = this.getHourCount();
+      if (count == 0) {
+         gc.drawText(SResources.getString("graph.noHistory"), 12, 12, true);
+         return;
+      }
+
+      int lineHeight = gc.getFontMetrics().getHeight();
+      int bottom = size.y - lineHeight - 2 * GAP;
+      int maximum = 1;
+
+      for (int i = 0; i < count; i++) {
+         maximum = Math.max(maximum, this.graph.getMaxList().getQuick(i));
+      }
+
+      double scale = Math.max(0, bottom - lineHeight - 2 * GAP) / (double)maximum;
+      DateTimeFormatter formatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(SResources.getLocale()).withZone(ZoneId.systemDefault());
+      int first = count * HOUR_WIDTH > size.x ? this.canvas.getHorizontalBar().getSelection() : 0;
+
+      for (int i = first; i < count && (i - first) * HOUR_WIDTH < size.x; i++) {
+         int x = (i - first) * HOUR_WIDTH + GAP;
+         this.paintBar(gc, x, bottom, this.graph.getMaxList().getQuick(i), scale, this.maxColor);
+         this.paintBar(gc, x + BAR_WIDTH + 2, bottom, this.graph.getAvgList().getQuick(i), scale, this.avgColor);
+         // The hour is the one when it started.
+         String hour = formatter.format(Instant.ofEpochMilli(this.graph.getLastHourTime() - (long)(count - i) * HOUR));
+         gc.drawText(hour, x + BAR_WIDTH + 1 - gc.textExtent(hour).x / 2, bottom + GAP, true);
       }
    }
 
-   public int getStart() {
-      return !this.hScrollBar.isVisible() ? 0 : this.hScrollBar.getSelection();
-   }
-
-   public void paintControl(PaintEvent event) {
-      if (this.shell.getClientArea().width >= 5 && this.shell.getClientArea().height >= 5) {
-         int height = this.shell.getClientArea().height;
-         int width = this.shell.getClientArea().width;
-         Image image = new Image(this.shell.getDisplay(), this.shell.getClientArea());
-         GC gc = new GC(image);
-         gc.setBackground(this.backgroundColor);
-         gc.fillRectangle(0, 0, this.shell.getClientArea().width, this.shell.getClientArea().height);
-         gc.setForeground(this.gridColor);
-
-         for (int x = 0; x < width; x += 20) {
-            // x must be int: as a byte it overflowed past 127 (120 + 20 -> -116)
-            // and the loop never terminated once the width was >= 128px, hanging the
-            // UI when the graph-history window opened.
-            gc.drawLine(x, 0, x, height + 1);
-         }
-
-         for (int y = height + 1; y > 0; y -= 20) {
-            gc.drawLine(0, y, width + 1, y);
-         }
-
-         this.drawGraph(gc);
-         event.gc.drawImage(image, 0, 0);
-         gc.dispose();
-         image.dispose();
-      }
-   }
-
-   private void drawGraph(GC gc) {
-      if (this.maxList.size() == 0) {
-         gc.setForeground(this.textColor);
-         gc.drawText(SResources.getString("graph.noHistory"), 0, 0);
-      } else {
-         int lineHeight = gc.getFontMetrics().getHeight() + 2;
-         float graphHeight = (float)this.shell.getClientArea().height - (float)(lineHeight * 3);
-         float max = 2.0F;
-
-         for (int i = 0; i < this.maxList.size(); i++) {
-            if ((float)(this.maxList.getQuick(i) / 10) > max) {
-               max = (float)this.maxList.getQuick(i) / 10.0F;
-            }
-         }
-
-         float scale = (graphHeight - 10.0F) / max;
-         int x = 0;
-         gc.setForeground(this.textColor);
-         Color color1 = PreferenceLoader.loadColor("graph" + this.graph.getGraphName() + "Color1");
-         Color color2 = PreferenceLoader.loadColor("graph" + this.graph.getGraphName() + "Color2");
-         int height = this.shell.getClientArea().height;
-         int start = this.getStart();
-         int column = 0;
-
-         for (int index = start; index < this.maxList.size(); column++) {
-            int maxValue = this.maxList.getQuick(index);
-            int avgValue = this.avgList.getQuick(index);
-            x = column * BAR_WIDTH;
-            float maxHeight = (float)(maxValue / 10);
-            float avgHeight = (float)(avgValue / 10);
-            maxHeight *= scale;
-            avgHeight *= scale;
-            gc.setBackground(color2);
-            gc.fillRectangle(x, height + 1, BAR_WIDTH - 2, -((int)maxHeight));
-            gc.setBackground(color1);
-            gc.fillRectangle(x, height + 1, BAR_WIDTH - 2, -((int)avgHeight));
-            gc.drawText(RS_HOUR + (index + 1), x, 0, true);
-            gc.drawText(RS_AVG + (double)avgValue / 100.0 + RS_KBS, x, lineHeight, true);
-            gc.drawText(RS_MAX + (double)maxValue / 100.0 + RS_KBS, x, 2 * lineHeight, true);
-            index++;
-         }
-      }
+   private void paintBar(GC gc, int x, int bottom, int value, double scale, Color color) {
+      int height = (int)(value * scale);
+      gc.setBackground(color);
+      gc.fillRectangle(x, bottom - height, BAR_WIDTH, height);
+      // The values of the graph are hundredths of KB/s.
+      String text = value >= 10000 ? String.valueOf(value / 100) : String.format(SResources.getLocale(), "%.1f", value / 100.0);
+      gc.drawText(text, x + (BAR_WIDTH - gc.textExtent(text).x) / 2, bottom - height - gc.getFontMetrics().getHeight() - 1, true);
    }
 }
