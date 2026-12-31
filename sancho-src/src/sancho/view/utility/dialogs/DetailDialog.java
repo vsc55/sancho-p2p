@@ -59,9 +59,10 @@ public abstract class DetailDialog extends HeaderDialog {
       return UnderlineTabRenderer.createTabFolder(composite);
    }
 
-   protected static Composite createPage(CTabFolder tabFolder, String title) {
+   protected static Composite createPage(CTabFolder tabFolder, DialogIcon icon, String title) {
       CTabItem tab = new CTabItem(tabFolder, SWT.NONE);
       tab.setText(escape(title));
+      UnderlineTabRenderer.setIcon(tab, icon);
       Composite page = new Composite(tabFolder, SWT.NONE);
       page.setLayout(WidgetFactory.createGridLayout(1, MARGIN, 14, 0, 8, false));
       tab.setControl(page);

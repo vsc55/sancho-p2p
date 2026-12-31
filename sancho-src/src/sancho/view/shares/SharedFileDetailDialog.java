@@ -53,8 +53,8 @@ public class SharedFileDetailDialog extends AbstractDetailDialog {
    protected Control createDialogArea(Composite parent) {
       Composite composite = (Composite)super.createDialogArea(parent);
       CTabFolder tabFolder = createTabFolder(composite);
-      this.createInformation(createPage(tabFolder, SResources.getString("l.general")));
-      Composite uploadersPage = createPage(tabFolder, "");
+      this.createInformation(createPage(tabFolder, DialogIcon.INFO, SResources.getString("l.general")));
+      Composite uploadersPage = createPage(tabFolder, DialogIcon.USERS, "");
       this.uploadersTab = tabFolder.getItem(1);
       if (this.hasRepeatedName()) {
          this.createWrappedLabel(uploadersPage, SResources.getString("dlg.sharedFile.sameName"), 60, 1);
@@ -63,7 +63,7 @@ public class SharedFileDetailDialog extends AbstractDetailDialog {
       new FileUploadersViewFrame(createTableArea(uploadersPage, TABLE_HEIGHT), this.uploaders);
       String[] subFileNames = this.sharedFile.getSubFileNames();
       if (subFileNames != null) {
-         Composite page = createPage(tabFolder, SResources.getString("l.subFiles") + " (" + subFileNames.length + ")");
+         Composite page = createPage(tabFolder, DialogIcon.FOLDER, SResources.getString("l.subFiles") + " (" + subFileNames.length + ")");
          new SubfilesViewFrame(createTableArea(page, TABLE_HEIGHT), "l.subFiles", "up_arrow_blue", null, this.sharedFile);
       }
 
