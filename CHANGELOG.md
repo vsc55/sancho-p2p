@@ -10,8 +10,17 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ## [0.9.20] — Unreleased
 
+### Added
+
+- **Edit profile.** Users who are not administrators have this entry in the Tools menu instead of *Users and
+  groups*, to change their own mail and password. It also shows their groups, default group, folder and
+  limit of downloads, which only an administrator changes from Sancho.
+
 ### Changed
 
+- **Users and groups only for administrators.** The entry is no longer in the menu for the other users, nor
+  when you are not connected or the core is older than GUI protocol 44 (it was there, but disabled). If an
+  administrator loses the permission with the window open, it closes.
 - **No Shares tab or uploads panel without permission.** The core sends the shared files only to users who
   can list or add them, and the uploads (at the bottom of Transfers) only to users who can see them, so for
   the others both were always empty. They are now hidden, and come back if the user gets the permission.

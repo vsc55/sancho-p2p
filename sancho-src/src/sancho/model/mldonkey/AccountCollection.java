@@ -105,6 +105,10 @@ public class AccountCollection extends MyObservable implements IObject {
       return this.ownName.equals(name);
    }
 
+   public synchronized Account getOwnAccount() {
+      return this.getAccount(this.ownName);
+   }
+
    public synchronized Account[] getAccounts() {
       return this.accounts;
    }

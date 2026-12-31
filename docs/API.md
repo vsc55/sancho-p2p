@@ -155,7 +155,7 @@ it and shows it in the status bar too, translated through the `refused.command*`
 ### 4.2.6 Users and groups
 
 Protocol 44 adds the requests to manage the users and groups of the core (`AccountCollection`, the
-*Tools → Users and groups* window). In the tables, `bool` is one byte, and a list is an `int16` count
+*Users and groups* and *Edit profile* windows of the *Tools* menu). In the tables, `bool` is one byte, and a list is an `int16` count
 followed by its items.
 
 | Opcode | Request | Content |
@@ -208,7 +208,8 @@ console text.
 - `User` and `user` are the same name, for users and for groups: the case is only kept for display, and
   changing only the case of a name is allowed (`AccountCollection.findTakenName`).
 - A user who is not an administrator can change their own password, mail, default group and commit dir,
-  and leave a group.
+  and leave a group. Sancho only offers them the password and the mail (`ProfileDialog`), and sends the
+  other values back unchanged.
 - The commit dir is always added to the incoming folder, also if it starts with a slash. Only an
   administrator can use `..` in it.
 - A request never ends the session that sends it. Changing the password or the name of a user, or deleting

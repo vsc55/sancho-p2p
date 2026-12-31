@@ -127,7 +127,7 @@ abstract class AccountRequestDialog extends Dialog implements MyObserver {
       return result.getMessage();
    }
 
-   private void showMessage(String text) {
+   protected void showMessage(String text) {
       this.messageLabel.setText(escape(text));
    }
 

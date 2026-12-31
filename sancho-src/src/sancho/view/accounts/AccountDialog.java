@@ -51,13 +51,11 @@ class AccountDialog extends AccountRequestDialog {
       this.maxDownloadsSpinner = new Spinner(composite, SWT.BORDER);
       this.maxDownloadsSpinner.setMaximum(Integer.MAX_VALUE);
       this.maxDownloadsSpinner.setSelection(adding ? 0 : this.account.getMaxDownloads());
-      this.maxDownloadsSpinner.setEnabled(this.accounts.isManager());
       GridData gridData = new GridData();
       gridData.widthHint = this.convertWidthInCharsToPixels(10);
       this.maxDownloadsSpinner.setLayoutData(gridData);
    }
 
-   // The core sends only the own groups to a user who is not an administrator: they can leave a group, not join one.
    private void createGroups(Composite composite) {
       Label label = this.createLabel(composite, "ac.groups");
       label.setLayoutData(new GridData(SWT.BEGINNING, SWT.BEGINNING, false, false));

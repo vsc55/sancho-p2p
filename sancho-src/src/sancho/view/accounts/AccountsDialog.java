@@ -28,7 +28,7 @@ import sancho.utility.VersionInfo;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
 
-/** The users and groups of the core. Users who are not administrators only see, and can change, their own data. */
+/** The users and groups of the core, for administrators. The other users have ProfileDialog. */
 public class AccountsDialog extends Dialog implements MyObserver {
    private static final String[] USER_COLUMNS = {"ac.name", "ac.admin", "ac.groups", "ac.defaultGroup", "ac.mail", "ac.commitDir.short", "ac.maxDownloads.short", "ac.downloads"};
    private static final int[] USER_WIDTHS = {130, 95, 140, 110, 140, 110, 85, 75};
@@ -37,13 +37,11 @@ public class AccountsDialog extends Dialog implements MyObserver {
    private final CoreFactory coreFactory = Sancho.getCoreFactory();
    private final AccountCollection accounts;
    private Table userTable;
-   private Button addUserButton;
    private Button editUserButton;
    private Button passwordButton;
    private Button renameUserButton;
    private Button deleteUserButton;
    private Table groupTable;
-   private Button addGroupButton;
    private Button editGroupButton;
    private Button renameGroupButton;
    private Button deleteGroupButton;
@@ -53,6 +51,19 @@ public class AccountsDialog extends Dialog implements MyObserver {
       super(shell);
       this.setShellStyle(this.getShellStyle() | SWT.RESIZE | SWT.MAX);
       this.accounts = Sancho.getCore().getAccountCollection();
+   }
+
+   // The window for what the connected user can do: manage the users and groups, or only change their own data.
+   public static void openFor(Shell shell, AccountCollection accounts) {
+      if (accounts.isManager()) {
+         new AccountsDialog(shell).open();
+      } else if (accounts.getOwnAccount() != null) {
+         ProfileDialog dialog = new ProfileDialog(shell, accounts, accounts.getOwnAccount());
+         dialog.open();
+         if (dialog.getResult() != null) {
+            Sancho.showNotice(dialog.getResult().getMessage());
+         }
+      }
    }
 
    protected void configureShell(Shell shell) {
@@ -103,7 +114,7 @@ public class AccountsDialog extends Dialog implements MyObserver {
    private void createUsersTab(Composite composite) {
       this.userTable = this.createTable(composite, USER_COLUMNS, USER_WIDTHS);
       Composite buttons = this.createButtonColumn(composite);
-      this.addUserButton = this.createActionButton(buttons, "ac.button.add", () -> this.run(new AccountDialog(this.getShell(), this.accounts, null)));
+      this.createActionButton(buttons, "ac.button.add", () -> this.run(new AccountDialog(this.getShell(), this.accounts, null)));
       this.editUserButton = this.createActionButton(buttons, "ac.button.edit", () -> this.run(new AccountDialog(this.getShell(), this.accounts, this.getSelectedAccount())));
       this.passwordButton = this.createActionButton(
          buttons, "ac.button.password", () -> this.run(new PasswordDialog(this.getShell(), this.accounts, this.getSelectedAccount().getName()))
@@ -124,12 +135,12 @@ public class AccountsDialog extends Dialog implements MyObserver {
    private void createGroupsTab(Composite composite) {
       this.groupTable = this.createTable(composite, GROUP_COLUMNS, GROUP_WIDTHS);
       Composite buttons = this.createButtonColumn(composite);
-      this.addGroupButton = this.createGroupButton(buttons, "ac.button.add", GroupDialog.Action.ADD);
+      this.createGroupButton(buttons, "ac.button.add", GroupDialog.Action.ADD);
       this.editGroupButton = this.createGroupButton(buttons, "ac.button.edit", GroupDialog.Action.EDIT);
       this.renameGroupButton = this.createGroupButton(buttons, "ac.button.rename", GroupDialog.Action.RENAME);
       this.deleteGroupButton = this.createGroupButton(buttons, "ac.button.delete", GroupDialog.Action.DELETE);
       this.groupTable.addListener(SWT.DefaultSelection, event -> {
-         if (this.editGroupButton.isEnabled() && this.accounts.isManager()) {
+         if (this.editGroupButton.isEnabled()) {
             this.run(new GroupDialog(this.getShell(), this.accounts, GroupDialog.Action.EDIT, this.getSelectedGroup()));
          }
       });
@@ -191,7 +202,8 @@ public class AccountsDialog extends Dialog implements MyObserver {
          shell.getDisplay().asyncExec(new Runnable() {
             public void run() {
                if (!shell.isDisposed()) {
-                  if (disconnected) {
+                  // An administrator can lose the permission meanwhile.
+                  if (disconnected || !AccountsDialog.this.accounts.isManager()) {
                      AccountsDialog.this.close();
                   } else {
                      AccountsDialog.this.refresh();
@@ -263,27 +275,16 @@ public class AccountsDialog extends Dialog implements MyObserver {
    }
 
    private void updateButtons() {
-      boolean manager = this.accounts.isManager();
       Account account = this.getSelectedAccount();
       boolean removable = account != null && !account.isBuiltIn();
-      this.show(this.addUserButton, manager, true);
-      this.show(this.editUserButton, true, account != null);
-      this.show(this.passwordButton, true, account != null);
-      this.show(this.renameUserButton, manager, removable);
-      this.show(this.deleteUserButton, manager, removable && !this.accounts.isOwn(account.getName()));
+      this.editUserButton.setEnabled(account != null);
+      this.passwordButton.setEnabled(account != null);
+      this.renameUserButton.setEnabled(removable);
+      this.deleteUserButton.setEnabled(removable && !this.accounts.isOwn(account.getName()));
       AccountGroup group = this.getSelectedGroup();
       boolean changeable = group != null && !group.isBuiltIn();
-      this.show(this.addGroupButton, manager, true);
-      this.show(this.editGroupButton, manager, changeable);
-      this.show(this.renameGroupButton, manager, changeable);
-      this.show(this.deleteGroupButton, manager, changeable);
-      this.addUserButton.getParent().getParent().layout(true, true);
-      this.addGroupButton.getParent().getParent().layout(true, true);
-   }
-
-   private void show(Button button, boolean visible, boolean enabled) {
-      button.setVisible(visible);
-      ((GridData)button.getLayoutData()).exclude = !visible;
-      button.setEnabled(enabled);
+      this.editGroupButton.setEnabled(changeable);
+      this.renameGroupButton.setEnabled(changeable);
+      this.deleteGroupButton.setEnabled(changeable);
    }
 }
