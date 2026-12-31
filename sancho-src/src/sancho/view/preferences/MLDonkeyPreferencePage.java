@@ -47,17 +47,21 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       Map.entry("security", DialogIcon.SHIELD),
       Map.entry("startup", DialogIcon.POWER)
    );
-   private static final Map<String, DialogIcon> NETWORK_ICONS = Map.of(
-      "bittorrent", DialogIcon.TORRENT,
-      "directconnect", DialogIcon.DIRECT_CONNECT,
-      "donkey", DialogIcon.DONKEY,
-      "fasttrack", DialogIcon.LIGHTNING,
-      "filetp", DialogIcon.FILE_DOWNLOAD,
-      "g2", DialogIcon.TRIANGLE_NODES,
-      "gnutella", DialogIcon.NODES,
-      "opennap", DialogIcon.MUSIC,
-      "soulseek", DialogIcon.HEADPHONES
+   private static final Map<String, DialogIcon> NETWORK_ICONS = Map.ofEntries(
+      Map.entry("bittorrent", DialogIcon.TORRENT),
+      Map.entry("directconnect", DialogIcon.DIRECT_CONNECT),
+      Map.entry("donkey", DialogIcon.DONKEY),
+      Map.entry("fasttrack", DialogIcon.LIGHTNING),
+      Map.entry("filetp", DialogIcon.FILE_DOWNLOAD),
+      Map.entry("g2", DialogIcon.TRIANGLE_NODES),
+      Map.entry("gnutella", DialogIcon.NODES),
+      Map.entry("kademlia", DialogIcon.TRIANGLE_NODES),
+      Map.entry("opennap", DialogIcon.MUSIC),
+      Map.entry("overnet", DialogIcon.NODES),
+      Map.entry("soulseek", DialogIcon.HEADPHONES)
    );
+   // The parts of Donkey with their own page. The core sends their options with the ones of Donkey.
+   private static final Map<String, String> DONKEY_PARTS = Map.of("ED2K-Kademlia-", "Kademlia", "ED2K-Overnet-", "Overnet");
    // The options that turn on a network.
    private static final Map<String, EnumNetwork> ENABLE_OPTIONS = Map.of(
       "enable_bittorrent", EnumNetwork.BT,
@@ -99,6 +103,7 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       OptionCollection optionCollection = store.getOptionCollection();
       Map<String, MLDonkeyPreferencePage> sections = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
       Map<String, MLDonkeyPreferencePage> networks = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+      Map<String, MLDonkeyPreferencePage> donkeyParts = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
       MLDonkeyPreferencePage corePage = new MLDonkeyPreferencePage(DialogIcon.SERVER, SResources.getString("p.node.section.prefix"), store, false);
       MLDonkeyPreferencePage advancedPage = new MLDonkeyPreferencePage(DialogIcon.SLIDERS, SResources.getString("l.advanced"), store, false);
       MLDonkeyPreferencePage allPage = new MLDonkeyPreferencePage(DialogIcon.LIST, SResources.getString("p.node.all"), store, true);
@@ -113,13 +118,21 @@ class MLDonkeyPreferencePage extends CPreferencePage {
                ? corePage
                : sections.computeIfAbsent(section, key -> createSection(key, store));
          } else if (section == null && plugin != null) {
-            page = networks.computeIfAbsent(plugin, key -> createNetwork(key, store));
+            String part = getDonkeyPart(option.getName());
+            page = part != null
+               ? donkeyParts.computeIfAbsent(part, key -> createNetwork(key, store))
+               : networks.computeIfAbsent(plugin, key -> createNetwork(key, store));
          } else {
             page = advancedPage;
          }
 
          page.options.add(option);
          allPage.options.add(option);
+      }
+
+      if (!donkeyParts.isEmpty()) {
+         MLDonkeyPreferencePage donkeyPage = networks.computeIfAbsent("Donkey", key -> createNetwork(key, store));
+         donkeyParts.values().forEach(donkeyPage::addChild);
       }
 
       if (!networks.isEmpty()) {
@@ -134,6 +147,11 @@ class MLDonkeyPreferencePage extends CPreferencePage {
 
       corePage.addChild(allPage);
       return corePage;
+   }
+
+   // Null if the option is not of one of its parts.
+   private static String getDonkeyPart(String name) {
+      return DONKEY_PARTS.entrySet().stream().filter(entry -> name.startsWith(entry.getKey())).map(Map.Entry::getValue).findFirst().orElse(null);
    }
 
    private static MLDonkeyPreferencePage createSection(String section, MLDonkeyPreferenceStore store) {
