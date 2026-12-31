@@ -48,6 +48,13 @@ public enum DialogIcon {
    CHECK("M 4.5 12.5 L 9.5 17.5 L 19.5 6.5"),
    STAR("M 12 3.5 L 14.6 9 L 20.5 9.8 L 16.2 13.9 L 17.3 19.8 L 12 16.9 L 6.7 19.8 L 7.8 13.9 L 3.5 9.8 L 9.4 9 Z"),
    BUG("M 8 10 C 8 7.5 9.8 6 12 6 C 14.2 6 16 7.5 16 10 L 16 15 C 16 17.5 14.2 19.5 12 19.5 C 9.8 19.5 8 17.5 8 15 Z M 12 10.5 L 12 19.5 M 9.5 6.8 L 7.5 4 M 14.5 6.8 L 16.5 4 M 8 10.5 L 4 8.5 M 16 10.5 L 20 8.5 M 8 13.5 L 3.5 13.5 M 16 13.5 L 20.5 13.5 M 8.3 16.5 L 4.5 19 M 15.7 16.5 L 19.5 19"),
+   GLOBE("O 12 12 9 M 3 12 L 21 12 M 12 3 C 8.6 5.6 7.6 8.6 7.6 12 C 7.6 15.4 8.6 18.4 12 21 M 12 3 C 15.4 5.6 16.4 8.6 16.4 12 C 16.4 15.4 15.4 18.4 12 21"),
+   MAIL("M 3 5.5 L 21 5.5 L 21 18.5 L 3 18.5 Z M 3.5 6.5 L 12 13.5 L 20.5 6.5"),
+   CODE("M 8 6.5 L 2.8 12 L 8 17.5 M 16 6.5 L 21.2 12 L 16 17.5 M 13.8 4.5 L 10.2 19.5"),
+   SHIELD("M 12 3 L 19.5 6 L 19.5 11.5 C 19.5 16 16.5 19.3 12 21 C 7.5 19.3 4.5 16 4.5 11.5 L 4.5 6 Z M 8.7 11.8 L 11.2 14.3 L 15.5 9.8"),
+   SLIDERS("M 3.5 7 L 12.5 7 M 17.5 7 L 20.5 7 O 15 7 2.5 M 3.5 17 L 6.5 17 M 11.5 17 L 20.5 17 O 9 17 2.5"),
+   PLUG("M 9 3 L 9 8 M 15 3 L 15 8 M 6 8 L 18 8 L 18 11 C 18 14.3 15.3 16.5 12 16.5 C 8.7 16.5 6 14.3 6 11 Z M 12 16.5 L 12 21"),
+   WINDOWS("M 3.5 3.5 L 11 3.5 L 11 11 L 3.5 11 Z M 13 3.5 L 20.5 3.5 L 20.5 11 L 13 11 Z M 3.5 13 L 11 13 L 11 20.5 L 3.5 20.5 Z M 13 13 L 20.5 13 L 20.5 20.5 L 13 20.5 Z"),
    INFO("O 12 12 9 M 12 11 L 12 16.5 M 12 7.5 L 12 7.6"),
    WARNING("M 12 3.5 L 21.5 20 L 2.5 20 Z M 12 10 L 12 14.5 M 12 17.2 L 12 17.3");
 
@@ -69,7 +76,7 @@ public enum DialogIcon {
    }
 
    // The width of the lines is also in the square of 24.
-   void draw(GC gc, int x, int y, int size, Color color, float lineWidth) {
+   public void draw(GC gc, int x, int y, int size, Color color, float lineWidth) {
       Transform original = new Transform(gc.getDevice());
       Transform scaled = new Transform(gc.getDevice());
       Path path = new Path(gc.getDevice());

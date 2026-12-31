@@ -6,6 +6,7 @@ import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
+import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
@@ -48,6 +49,11 @@ abstract class CPreferencePage {
 
    DialogIcon getIcon() {
       return this.icon;
+   }
+
+   // A picture for the list of pages, in place of the icon, or null.
+   Image getPicture() {
+      return null;
    }
 
    String getTitle() {

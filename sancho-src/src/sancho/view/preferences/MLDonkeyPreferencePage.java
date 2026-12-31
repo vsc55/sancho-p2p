@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
@@ -30,16 +31,30 @@ class MLDonkeyPreferencePage extends CPreferencePage {
    private static final String MAIN_SECTION = "Main";
    private static final String NETWORKS_SECTION = "Networks";
    private static final String OTHER_SECTION = "Other";
+   private static final Map<String, DialogIcon> SECTION_ICONS = Map.ofEntries(
+      Map.entry("bandwidth", DialogIcon.SPEED),
+      Map.entry("debug", DialogIcon.BUG),
+      Map.entry("download", DialogIcon.DOWNLOAD),
+      Map.entry("html mods", DialogIcon.CODE),
+      Map.entry("interfaces", DialogIcon.CLIENT),
+      Map.entry("mail", DialogIcon.MAIL),
+      Map.entry("network config", DialogIcon.PLUG),
+      Map.entry("networks", DialogIcon.GLOBE),
+      Map.entry("paths", DialogIcon.FOLDER),
+      Map.entry("security", DialogIcon.SHIELD),
+      Map.entry("startup", DialogIcon.POWER)
+   );
    private final List<Option> options = new ArrayList<>();
    // The changes of the options that the filter hides.
    private final Map<String, Object> hiddenChanges = new HashMap<>();
    private final boolean canFilter;
+   private Image picture;
    private Composite area;
    private Text filterText;
    private Button changedButton;
 
-   private MLDonkeyPreferencePage(String title, PreferenceStore store, boolean canFilter) {
-      super(DialogIcon.SERVER, title, SResources.getString("p.info.core"), store);
+   private MLDonkeyPreferencePage(DialogIcon icon, String title, PreferenceStore store, boolean canFilter) {
+      super(icon, title, SResources.getString("p.info.core"), store);
       this.canFilter = canFilter;
    }
 
@@ -49,9 +64,9 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       store.setInput(optionCollection);
       Map<String, MLDonkeyPreferencePage> sections = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
       Map<String, MLDonkeyPreferencePage> networks = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-      MLDonkeyPreferencePage corePage = new MLDonkeyPreferencePage(SResources.getString("p.node.section.prefix"), store, false);
-      MLDonkeyPreferencePage advancedPage = new MLDonkeyPreferencePage(SResources.getString("l.advanced"), store, false);
-      MLDonkeyPreferencePage allPage = new MLDonkeyPreferencePage(SResources.getString("p.node.all"), store, true);
+      MLDonkeyPreferencePage corePage = new MLDonkeyPreferencePage(DialogIcon.SERVER, SResources.getString("p.node.section.prefix"), store, false);
+      MLDonkeyPreferencePage advancedPage = new MLDonkeyPreferencePage(DialogIcon.SLIDERS, SResources.getString("l.advanced"), store, false);
+      MLDonkeyPreferencePage allPage = new MLDonkeyPreferencePage(DialogIcon.LIST, SResources.getString("p.node.all"), store, true);
 
       for (Object name : new ArrayList<Object>(optionCollection.keySet())) {
          Option option = (Option)optionCollection.get(name);
@@ -61,9 +76,9 @@ class MLDonkeyPreferencePage extends CPreferencePage {
          if (section != null && !section.equalsIgnoreCase(OTHER_SECTION)) {
             page = section.equalsIgnoreCase(MAIN_SECTION)
                ? corePage
-               : sections.computeIfAbsent(section, key -> new MLDonkeyPreferencePage(getSectionTitle(key), store, false));
+               : sections.computeIfAbsent(section, key -> createSection(key, store));
          } else if (section == null && plugin != null) {
-            page = networks.computeIfAbsent(plugin, key -> new MLDonkeyPreferencePage(getSectionTitle(key), store, false));
+            page = networks.computeIfAbsent(plugin, key -> createNetwork(key, store));
          } else {
             page = advancedPage;
          }
@@ -73,9 +88,7 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       }
 
       if (!networks.isEmpty()) {
-         MLDonkeyPreferencePage networksPage = sections.computeIfAbsent(
-            NETWORKS_SECTION, key -> new MLDonkeyPreferencePage(getSectionTitle(key), store, false)
-         );
+         MLDonkeyPreferencePage networksPage = sections.computeIfAbsent(NETWORKS_SECTION, key -> createSection(key, store));
          networks.values().forEach(networksPage::addChild);
       }
 
@@ -86,6 +99,23 @@ class MLDonkeyPreferencePage extends CPreferencePage {
 
       corePage.addChild(allPage);
       return corePage;
+   }
+
+   private static MLDonkeyPreferencePage createSection(String section, PreferenceStore store) {
+      DialogIcon icon = SECTION_ICONS.getOrDefault(section.toLowerCase(), DialogIcon.GEAR);
+      return new MLDonkeyPreferencePage(icon, getSectionTitle(section), store, false);
+   }
+
+   // A network has the same picture as in the rest of the program.
+   private static MLDonkeyPreferencePage createNetwork(String network, PreferenceStore store) {
+      MLDonkeyPreferencePage page = new MLDonkeyPreferencePage(DialogIcon.GLOBE, getSectionTitle(network), store, false);
+      String name = network.toLowerCase().replace(" ", "");
+      page.picture = SResources.getImage("e.network." + (name.equals("g2") ? "gnutella2" : name) + ".connected-16");
+      return page;
+   }
+
+   Image getPicture() {
+      return this.picture;
    }
 
    // The name that the core gives, if there is no translation.

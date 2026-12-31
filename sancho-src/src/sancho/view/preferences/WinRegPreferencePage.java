@@ -27,7 +27,7 @@ class WinRegPreferencePage extends CPreferencePage {
 
    WinRegPreferencePage() {
       super(
-         DialogIcon.LINK, SResources.getString("p.node.windowsRegistry"), SResources.getString("p.info.registry"), PreferenceLoader.getPreferenceStore()
+         DialogIcon.WINDOWS, SResources.getString("p.node.windowsRegistry"), SResources.getString("p.info.registry"), PreferenceLoader.getPreferenceStore()
       );
    }
 

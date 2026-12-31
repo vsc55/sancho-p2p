@@ -6,6 +6,11 @@ import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.StackLayout;
+import org.eclipse.swt.graphics.Color;
+import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.ImageData;
+import org.eclipse.swt.graphics.PaletteData;
+import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
@@ -23,6 +28,7 @@ public class PreferencesDialog extends HeaderDialog {
    private static final int APPLY_ID = IDialogConstants.CLIENT_ID;
    private static final int NAVIGATION_WIDTH = 200;
    private static final int NAVIGATION_ROW_HEIGHT = 26;
+   private static final int NAVIGATION_ICON_SIZE = 16;
    private static final int PAGE_WIDTH = 740;
    private static final int PAGE_HEIGHT = 470;
    // The window opens with the last page.
@@ -85,8 +91,20 @@ public class PreferencesDialog extends HeaderDialog {
       gridData.heightHint = PAGE_HEIGHT;
       this.pageArea.setLayoutData(gridData);
 
+      Image space = createSpace(tree);
+      tree.addListener(SWT.Dispose, event -> space.dispose());
+      Color iconColor = Tone.NORMAL.getColor(tree.getBackground());
+      tree.addListener(SWT.PaintItem, event -> {
+         CPreferencePage page = (CPreferencePage)event.item.getData();
+         if (page != null && page.getPicture() == null) {
+            Rectangle bounds = ((TreeItem)event.item).getImageBounds(0);
+            int y = bounds.y + (bounds.height - NAVIGATION_ICON_SIZE) / 2;
+            page.getIcon().draw(event.gc, bounds.x, y, NAVIGATION_ICON_SIZE, iconColor, 2);
+         }
+      });
+
       for (CPreferencePage page : this.pages) {
-         this.createItem(new TreeItem(tree, SWT.NONE), page);
+         this.createItem(new TreeItem(tree, SWT.NONE), page, space);
       }
 
       this.selectLast(tree, tree.getItems());
@@ -98,12 +116,20 @@ public class PreferencesDialog extends HeaderDialog {
       return area;
    }
 
-   private void createItem(TreeItem item, CPreferencePage page) {
+   // An empty image, for the tree to leave the space where the icon is drawn.
+   private static Image createSpace(Tree tree) {
+      ImageData imageData = new ImageData(NAVIGATION_ICON_SIZE, NAVIGATION_ICON_SIZE, 24, new PaletteData(0xFF0000, 0xFF00, 0xFF));
+      imageData.alphaData = new byte[NAVIGATION_ICON_SIZE * NAVIGATION_ICON_SIZE];
+      return new Image(tree.getDisplay(), imageData);
+   }
+
+   private void createItem(TreeItem item, CPreferencePage page, Image space) {
       item.setText(page.getTitle());
+      item.setImage(page.getPicture() == null ? space : page.getPicture());
       item.setData(page);
 
       for (CPreferencePage child : page.getChildren()) {
-         this.createItem(new TreeItem(item, SWT.NONE), child);
+         this.createItem(new TreeItem(item, SWT.NONE), child, space);
       }
 
       item.setExpanded(true);
