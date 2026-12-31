@@ -6,8 +6,9 @@ import org.eclipse.jface.preference.PreferenceStore;
 import sancho.view.preferences.PreferenceLoader;
 
 /** A core that Sancho can connect to, as it is saved in the preferences. The first one is the default. */
-public class HostObject {
-   public String hostname = "127.0.0.1";
+public class HostObject implements Cloneable {
+   public static final String LOCAL_HOST = "127.0.0.1";
+   public String hostname = LOCAL_HOST;
    public String username = "admin";
    public String password = "";
    public String description = "";
@@ -16,13 +17,14 @@ public class HostObject {
    public String ssh_host = "";
    public String ssh_user = "";
    public String ssh_pass = "";
+   public String ssh_key = "";
    public String ssh_http_proxy = "";
    public String ssh_socks5_proxy = "";
    public String ssh_socks4_proxy = "";
    public String ssh_proxy_user = "";
    public String ssh_proxy_pass = "";
    public int ssh_port = 22;
-   public String ssh_rhost = "127.0.0.1";
+   public String ssh_rhost = LOCAL_HOST;
    public int ssh_rport = 4001;
    public int ssh_lport = 4001;
    public boolean ssh_fwd_p = false;
@@ -31,13 +33,17 @@ public class HostObject {
    public boolean ask_pass = false;
    public boolean use_ssh = false;
 
+   public static HostObject load(int index) {
+      HostObject host = new HostObject();
+      host.read(index);
+      return host;
+   }
+
    public static List<HostObject> loadAll() {
       List<HostObject> hosts = new ArrayList<>();
 
       do {
-         HostObject host = new HostObject();
-         host.load(hosts.size());
-         hosts.add(host);
+         hosts.add(load(hosts.size()));
       } while (PreferenceLoader.contains(getPrefix(hosts.size()) + "hostname"));
 
       return hosts;
@@ -62,6 +68,24 @@ public class HostObject {
       return this.hostname + ":" + this.port;
    }
 
+   // The core as the SSH server sees it.
+   public String getRemoteAddress() {
+      return this.ssh_rhost + ":" + this.ssh_rport;
+   }
+
+   // The connection to the core goes into the tunnel by this computer.
+   public boolean entersTunnel() {
+      return this.use_ssh && this.port == this.ssh_lport && (this.hostname.equals(LOCAL_HOST) || this.hostname.equalsIgnoreCase("localhost"));
+   }
+
+   public HostObject copy() {
+      try {
+         return (HostObject)this.clone();
+      } catch (CloneNotSupportedException exception) {
+         throw new IllegalStateException(exception);
+      }
+   }
+
    private static String getPrefix(int index) {
       return "hm_" + index + "_";
    }
@@ -74,7 +98,7 @@ public class HostObject {
       return PreferenceLoader.contains(name) ? PreferenceLoader.loadInt(name) : missing;
    }
 
-   private void load(int index) {
+   private void read(int index) {
       String prefix = getPrefix(index);
       this.hostname = loadString(prefix + "hostname", this.hostname);
       this.username = loadString(prefix + "username", "");
@@ -86,6 +110,7 @@ public class HostObject {
       this.ssh_host = loadString(prefix + "ssh_host", this.ssh_host);
       this.ssh_user = loadString(prefix + "ssh_user", this.ssh_user);
       this.ssh_pass = loadString(prefix + "ssh_pass", this.ssh_pass);
+      this.ssh_key = loadString(prefix + "ssh_key", this.ssh_key);
       this.ssh_port = loadPort(prefix + "ssh_port", this.ssh_port);
       this.ssh_rhost = loadString(prefix + "ssh_rhost", this.ssh_rhost);
       this.ssh_rport = loadPort(prefix + "ssh_rport", this.ssh_rport);
@@ -113,6 +138,7 @@ public class HostObject {
       store.setValue(prefix + "ssh_host", this.ssh_host);
       store.setValue(prefix + "ssh_user", this.ssh_user);
       store.setValue(prefix + "ssh_pass", this.ssh_pass);
+      store.setValue(prefix + "ssh_key", this.ssh_key);
       store.setValue(prefix + "ssh_port", this.ssh_port);
       store.setValue(prefix + "ssh_rhost", this.ssh_rhost);
       store.setValue(prefix + "ssh_rport", this.ssh_rport);

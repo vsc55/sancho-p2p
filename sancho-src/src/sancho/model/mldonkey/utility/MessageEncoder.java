@@ -3,6 +3,7 @@ package sancho.model.mldonkey.utility;
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.Socket;
 
@@ -20,6 +21,11 @@ public class MessageEncoder {
       this.header = new byte[6];
       this.numberBuffer = new byte[8];
       this.baOutputStream = new ByteArrayOutputStream();
+   }
+
+   public MessageEncoder(OutputStream outputStream) {
+      this((Socket)null);
+      this.bOutputStream = new BufferedOutputStream(outputStream);
    }
 
    private void appendNumber(Number number) {

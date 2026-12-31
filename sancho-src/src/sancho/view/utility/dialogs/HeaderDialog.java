@@ -271,7 +271,7 @@ public abstract class HeaderDialog extends Dialog {
       Button button = new Button(row, SWT.PUSH);
       button.setText(SResources.getString(labelKey));
       this.setButtonLayoutData(button);
-      ((GridData)button.getLayoutData()).horizontalIndent = row.getChildren().length == 1 ? MARGIN : 0;
+      ((GridData)button.getLayoutData()).horizontalIndent = row.getChildren().length == 1 ? MARGIN : 8;
       button.addListener(SWT.Selection, event -> action.run());
       return button;
    }

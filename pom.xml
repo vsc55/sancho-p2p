@@ -177,6 +177,9 @@
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <manifestEntries>
                                         <Main-Class>sancho.core.Sancho</Main-Class>
+                                        <!-- JSch has its Ed25519 classes in META-INF/versions, and
+                                             Java only reads them in a jar that says so. -->
+                                        <Multi-Release>true</Multi-Release>
                                     </manifestEntries>
                                 </transformer>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>

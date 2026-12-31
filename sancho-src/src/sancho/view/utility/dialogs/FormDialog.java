@@ -6,7 +6,6 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Canvas;
@@ -26,7 +25,8 @@ import sancho.view.utility.WidgetFactory;
  */
 public abstract class FormDialog extends HeaderDialog {
    protected static final int WIDTH_IN_CHARS = 60;
-   private Canvas messageIcon;
+   private Canvas problemIcon;
+   private Canvas successIcon;
    private Label messageLabel;
 
    protected FormDialog(Shell shell, String title) {
@@ -53,19 +53,16 @@ public abstract class FormDialog extends HeaderDialog {
    // The line for the problems, in the two columns of the content.
    protected void createMessage(Composite composite) {
       Composite message = new Composite(composite, SWT.NONE);
-      message.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 6, 0, false));
+      message.setLayout(WidgetFactory.createGridLayout(3, 0, 0, 6, 0, false));
       message.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, false, 2, 1));
-      this.messageIcon = DialogIcon.WARNING.createCanvas(message, 16, this.getProblemColor(composite));
+      this.problemIcon = DialogIcon.WARNING.createCanvas(message, 16, Tone.DANGER.getColor(composite.getBackground()));
+      this.successIcon = DialogIcon.CHECK.createCanvas(message, 16, Tone.NORMAL.getColor(composite.getBackground()));
       this.messageLabel = new Label(message, SWT.WRAP);
       GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
       gridData.widthHint = this.convertWidthInCharsToPixels(WIDTH_IN_CHARS);
       gridData.heightHint = Math.max(16, this.convertHeightInCharsToPixels(1));
       this.messageLabel.setLayoutData(gridData);
       this.showMessage("");
-   }
-
-   private Color getProblemColor(Control control) {
-      return Tone.DANGER.getColor(control.getBackground());
    }
 
    protected void createButtonsForButtonBar(Composite parent) {
@@ -88,20 +85,30 @@ public abstract class FormDialog extends HeaderDialog {
    }
 
    protected void showMessage(String text) {
-      this.showText(text, false);
+      this.showText(text, null);
    }
 
    protected void showProblem(String text) {
-      this.showText(text, !text.isEmpty());
+      this.showText(text, text.isEmpty() ? null : Tone.DANGER);
    }
 
-   private void showText(String text, boolean problem) {
-      this.messageIcon.setVisible(problem);
-      ((GridData)this.messageIcon.getLayoutData()).exclude = !problem;
-      this.messageLabel.setForeground(problem ? this.getProblemColor(this.messageLabel) : null);
+   protected void showSuccess(String text) {
+      this.showText(text, Tone.NORMAL);
+   }
+
+   // Without a tone, it is only information.
+   private void showText(String text, Tone tone) {
+      setIconShown(this.problemIcon, tone == Tone.DANGER);
+      setIconShown(this.successIcon, tone == Tone.NORMAL);
+      this.messageLabel.setForeground(tone == null ? null : tone.getColor(this.messageLabel.getBackground()));
       this.messageLabel.setText(escape(text));
       this.messageLabel.getParent().layout();
       this.growForMessage();
+   }
+
+   private static void setIconShown(Canvas icon, boolean shown) {
+      icon.setVisible(shown);
+      ((GridData)icon.getLayoutData()).exclude = !shown;
    }
 
    // There is always one line for the message. A longer one makes the window taller, and it stays so.

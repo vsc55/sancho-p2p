@@ -38,6 +38,11 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   and an option to accept any certificate.
 - **Connect from the host manager.** *Connect* saves the connections and goes to the selected one. Before, the
   window could only save them, and then you had to use the File menu.
+- **Private key of the SSH tunnel.** The *SSH tunnel* tab has a field to choose its file. Before, Sancho could only use
+  the keys `id_rsa` and `id_dsa` of the `.ssh` folder, and the window did not say so. Without a file, it now tries
+  `id_ed25519` and `id_ecdsa` too.
+- **Test a connection.** The host manager and the first start have *Test connection*, which logs in to the core, directly
+  or through the tunnel, and *Test tunnel*. They say what is wrong, and do not change the current connection.
 
 ### Changed
 
@@ -102,6 +107,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ### Fixed
 
+- **Ed25519 keys in the SSH tunnel.** The installers and the self-contained jar could not use them, neither yours nor the
+  one of the server.
 - **Ports that changed by chance.** *Restore defaults* put another port in some options of the core, because their
   default value is a random one each time that it starts. It no longer touches them: the ports of Donkey, Overnet
   and Kademlia, and the one of the DHT of BitTorrent.

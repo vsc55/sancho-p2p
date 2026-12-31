@@ -1,5 +1,8 @@
 package sancho.core;
 
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.util.Arrays;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -24,7 +27,9 @@ final class SSHMessage {
       // Why the tunnel could not be opened.
       REJECTED_KEY("(?:reject HostKey|HostKey has been changed|UnknownHostKey): .*", "dlg.noTunnel.heading", "dlg.ssh.rejected"),
       BAD_LOGIN("Auth fail.*", "dlg.noTunnel.heading", "dlg.ssh.badLogin"),
-      CANCELLED_LOGIN("Auth cancel.*", "dlg.noTunnel.heading", "dlg.ssh.cancelled");
+      CANCELLED_LOGIN("Auth cancel.*", "dlg.noTunnel.heading", "dlg.ssh.cancelled"),
+      INVALID_KEY("invalid privatekey.*", "dlg.noTunnel.heading", "dlg.ssh.invalidKey"),
+      NO_ANSWER("timeout: socket is not established", "dlg.noTunnel.heading", "hm.test.noAnswer");
 
       private final Pattern pattern;
       private final String headingKey;
@@ -45,6 +50,21 @@ final class SSHMessage {
       this.heading = heading;
       this.text = text;
       this.dangerous = dangerous;
+   }
+
+   // Why the tunnel was not opened. JSch puts the name of the Java class before the message of the cause.
+   static String getReason(Exception exception, String address) {
+      Throwable cause = exception.getCause();
+      if (cause instanceof UnknownHostException) {
+         return SResources.getString("dlg.noHost.heading");
+      } else if (cause instanceof ConnectException) {
+         return HeaderDialog.format("dlg.noCore.info", address);
+      } else if (cause instanceof SocketTimeoutException) {
+         return SResources.getString("hm.test.noAnswer");
+      } else {
+         String reason = cause != null && cause.getMessage() != null ? cause.getMessage() : exception.getMessage();
+         return reason == null ? "" : translate(reason, "dlg.noTunnel.heading").getText();
+      }
    }
 
    static SSHMessage translate(String message, String otherHeadingKey) {

@@ -40,15 +40,18 @@ fine on your own computer or a network you trust. Over the Internet, use an SSH 
 1. In the host manager, open the *SSH tunnel* tab and turn on *Connect through an SSH tunnel*.
 2. Fill in *SSH server*, *SSH user* and the *Password* next to it. These belong to the computer with the
    core, not to MLDonkey.
-3. Leave *Remote core* as `127.0.0.1`, with the GUI port of the core.
-4. The tunnel starts in this computer, so the *Host* of the *Core* tab has to be `127.0.0.1`, and its *Port*
+3. To log in with a key, choose its file in *Private key*: the private one, not the one that ends in `.pub`. The
+   password is then the one of the key, and can be empty.
+4. Leave *Remote core* as `127.0.0.1`, with the GUI port of the core.
+5. The tunnel starts in this computer, so the *Host* of the *Core* tab has to be `127.0.0.1`, and its *Port*
    the same as *Local port*. Sancho warns you if they are not.
+6. Press *Test tunnel* to check that Sancho gets to the core, and *Test connection* to also log in to it.
 
 The first time, Sancho shows the fingerprint of the SSH server. Go on only if it is the one that its administrator
 gave you. If Sancho says later that the key of the server is not the one of the last time, ask before you go on.
 
-Sancho also tries the keys `id_rsa` and `id_dsa` of your `.ssh` folder, with the password of the
-*SSH tunnel* tab as their passphrase.
+Without a file in *Private key*, Sancho tries the keys `id_ed25519`, `id_ecdsa`, `id_rsa` and `id_dsa` of your
+`.ssh` folder, with the password of the *SSH tunnel* tab as their passphrase, and then the password itself.
 
 ## Reconnect automatically
 
