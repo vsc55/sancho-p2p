@@ -2,10 +2,10 @@ package sancho.view.utility.dialogs;
 
 import java.util.function.Function;
 import java.util.Locale;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.events.ModifyListener;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Button;
@@ -114,30 +114,35 @@ public abstract class FormDialog extends HeaderDialog {
 
    protected Text createText(Composite composite, String labelKey, String value, int style) {
       this.createLabel(composite, labelKey);
+      return this.createField(composite, value, style);
+   }
+
+   // Without a label.
+   protected Text createField(Composite composite, String value, int style) {
       Text text = new Text(composite, SWT.BORDER | style);
       text.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
       text.setText(value);
-      ModifyListener listener = event -> this.changed();
-      text.addModifyListener(listener);
+      text.addModifyListener(event -> this.changed());
       return text;
    }
 
    // A folder of this computer.
    protected Text createFolderText(Composite composite, String labelKey, String value) {
+      return this.createPathText(composite, labelKey, value, () -> new DirectoryDialog(this.getShell()).open());
+   }
+
+   // The chooser returns null if it is cancelled.
+   protected Text createPathText(Composite composite, String labelKey, String value, Supplier<String> chooser) {
       this.createLabel(composite, labelKey);
       Composite row = this.createRow(composite, 2);
-      Text text = new Text(row, SWT.BORDER);
-      GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
-      gridData.widthHint = this.convertWidthInCharsToPixels(45);
-      text.setLayoutData(gridData);
-      text.setText(value);
-      text.addModifyListener(event -> this.changed());
+      Text text = this.createField(row, value, SWT.NONE);
+      ((GridData)text.getLayoutData()).widthHint = this.convertWidthInCharsToPixels(45);
       Button button = new Button(row, SWT.PUSH);
       button.setText(SResources.getString("b.browse"));
       button.addListener(SWT.Selection, event -> {
-         String folder = new DirectoryDialog(this.getShell()).open();
-         if (folder != null) {
-            text.setText(folder);
+         String path = chooser.get();
+         if (path != null) {
+            text.setText(path);
          }
       });
       return text;

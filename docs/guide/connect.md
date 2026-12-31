@@ -5,43 +5,50 @@ of its web page (4080).
 
 ## First start
 
-The first time, Sancho asks for the details of your core:
+The first time, Sancho opens a window with three steps:
 
-![The window with the settings of the core](../img/host-manager.png)
+1. **Welcome.** It says where your preferences are saved.
+2. **Own core.** Optional: the program of a core of this computer, for Sancho to start it when it opens and
+   close it when you exit. Leave it empty if the core runs on its own.
+3. **Connection.** The details of your core:
+
+![The last step, with the details of the core](../img/host-manager.png)
 
 | Field | What to type |
 |---|---|
 | Host | `127.0.0.1` if the core is on this computer. Otherwise, its name or address |
 | Port | The GUI port, normally `4001` |
-| Username | Your user in the core. A new core has `admin` |
+| User | Your user in the core. A new core has `admin` |
 | Password | The password of that user. A new core has none |
-| Ask for password on connect | Do not save the password: type it each time |
+| Ask for the password when connecting | Do not save the password: type it each time |
 
 > **The core is on another computer?** MLDonkey only accepts connections from its own computer until you
 > add yours to its `allowed_ips` option.
 
 ## Several cores
 
-Open *Tools → Host manager*. Type the details and press *Add as new entry* for each core. *Make current
-selection the default* chooses the one used when Sancho starts. To change from one to another, use
-*File → Connect*.
+Open *Tools → Host manager*, press *Add* and type the details of each core. *Use always* chooses the one used
+when Sancho starts. *Connect* saves everything and connects to the selected one, and *Save* does not connect.
+To change from one to another, you can also use *File → Connect*.
 
 ## Connect through SSH
 
 MLDonkey does not encrypt the connection: your password and everything else travel in the clear. This is
 fine on your own computer or a network you trust. Over the Internet, use an SSH tunnel:
 
-1. In the host manager, turn on *Use ssh2 port forwarding tunnel*.
-2. Fill in *SSH host*, *SSH user* and *SSH pass*. These belong to the computer with the core, not to
+1. In the host manager, turn on *Connect through an SSH tunnel*. Its fields appear below.
+2. Fill in *SSH server*, *SSH user* and *SSH password*. These belong to the computer with the core, not to
    MLDonkey.
-3. Leave *SSH remote host* as `127.0.0.1` and *SSH remote port* as the GUI port of the core.
+3. Leave *Remote core* as `127.0.0.1`, with the GUI port of the core.
+4. The tunnel starts in this computer, so the *Host* of above has to be `127.0.0.1`, and its *Port* the same
+   as *Local port*. Sancho warns you if they are not.
 
-Sancho also tries the keys `id_rsa` and `id_dsa` of your `.ssh` folder, with *SSH pass* as their
+Sancho also tries the keys `id_rsa` and `id_dsa` of your `.ssh` folder, with *SSH password* as their
 passphrase.
 
 ## Reconnect automatically
 
-Turn on *Autoreconnect on disconnect* in *Tools → Preferences → sancho: Main → General*. By default it
+Turn on *Reconnect if the connection is lost* in *Tools → Preferences → Sancho → General*. By default it
 tries every 30 seconds. *File → Terminate autoReconnect* stops it.
 
 ## If you type the wrong password too many times

@@ -18,7 +18,7 @@ import sancho.view.utility.dialogs.HeaderDialog;
 import sancho.view.utility.dialogs.TextDialog;
 import sancho.view.utility.Splash;
 import sancho.view.utility.SResources;
-import sancho.view.utility.setupWizard.SetupWizard;
+import sancho.view.utility.setupWizard.ConnectionsDialog;
 import sancho.view.utility.setupWizard.SetupWizardDialog;
 
 public class CoreFactory extends MyObservable implements MyObserver, Runnable {
@@ -28,6 +28,7 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
    private boolean automated;
    protected boolean autoReconnecting;
    private long connectedAt;
+   private int hostIndex;
    private long loginLockedUntil;
    protected String sResult;
    private boolean brc;
@@ -136,6 +137,11 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
 
    public ICore getCore() {
       return this.core;
+   }
+
+   // The number of the saved connection.
+   public int getHostIndex() {
+      return this.hostIndex;
    }
 
    public String getHostname() {
@@ -282,6 +288,7 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
 
          PreferenceLoader.getPreferenceStore().setValue("initialized", true);
          PreferenceLoader.saveStore();
+         Sancho.spawnCore();
       }
 
       return true;
@@ -296,6 +303,7 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
          hostIndex = 0;
       }
 
+      this.hostIndex = hostIndex;
       this.port = this.port != 0 && !reload ? this.port : PreferenceLoader.loadInt("hm_" + hostIndex + "_port");
       this.hostname = this.hostname != null && !reload ? this.hostname : PreferenceLoader.loadString("hm_" + hostIndex + "_hostname");
       this.username = this.username != null && !reload ? this.username : PreferenceLoader.loadString("hm_" + hostIndex + "_username");
@@ -407,10 +415,14 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
       this.display.syncExec(new Runnable() {
          public void run() {
             Splash.setVisible(false);
-            SetupWizardDialog dialog = new SetupWizardDialog(null, new SetupWizard());
-            dialog.create();
-            CoreFactory.this.brc = 0 == dialog.open();
-            CoreFactory.this.irc = dialog.getNum();
+            if (PreferenceLoader.loadBoolean("initialized")) {
+               ConnectionsDialog dialog = new ConnectionsDialog(null, CoreFactory.this.hostIndex, false);
+               CoreFactory.this.brc = dialog.open() == ConnectionsDialog.OK;
+               CoreFactory.this.irc = CoreFactory.this.brc ? dialog.getSelectedIndex() : 0;
+            } else {
+               CoreFactory.this.brc = new SetupWizardDialog(null).open() == SetupWizardDialog.OK;
+            }
+
             Splash.setVisible(true);
          }
       });

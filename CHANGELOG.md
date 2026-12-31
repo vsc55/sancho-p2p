@@ -36,6 +36,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   that signs its own, Sancho shows the certificate and you can allow the site, as in a web browser. It asks again
   if the certificate changes. The new page *https certificates* of the preferences has the list of allowed sites,
   and an option to accept any certificate.
+- **Connect from the host manager.** *Connect* saves the connections and goes to the selected one. Before, the
+  window could only save them, and then you had to use the File menu.
 
 ### Changed
 
@@ -48,10 +50,11 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   This needs a core with GUI protocol 44; with older ones they stay.
 - **New look for the windows of users and groups, for the ones that ask for a value** (rename, add a
   server or a friend, share a folder, priority, password of the core...), **for the ones with
-  details and for the ones of the Tools and Help menus** (bandwidth, columns, colours, core log, link
-  extractor, history, about...). They have a header that says what the window is for, and the button says what it does (*Add*,
-  *Save*, *Delete*...) instead of *Ok*. *Save* is only enabled when something changes. In the windows that
-  delete something, the Enter key cancels. The rest of the windows will follow.
+  details, for the ones of the Tools and Help menus** (bandwidth, columns, colours, core log, link
+  extractor, history, about...) **and for the first start, the host manager and the preferences.** They
+  have a header that says what the window is for, and the button says what it does (*Add*, *Save*,
+  *Delete*...) instead of *Ok*. In most of them, *Save* is only enabled when something changes. In the windows
+  that delete something, the Enter key cancels. The questions and the notices will follow.
 - **They check what you type.** The windows for an address say how it has to start, and when a server is not
   found or the destination folder does not exist, the window stays open to correct it.
 - **Details of a download, in tabs.** The information, the names of the file, the comments and the files inside
@@ -60,11 +63,29 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Deleting the history asks first.** Both the download history and the graph history.
 - **Graph history.** Two bars for each hour, average and maximum, with the time of the clock. It opens at the
   last hours.
+- **Host manager.** What you type is of the selected connection, without having to save it before you choose
+  another one. The fields of the SSH tunnel only show if you use it, and Sancho warns you if the host and the port
+  do not go through the tunnel. After an error, the window opens with the connection that failed, not with the
+  default one.
+- **Preferences.** The options are in groups with a title, with shorter texts, and there are no tabs inside
+  other tabs. The language is chosen by its name. The pages of the core are together, below *Core*. Only what you
+  change is saved, so an option of the core that another person changed at the same time is not lost. The mouse
+  wheel moves the page and never changes a value.
 - **Error report.** Sancho no longer adds the folder of its settings or the SSH server to the text, because the
   report is public. The same button copies it and opens the form.
 
+### Removed
+
+- **Options that did nothing.** The folder of the Internet Explorer favorites never had an effect. The program of
+  the web browser is now only shown on Linux, because Windows and macOS always use the one of the system.
+
 ### Fixed
 
+- **A core of this computer, in the first start.** Sancho did not start the program that you chose until the next
+  time that you opened it, so the first connection failed.
+- **Changes kept after *Cancel* in the preferences.** The language, the double click on a file and the preview
+  programs were changed at once, even if you cancelled.
+- **Filter of the options of the core.** What you had changed was lost when the filter hid it.
 - **Priority of several downloads.** With an amount to add for each file, the priority could go beyond the
   limit of 255.
 - **Buttons that did nothing without permission.** Some buttons, such as *Reshare directories* in the

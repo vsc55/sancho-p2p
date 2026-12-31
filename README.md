@@ -123,7 +123,7 @@ protocols so double-clicking one hands it straight to the MLDonkey core
 
 - **MSI installer:** a setup checkbox (on by default) registers them; skip it silently with
   `msiexec /i sancho-<ver>-win64.msi /qn REGISTERASSOC=0`.
-- **Any build:** *Preferences → sancho: Windows registry* shows each association's current
+- **Any build:** *Preferences → Windows registry* shows each association's current
   state (Sancho / another app, user vs. machine) and registers **per-user** (`HKCU`, no
   elevation) or, with *"Register for all users"*, machine-wide (`HKLM`, needs admin).
 - On Windows, Sancho **checks associations at startup** and offers to create any that are

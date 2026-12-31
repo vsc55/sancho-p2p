@@ -46,8 +46,8 @@ import sancho.view.mainWindow.MenuBar;
 import sancho.view.mainWindow.Minimizer;
 import sancho.view.mainWindow.MinimizerTray;
 import sancho.view.preferences.AssociationChecker;
-import sancho.view.preferences.CPreferenceManager;
 import sancho.view.preferences.PreferenceLoader;
+import sancho.view.preferences.PreferencesDialog;
 import sancho.view.utility.AbstractTab;
 import sancho.view.utility.DNDBox;
 import sancho.view.utility.DownloadCompleteDialog;
@@ -511,8 +511,9 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    }
 
    public void openPreferences() {
-      CPreferenceManager preferenceManager = new CPreferenceManager(PreferenceLoader.getPreferenceStore());
-      if (preferenceManager.open(new Shell()) == 0) {
+      PreferencesDialog dialog = new PreferencesDialog(this.shell);
+      dialog.open();
+      if (dialog.wasSaved()) {
          Iterator iterator = this.registeredTabs.iterator();
 
          while (iterator.hasNext()) {

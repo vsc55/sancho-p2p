@@ -164,9 +164,7 @@ public class Sancho {
    private static void interactiveLaunch() {
       startTime = System.currentTimeMillis();
       new Splash(display);
-      if (!PreferenceLoader.loadString("coreExecutable").equals("")) {
-         spawnCore();
-      }
+      spawnCore();
 
       if (noCore || coreFactory.interactiveConnect() == 0) {
          new MainWindow(display);
@@ -390,9 +388,14 @@ public class Sancho {
       }
    }
 
-   private static void spawnCore() {
+   // Starts the core of this computer, if there is one in the preferences.
+   static void spawnCore() {
+      File coreExe = new File(PreferenceLoader.loadStringEnv("coreExecutable"));
+      if (coreExe.getPath().isEmpty()) {
+         return;
+      }
+
       Splash.updateText("splash.spawningCore");
-      File coreExe = new File(PreferenceLoader.loadString("coreExecutable"));
       int port = PreferenceLoader.loadInt("hm_0_port");
       spawnAborted = SwissArmy.portInUse(port);
       if (spawnAborted) {

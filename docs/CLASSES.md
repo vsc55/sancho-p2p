@@ -154,22 +154,33 @@ Why the injection and the unsigned JFace: see
 
 #### Preferences (`sancho.view.preferences`)
 
-- `CPreferenceManager extends PreferenceManager` — registers static pages (`RootPreferencePage`,
-  `DisplayPreferencePage`, and on Windows/debug `WinRegPreferencePage`), and **builds pages dynamically
-  from the core's options** (grouped by section/plugin into "Core:" pages, "Networks", "Advanced",
-  "All").
-- `CPreferencePage extends PreferencePage` — base for Sancho pages: collects `FieldEditor`s in
-  `editorList` and persists them in `performOk`/`performDefaults`; factory helpers
-  `setupBooleanEditor/setupIntegerEditor/setupStringEditor/setupColor/Font/Directory/FileEditor`;
-  localized OK/Apply/Defaults buttons.
-- `RootPreferencePage` — General/Downloads/Search/Console/Graph/Servers/Rooms/WebBrowser tabs.
-- `MLDonkeyPreferencePage extends FieldEditorPreferencePage` — one editor per core `Option` (with a
-  reflective `clearEditors` shim over JFace internals).
+- `PreferencesDialog extends HeaderDialog` — the window: the list of pages, the header of the selected one and
+  the buttons. A page is created the first time that it is shown, and only the created ones are saved.
+- `CPreferencePage` — base of the pages: icon, title, child pages and the list of its `PreferenceField`s.
+- `PreferenceTab` — a tab, or a page without tabs, with fields in groups: `addGroup`, `addCheck`, `addNumber`,
+  `addText`, `addProgram`, `addFolder`, `addChoice`, `addColors`, `addFont`. A label with `(*)` adds the note of the
+  restart, and a text in parentheses at the end of the label of a number, such as `(seconds)`, goes after the
+  number.
+- `PreferenceField` — the value of a preference in its control. It only saves what the user changed.
+  `PreviewProgramsField` is the one with the preview programs of each extension.
+- `RootPreferencePage` — General/Downloads/Search/Console/Statistics/Servers/Rooms/Browser tabs.
+  `DisplayPreferencePage` — colors and fonts.
+- `MLDonkeyPreferencePage` — the pages of the core, made from its options and grouped by section or network, and
+  the one with all the options and a filter.
 - `CertificatesPreferencePage` — the `https` sites allowed with a certificate that is not valid (`TrustedSites`).
-- `WinRegPreferencePage` — Windows associations (protocols + `.torrent`), per-association status and a
-  startup check; backed by `WinRegAssociations` (SWT-free registry logic) and `AssociationChecker`
-  (startup prompt from `MainWindow.java`).
+- `WinRegPreferencePage` (only on Windows, or with `-d`) — Windows associations (protocols and
+  `.torrent`), per-association status and a startup check; backed by `WinRegAssociations` (SWT-free registry logic)
+  and `AssociationChecker` (startup prompt from `MainWindow.java`).
 - `MLDonkeyPreferenceStore extends PreferenceStore` — **adapter** over the live `OptionCollection`.
+
+#### Connections (`sancho.view.utility.setupWizard`)
+
+- `HostObject` — a saved connection (`hm_<i>_*` preferences), with `loadAll` and `saveAll`. The first one is the
+  default.
+- `HostFormDialog extends FormDialog` — base with the fields of a connection. The ones of the SSH tunnel only
+  show if it is used.
+- `SetupWizardDialog` — the steps of the first start (preference `initialized`). `ConnectionsDialog` — *Tools →
+  Host manager*, also shown when a connection fails.
 
 #### Users and groups (`sancho.view.accounts`)
 

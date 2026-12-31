@@ -6,8 +6,6 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
@@ -18,26 +16,26 @@ import sancho.view.utility.dialogs.DialogIcon;
 import sancho.view.utility.dialogs.TextDialog;
 
 /** The https sites whose certificate is accepted although it is not valid. */
-public class CertificatesPreferencePage extends CPreferencePage {
+class CertificatesPreferencePage extends CPreferencePage {
    private static final int WIDTH = 420;
    private Map<String, String> sites = new TreeMap<>();
    private Table table;
    private Button removeButton;
 
-   protected CertificatesPreferencePage(String title) {
-      super(title);
+   CertificatesPreferencePage() {
+      super(
+         DialogIcon.LOCK, SResources.getString("p.node.certificates"), SResources.getString("p.certificates.header"), PreferenceLoader.getPreferenceStore()
+      );
    }
 
-   protected Control createContents(Composite parent) {
-      Composite composite = new Composite(parent, SWT.NONE);
-      composite.setLayout(WidgetFactory.createGridLayout(1, 0, 0, 0, 10, false));
-      this.createText(composite, "p.certificates.info");
-      this.setupBooleanEditor("httpsTrustAll", "p.certificates.trustAll", new Composite(composite, SWT.NONE));
-      this.createText(composite, "p.certificates.trustAllInfo");
-      new Label(composite, SWT.NONE).setText(SResources.getString("p.certificates.sites"));
+   protected void createContents(Composite parent) {
+      PreferenceTab tab = new PreferenceTab(this, parent);
+      tab.addInfo("p.certificates.info");
+      tab.addGroup("p.certificates.sites");
+      Composite composite = tab.getContent();
       this.table = new Table(composite, SWT.BORDER | SWT.MULTI | SWT.FULL_SELECTION | SWT.V_SCROLL | SWT.H_SCROLL);
       this.table.setHeaderVisible(true);
-      GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
+      GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true, 3, 1);
       gridData.widthHint = WIDTH;
       gridData.heightHint = 8 * this.table.getItemHeight();
       this.table.setLayoutData(gridData);
@@ -45,20 +43,16 @@ public class CertificatesPreferencePage extends CPreferencePage {
       this.createColumn("dlg.certificate", 540);
       this.table.addListener(SWT.Selection, event -> this.updateButtons());
       Composite row = new Composite(composite, SWT.NONE);
-      row.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 5, 0, true));
+      row.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 8, 0, true));
+      row.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 3, 1));
       this.createButton(row, "p.certificates.add", this::addSite);
       this.removeButton = this.createButton(row, "b.remove", this::removeSites);
       this.sites = TrustedSites.load();
       this.showSites();
-      return composite;
-   }
-
-   private void createText(Composite composite, String key) {
-      Label label = new Label(composite, SWT.WRAP);
-      label.setText(SResources.getString(key));
-      GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
-      gridData.widthHint = WIDTH;
-      label.setLayoutData(gridData);
+      tab.addGroup("p.group.anySite");
+      tab.addCheck("httpsTrustAll", "p.certificates.trustAll");
+      tab.addInfo("p.certificates.trustAllInfo");
+      tab.finish();
    }
 
    private void createColumn(String key, int width) {
@@ -90,7 +84,7 @@ public class CertificatesPreferencePage extends CPreferencePage {
 
    private void addSite() {
       String address = new TextDialog(
-            this.getShell(), DialogIcon.LOCK, SResources.getString("p.certificates.addHeading"), SResources.getString("p.certificates.addInfo"), "dlg.address", "", "b.add"
+            this.table.getShell(), DialogIcon.LOCK, SResources.getString("p.certificates.addHeading"), SResources.getString("p.certificates.addInfo"), "dlg.address", "", "b.add"
          )
          .withExample("nas.local:8443")
          .withValidator(text -> text.isEmpty() ? "" : TrustedSites.getSite(text) == null ? SResources.getString("p.certificates.invalid") : null)
@@ -109,11 +103,8 @@ public class CertificatesPreferencePage extends CPreferencePage {
       this.showSites();
    }
 
-   public boolean performOk() {
-      if (this.table != null) {
-         TrustedSites.save(this.sites);
-      }
-
-      return super.performOk();
+   protected void save() {
+      TrustedSites.save(this.sites);
+      super.save();
    }
 }

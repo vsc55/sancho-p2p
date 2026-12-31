@@ -232,23 +232,6 @@ public class PreferenceLoader {
       PreferenceConverter.setDefault(store, name, display.getSystemColor(colorId).getRGB());
    }
 
-   public static String[] getChunkStrings() {
-      return new String[]{
-         "clientCColor2",
-         "clientAColor0",
-         "clientAColor1",
-         "clientAColor2",
-         "fileCColor1",
-         "fileCColor2",
-         "fileCColor3",
-         "fileAColor0",
-         "fileIRGB",
-         "progress1",
-         "progress2",
-         "text"
-      };
-   }
-
    public static void setRGB(String name, RGB rgb) {
       if (preferenceStore != null) {
          PreferenceConverter.setValue(preferenceStore, name, rgb);

@@ -40,8 +40,7 @@ import sancho.view.utility.dialogs.DebugDialog;
 import sancho.view.utility.dialogs.DialogIcon;
 import sancho.view.utility.dialogs.HeaderDialog;
 import sancho.view.utility.dialogs.TextDialog;
-import sancho.view.utility.setupWizard.SetupWizard;
-import sancho.view.utility.setupWizard.SetupWizardDialog;
+import sancho.view.utility.setupWizard.ConnectionsDialog;
 
 public class MenuBar implements Runnable {
    private MainWindow mainWindow;
@@ -335,9 +334,11 @@ public class MenuBar implements Runnable {
       });
       this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.tools.hostManager"), "cabinet", new Listener() {
          public void handleEvent(Event event) {
-            SetupWizardDialog dialog = new SetupWizardDialog(MenuBar.this.mainWindow.getShell(), new SetupWizard());
-            dialog.create();
-            dialog.open();
+            ConnectionsDialog dialog = new ConnectionsDialog(MenuBar.this.mainWindow.getShell(), Sancho.getCoreFactory().getHostIndex(), true);
+            if (dialog.open() == ConnectionsDialog.OK) {
+               Sancho.getCoreFactory().disconnect();
+               Sancho.getCoreFactory().reconnect(dialog.getSelectedIndex());
+            }
          }
       });
       this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.tools.preferences"), "preferences", new Listener() {

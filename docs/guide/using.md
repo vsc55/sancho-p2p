@@ -77,7 +77,7 @@ trust. Sancho remembers the last one.
 
 You can type any MLDonkey command here; `?` lists them. Lines where the core refuses something or reports
 an error are orange, and its warnings, such as a full disk, are yellow. You can change both colors in
-*Tools → Preferences → sancho: Display*.
+*Tools → Preferences → Appearance*.
 
 ## When the core refuses something
 

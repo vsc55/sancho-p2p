@@ -59,6 +59,7 @@ public abstract class HeaderDialog extends Dialog {
    private DialogIcon icon;
    private String heading = "";
    private String subheading = "";
+   private Canvas iconCanvas;
    private CLabel headingLabel;
    private CLabel subheadingLabel;
    private String boundsPreference;
@@ -73,6 +74,14 @@ public abstract class HeaderDialog extends Dialog {
       this.icon = icon;
       this.heading = heading;
       this.setSubheading(subheading);
+   }
+
+   // The same with the window open.
+   protected void changeHeader(DialogIcon icon, String heading, String subheading) {
+      this.icon = icon;
+      this.setHeading(heading);
+      this.setSubheading(subheading);
+      this.iconCanvas.redraw();
    }
 
    // This one and the next one, also with the window open.
@@ -113,6 +122,18 @@ public abstract class HeaderDialog extends Dialog {
             bounds.height = Math.max(bounds.height, minimum.y);
             shell.setBounds(this.getConstrainedShellBounds(bounds));
          }
+      }
+   }
+
+   // After showing or hiding a part of the content.
+   protected void fitHeight() {
+      Shell shell = this.getShell();
+      if (shell.isVisible()) {
+         Point size = shell.getSize();
+         Point location = shell.getLocation();
+         int height = shell.computeSize(shell.getClientArea().width, SWT.DEFAULT).y;
+         shell.setBounds(this.getConstrainedShellBounds(new Rectangle(location.x, location.y, size.x, height)));
+         shell.layout(true, true);
       }
    }
 
@@ -164,12 +185,12 @@ public abstract class HeaderDialog extends Dialog {
       Color foreground = header.getDisplay().getSystemColor(SWT.COLOR_LIST_FOREGROUND);
       header.setBackground(background);
       header.setBackgroundMode(SWT.INHERIT_DEFAULT);
-      Canvas iconCanvas = new Canvas(header, SWT.NO_FOCUS | SWT.DOUBLE_BUFFERED);
+      this.iconCanvas = new Canvas(header, SWT.NO_FOCUS | SWT.DOUBLE_BUFFERED);
       GridData gridData = new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 1, 2);
       gridData.widthHint = ICON_SIZE;
       gridData.heightHint = ICON_SIZE;
-      iconCanvas.setLayoutData(gridData);
-      iconCanvas.addPaintListener(event -> this.paintIcon(event.gc));
+      this.iconCanvas.setLayoutData(gridData);
+      this.iconCanvas.addPaintListener(event -> this.paintIcon(event.gc));
       this.headingLabel = this.createHeaderLabel(header, SWT.END);
       this.headingLabel.setFont(JFaceResources.getHeaderFont());
       this.headingLabel.setForeground(foreground);
@@ -262,7 +283,7 @@ public abstract class HeaderDialog extends Dialog {
    }
 
    // The labels of the fields have no colon in these windows.
-   protected static String getLabelText(String key) {
+   public static String getLabelText(String key) {
       return SResources.getString(key).replaceFirst("\\s*:\\s*$", "");
    }
 
@@ -368,7 +389,7 @@ public abstract class HeaderDialog extends Dialog {
    }
 
    // The colors come from the system, which can have a dark theme.
-   protected static Color mix(Color foreground, Color background, int percent) {
+   public static Color mix(Color foreground, Color background, int percent) {
       return new Color(
          (foreground.getRed() * percent + background.getRed() * (100 - percent)) / 100,
          (foreground.getGreen() * percent + background.getGreen() * (100 - percent)) / 100,

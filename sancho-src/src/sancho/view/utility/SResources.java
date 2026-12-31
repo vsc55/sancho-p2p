@@ -255,7 +255,6 @@ public class SResources {
       registry.put("splashScreen", createRawImage("splash.png"));
       registry.put("splashHighlight", createRawImage("splash-hl.png"));
       registry.put("about", createRawImage("about.png"));
-      registry.put("welcome", createRawImage("welcome.png"));
       registry.put("ProgramIcon", createRawImage("icon.png"));
       registry.put("ProgramIcon-12", createRawImage("icon-12.png"));
       registry.put("ProgramIcon-128", createRawImage("icon-128.png"));

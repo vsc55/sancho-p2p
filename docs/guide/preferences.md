@@ -6,16 +6,21 @@ Open *Tools → Preferences*.
 
 | Page | What it changes |
 |---|---|
-| sancho: Main | How Sancho works: connection, downloads, search, console, servers and so on |
-| sancho: Display | Colors and fonts |
-| sancho: https certificates | [The sites that are allowed with a certificate that is not valid](#https-certificates) |
-| sancho: Windows registry | [Links and .torrent files](links.md) (only on Windows) |
-| Core: ... | The options of **MLDonkey itself** |
+| Sancho | How Sancho works: connection, downloads, search, console, servers and so on |
+| Appearance | Colors, fonts and how the tables look |
+| https certificates | [The sites that are allowed with a certificate that is not valid](#https-certificates) |
+| Windows registry | [Links and .torrent files](links.md) (only on Windows) |
+| Core, and the ones below it | The options of **MLDonkey itself** |
 
 > **The *Core* pages change the core, not Sancho.** The changes affect everyone who uses that core. They
 > only appear when you are connected, and the core can refuse them if you are not an administrator.
 
-Options marked with `(*)` need Sancho to be restarted.
+- *Save* keeps the changes of all the pages. *Apply* does the same, and leaves the window open.
+- *Restore defaults* puts the original values in the page that you see, in all its tabs. They are not kept until
+  you save.
+- The options with `*` are applied when you open Sancho again.
+- In *All the options*, write a part of the name to find an option of the core, or turn on *Changed* to see
+  only the ones that are not as they came. Hold the pointer over a name to see what the option does.
 
 ## https certificates
 
@@ -27,7 +32,7 @@ Sancho then shows the certificate, and you can cancel or *Allow this site*. It r
 certificate, and asks again if the certificate changes. Allow only sites that you know: with any other, someone
 could be changing what you receive.
 
-In *sancho: https certificates* you can:
+In *https certificates* you can:
 
 - See the allowed sites, and remove them.
 - Add a site by hand, for example `nas.local:8443`. Any certificate of that site is accepted.
@@ -40,7 +45,7 @@ versions of Sancho always needs a valid certificate. These settings are only for
 ## Language
 
 Sancho starts in English, whatever the language of your system is. To change it, choose one in
-*sancho: Main → General → Use locale file* and restart Sancho.
+*Sancho → General → Language* and restart Sancho.
 
 | Code | Language | Code | Language |
 |---|---|---|---|

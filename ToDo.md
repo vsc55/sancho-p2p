@@ -188,13 +188,13 @@ verb; red windows (delete, stop) cancel with Enter; a refused request leaves the
 - [x] Core console
 - [x] Graph history
 
-### Settings (0 of 5)
+### Settings (5 of 5)
 
-- [ ] Wizard: welcome
-- [ ] Wizard: own core
-- [ ] Wizard: connection
-- [ ] Connections, with the SSH tunnel
-- [ ] Preferences
+- [x] Wizard: welcome
+- [x] Wizard: own core
+- [x] Wizard: connection
+- [x] Connections, with the SSH tunnel
+- [x] Preferences
 
 ### Questions and notices (2 of 17)
 
