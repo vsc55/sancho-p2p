@@ -76,7 +76,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   that the core does not use it until it restarts, and the option stays marked until then. An option that the core
   refused is not in the notice.
 - **Networks that the core does not have.** A core can be built without some networks, and its options to turn
-  them on do nothing. They are now disabled in the preferences, with the reason.
+  them on do nothing. They are now disabled in the preferences, with the reason. The ones of Overnet, Kademlia and the
+  eDonkey servers say that they are part of Donkey or what they do.
 - **Error report.** Sancho no longer adds the folder of its settings or the SSH server to the text, because the
   report is public. The same button copies it and opens the form.
 

@@ -24,7 +24,9 @@ examples.
 - The options with `*` are applied when you open Sancho again, and the ones of the core, when the core restarts.
   After you save one of the core, it says *waiting for a restart*. Hold the pointer over that text to see the
   value that the core still uses. Sancho cannot know about a change that was made before it connected.
-- In *Core → Networks*, a network that you cannot turn on is one that your core does not include.
+- In *Core → Networks*, a network that you cannot turn on is one that your core does not include. Overnet and
+  Kademlia are part of Donkey, so they do not have their own page. `enable_servers` is to connect to the
+  eDonkey servers. It does not make your core a server.
 - In *All the options*, write a part of the name to find an option of the core, or turn on *Changed* to see
   only the ones that are not as they came. Hold the pointer over a name to see what the option does.
 

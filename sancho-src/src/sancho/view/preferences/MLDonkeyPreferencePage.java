@@ -58,7 +58,7 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       "opennap", DialogIcon.MUSIC,
       "soulseek", DialogIcon.HEADPHONES
    );
-   // The options that turn on a network. The ones of Overnet and Kademlia are part of the code of Donkey.
+   // The options that turn on a network.
    private static final Map<String, EnumNetwork> ENABLE_OPTIONS = Map.of(
       "enable_bittorrent", EnumNetwork.BT,
       "enable_directconnect", EnumNetwork.DC,
@@ -69,6 +69,12 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       "enable_gnutella2", EnumNetwork.GNUT2,
       "enable_opennap", EnumNetwork.OPENNP,
       "enable_soulseek", EnumNetwork.SOULSEEK
+   );
+   // The ones that look like a network, but are a part of Donkey.
+   private static final Map<String, String> DONKEY_NOTES = Map.of(
+      "enable_kademlia", "p.partOfDonkey",
+      "enable_overnet", "p.partOfDonkey",
+      "enable_servers", "p.connectsToServers"
    );
    private final List<Option> options = new ArrayList<>();
    private final OptionCollection optionCollection;
@@ -227,6 +233,8 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       boolean missingNetwork = this.isMissingNetwork(name);
       if (missingNetwork) {
          this.tab.withNote(SResources.getString("p.missingNetwork"), null, this.tab.getNoteColor());
+      } else if (DONKEY_NOTES.containsKey(name)) {
+         this.tab.withNote(SResources.getString(DONKEY_NOTES.get(name)), null, this.tab.getNoteColor());
       }
 
       PreferenceField field;
