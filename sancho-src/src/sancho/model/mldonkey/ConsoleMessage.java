@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import sancho.core.ICore;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.utility.MessageBuffer;
 import sancho.model.mldonkey.utility.RefusedRequest;
@@ -23,15 +24,21 @@ public class ConsoleMessage extends MyObservable implements IObject {
    private static final String REFUSED_TEXT = "You are not allowed to use this command";
    // A new download with nobody to ask for sources: the trackers are https, or of another kind that the core can't use.
    private static final Pattern NO_TRACKERS = Pattern.compile(
-      "^WARNING: download \\d+ \\((.*)\\): (all its|none of its) trackers [^\\r\\n]*\\. (It is private|It can only|DHT is off)", Pattern.MULTILINE
+      "^WARNING: download (\\d+) \\((.*)\\): (all its|none of its) trackers [^\\r\\n]*\\. (It is private|It can only|DHT is off)", Pattern.MULTILINE
    );
    // A torrent of a web site has no request to refuse: the core had already accepted the address.
-   private static final Pattern DOWNLOADED_TORRENT = Pattern.compile("^WARNING: download \\d+ \\(.*\\): (Torrent .* is already downloaded, [^\\r\\n]*)", Pattern.MULTILINE);
+   private static final Pattern DOWNLOADED_TORRENT = Pattern.compile("^WARNING: download (\\d+) \\(.*\\): (Torrent .* is already downloaded, [^\\r\\n]*)", Pattern.MULTILINE);
    private static final Pattern REDIRECTED = Pattern.compile("^Failure: (http://\\S+) redirects to https: ", Pattern.MULTILINE | Pattern.CASE_INSENSITIVE);
-   // The core repeats its last texts in each connection.
+   // The core repeats its last texts in each connection: this has the ones that came since Sancho started.
    private static final Set<String> SHOWN_NOTICES = Collections.synchronizedSet(new HashSet<>());
+   private static final int NEW_DOWNLOAD_SECONDS = 60;
    private final int MAX_SIZE = 262136;
+   private final ICore core;
    private StringBuffer message = new StringBuffer();
+
+   ConsoleMessage(ICore core) {
+      this.core = core;
+   }
 
    public synchronized String getMessage() {
       String text = this.message.toString();
@@ -71,24 +78,32 @@ public class ConsoleMessage extends MyObservable implements IObject {
    private void showNoTrackers(String chunk) {
       Matcher matcher = NO_TRACKERS.matcher(chunk);
       while (matcher.find()) {
-         if (!SHOWN_NOTICES.add(matcher.group())) {
+         // The download of an old text can still be there.
+         File file = this.getDownload(matcher.group(1));
+         if (!SHOWN_NOTICES.add(matcher.group()) || file == null || file.getAge() > NEW_DOWNLOAD_SECONDS) {
             continue;
          }
 
-         String reasonKey = matcher.group(2).startsWith("all") ? "sl.trackers.https" : "sl.trackers.none";
-         String outcome = matcher.group(3);
+         String reasonKey = matcher.group(3).startsWith("all") ? "sl.trackers.https" : "sl.trackers.none";
+         String outcome = matcher.group(4);
          String outcomeKey = outcome.startsWith("It is") ? "sl.trackers.private" : outcome.startsWith("It can") ? "sl.trackers.onlyDHT" : "sl.trackers.noDHT";
-         Sancho.showNotice(HeaderDialog.format(reasonKey, matcher.group(1)) + ". " + SResources.getString(outcomeKey));
+         Sancho.showNotice(HeaderDialog.format(reasonKey, matcher.group(2)) + ". " + SResources.getString(outcomeKey));
       }
    }
 
    private void showDownloadedTorrent(String chunk) {
       Matcher matcher = DOWNLOADED_TORRENT.matcher(chunk);
       while (matcher.find()) {
-         if (SHOWN_NOTICES.add(matcher.group())) {
-            Sancho.showNotice(RefusedRequest.translateReason(matcher.group(1)));
+         // The core cancels this download at once, and a new connection does not get it.
+         if (SHOWN_NOTICES.add(matcher.group()) && this.getDownload(matcher.group(1)) != null) {
+            Sancho.showNotice(RefusedRequest.translateReason(matcher.group(2)));
          }
       }
+   }
+
+   // The core sends a download before any text about it. Null if it is not there any more.
+   private File getDownload(String id) {
+      return this.core.getFileCollection().getFile(Integer.parseInt(id));
    }
 
    // Buttons such as "Reshare directories" send console commands, and their user may never open the console.
