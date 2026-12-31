@@ -3,40 +3,44 @@ package sancho.view.utility.dialogs;
 import gnu.trove.TLongIntHashMap;
 import java.util.Arrays;
 import java.util.Date;
-import org.eclipse.jface.dialogs.Dialog;
-import org.eclipse.swt.layout.GridData;
+import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import sancho.core.ICore;
 import sancho.core.Sancho;
-import sancho.utility.VersionInfo;
+import sancho.view.MainWindow;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.SResources;
 
-public class DebugDialog extends Dialog {
+public class DebugDialog extends DetailDialog {
+   private Text text;
+
    public DebugDialog(Shell shell) {
-      super(shell);
-      this.setShellStyle(this.getShellStyle() | 16);
-      Runtime.getRuntime().runFinalization();
+      super(shell, SResources.getString("menu.tools.debug"), 640, true);
+      this.setHeader(DialogIcon.BUG, SResources.getString("dlg.debug.heading"), SResources.getString("dlg.debug.info"));
       Runtime.getRuntime().gc();
    }
 
-   protected void configureShell(Shell shell) {
-      super.configureShell(shell);
-      shell.setText(SResources.getString("menu.tools.debug"));
-      shell.setImage(VersionInfo.getProgramIcon());
+   protected void createButtonsForButtonBar(Composite parent) {
+      this.createButton(parent, IDialogConstants.OK_ID, SResources.getString("mi.copy"), false);
+      super.createButtonsForButtonBar(parent);
+   }
+
+   // Copies, and the window stays open.
+   protected void okPressed() {
+      MainWindow.copyToClipboard(this.text.getText());
    }
 
    protected Control createDialogArea(Composite parent) {
       Composite composite = (Composite)super.createDialogArea(parent);
-      Text text = new Text(composite, 2826);
-      text.setFont(PreferenceLoader.loadFont("consoleFontData"));
-      GridData gridData = new GridData(1808);
-      gridData.heightHint = 200;
-      text.setLayoutData(gridData);
-      StringBuffer buffer = new StringBuffer();
+      this.text = createTextArea(composite, this.getReport(), 240);
+      return composite;
+   }
+
+   private String getReport() {
+      StringBuilder buffer = new StringBuilder();
       String newline = "\n";
       buffer.append(System.getProperty("java.vm.name") + " " + System.getProperty("java.vm.version") + newline);
       buffer.append("Config: " + PreferenceLoader.getPrefFile() + newline);
@@ -63,16 +67,15 @@ public class DebugDialog extends Dialog {
          buffer.append("Uploaders Collection: " + core.getClientCollection().getUploadersWeakMap().size() + newline);
          buffer.append("Pending Collection: " + core.getClientCollection().getPendingWeakMap().size() + newline);
          buffer.append("Friends Collection: " + core.getClientCollection().getFriendsWeakMap().size() + newline);
-         this.appendCleanMap(buffer, core.getClientCollection().getHistoryMap(), "Clean clients: ", newline);
-         this.appendCleanMap(buffer, core.getServerCollection().getHistoryMap(), "Clean servers: ", newline);
+         appendCleanMap(buffer, core.getClientCollection().getHistoryMap(), "Clean clients: ", newline);
+         appendCleanMap(buffer, core.getServerCollection().getHistoryMap(), "Clean servers: ", newline);
          buffer.append(core.getLastMessage());
       }
 
-      text.setText(buffer.toString());
-      return composite;
+      return buffer.toString();
    }
 
-   public void appendCleanMap(StringBuffer buffer, TLongIntHashMap map, String label, String newline) {
+   private static void appendCleanMap(StringBuilder buffer, TLongIntHashMap map, String label, String newline) {
       long[] keys = map.keys();
       Arrays.sort(keys);
 

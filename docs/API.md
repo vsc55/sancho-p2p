@@ -148,6 +148,15 @@ reasons need no new protocol version; new fields can only be added at the end. R
 and 37 are ignored, because Sancho sends some of those requests on its own. The core also sends the text
 to the console (opcode 19), which is all that older versions get.
 
+A refused option (field 4) has no opcode 1, so `OptionCollection.getRefusal` keeps the reason for the notice of the
+preferences. Sancho translates these texts of field 5, one for each line:
+
+- `Can't set <option>: the <TCP or UDP> port <n> is already in use`
+- `Can't set <option>: the <TCP or UDP> port <n> is already used by the option <option>`
+- the same two with `of <port option>` after the number, when the option turns on a network
+- `Can't set <option>: the value is not a valid port`
+- `Can't set <option>: this core was built without this network`
+
 Console commands (opcode 29) have no opcode 60: the core answers them only in the console, with the command
 (`Eval command: reshare`) and a text that starts with "You are not allowed to". `ConsoleMessage` recognizes
 it and shows it in the status bar too, translated through the `refused.command*` keys if it knows the command.
@@ -207,11 +216,13 @@ console text.
   at the ends. A group can't be called `none`. Passwords have 1 to 256 bytes, without control characters.
 - `User` and `user` are the same name, for users and for groups: the case is only kept for display, and
   changing only the case of a name is allowed (`AccountCollection.findTakenName`).
-- A user who is not an administrator can change their own password, mail, default group and commit dir,
-  and leave a group. Sancho only offers them the password and the mail (`ProfileDialog`), and sends the
-  other values back unchanged.
+- A user who is not an administrator can only change their own password and mail (`ProfileDialog`). Opcode 71
+  has all the values, so the others have to be sent back unchanged, or the result is 2.
 - The commit dir is always added to the incoming folder, also if it starts with a slash. Only an
   administrator can use `..` in it.
+- When a user leaves a group (opcode 71), their downloads of that group go to the default group of the same
+  request, or to none if it is empty. Administrators can leave their last group of administrators, and then
+  cannot undo it; the user `admin` never loses the permission.
 - A request never ends the session that sends it. Changing the password or the name of a user, or deleting
   them, ends their other sessions.
 - When you change your own name or password, `CoreFactory.changeLogin` keeps the new one for reconnecting

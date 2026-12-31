@@ -146,7 +146,7 @@ public class RateItem implements IStatusItem {
       public void menuAboutToShow(IMenuManager menuManager) {
          if (!Sancho.monitorMode) {
             menuManager.add(new DNDBoxAction(RateItem.this.statusLine.getMainWindow()));
-            new BandwidthDialog(RateItem.this.downCLabel.getShell(), menuManager);
+            BandwidthDialog.addToMenu(RateItem.this.downCLabel.getShell(), menuManager);
             menuManager.add(new Separator());
             menuManager.add(new CopyLabelsAction());
          }

@@ -22,6 +22,9 @@ import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.SResources;
 import sancho.view.utility.Splash;
 import sancho.view.utility.dialogs.BugDialog;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.HeaderDialog;
+import sancho.view.utility.dialogs.QuestionDialog;
 
 public class Sancho {
    private static CoreFactory coreFactory;
@@ -164,9 +167,7 @@ public class Sancho {
    private static void interactiveLaunch() {
       startTime = System.currentTimeMillis();
       new Splash(display);
-      if (!PreferenceLoader.loadString("coreExecutable").equals("")) {
-         spawnCore();
-      }
+      spawnCore();
 
       if (noCore || coreFactory.interactiveConnect() == 0) {
          new MainWindow(display);
@@ -220,10 +221,17 @@ public class Sancho {
             deleteLockFile = true;
             createLockFile();
          } else {
-            MessageBox messageBox = new MessageBox(new Shell(display), 193);
-            messageBox.setText(SResources.getString("core.multipleCoresTitle"));
-            messageBox.setMessage(SResources.getString("core.multipleCoresText"));
-            if (messageBox.open() == 128) {
+            // The file also stays after a crash, so it has to be possible to go on.
+            QuestionDialog dialog = new QuestionDialog(
+               null,
+               HeaderDialog.Tone.WARNING,
+               DialogIcon.INFO,
+               SResources.getString("dlg.running.heading"),
+               SResources.getString("dlg.running.info"),
+               SResources.getString("b.openAnyway")
+            );
+            String preference = SResources.getString("p.r.general.multipleInstances").replace(" (*)", "");
+            if (!dialog.withText(HeaderDialog.format("dlg.running.text", preference)).withCancel("b.quit").ask()) {
                deleteLockFile = false;
                exit(0);
             } else {
@@ -390,16 +398,21 @@ public class Sancho {
       }
    }
 
-   private static void spawnCore() {
+   // Starts the core of this computer, if there is one in the preferences.
+   static void spawnCore() {
+      File coreExe = new File(PreferenceLoader.loadStringEnv("coreExecutable"));
+      if (coreExe.getPath().isEmpty()) {
+         return;
+      }
+
       Splash.updateText("splash.spawningCore");
-      File coreExe = new File(PreferenceLoader.loadString("coreExecutable"));
       int port = PreferenceLoader.loadInt("hm_0_port");
       spawnAborted = SwissArmy.portInUse(port);
       if (spawnAborted) {
          Splash.updateText("splash.spawningAborted");
       } else {
          if (execConsole == null && coreExe.exists() && coreExe.isFile()) {
-            execConsole = new ExecConsole(display);
+            execConsole = new ExecConsole();
             int attempts = 0;
 
             while (attempts++ < 235 && !execConsole.coreStarted()) {
@@ -407,6 +420,10 @@ public class Sancho {
             }
          }
       }
+   }
+
+   public static Display getDisplay() {
+      return display;
    }
 
    public static void send(short opcode, Object[] args) {

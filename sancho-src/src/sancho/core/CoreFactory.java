@@ -3,23 +3,21 @@ package sancho.core;
 import java.io.IOException;
 import java.net.Socket;
 import java.net.UnknownHostException;
-import org.eclipse.jface.dialogs.IInputValidator;
-import org.eclipse.jface.dialogs.InputDialog;
-import org.eclipse.jface.dialogs.MessageDialog;
-import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
+import java.util.function.Supplier;
 import org.eclipse.swt.widgets.Display;
-import org.eclipse.swt.widgets.Shell;
 import sancho.model.mldonkey.Option;
 import sancho.model.mldonkey.utility.RefusedRequest;
 import sancho.utility.MyObservable;
 import sancho.utility.MyObserver;
 import sancho.utility.SwissArmy;
-import sancho.utility.VersionInfo;
 import sancho.view.preferences.PreferenceLoader;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.HeaderDialog;
+import sancho.view.utility.dialogs.TextDialog;
 import sancho.view.utility.Splash;
 import sancho.view.utility.SResources;
-import sancho.view.utility.setupWizard.SetupWizard;
+import sancho.view.utility.setupWizard.ConnectionProblemDialog;
+import sancho.view.utility.setupWizard.ConnectionsDialog;
 import sancho.view.utility.setupWizard.SetupWizardDialog;
 
 public class CoreFactory extends MyObservable implements MyObserver, Runnable {
@@ -29,6 +27,7 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
    private boolean automated;
    protected boolean autoReconnecting;
    private long connectedAt;
+   private int hostIndex;
    private long loginLockedUntil;
    protected String sResult;
    private boolean brc;
@@ -78,21 +77,6 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
       return result;
    }
 
-   protected boolean createYesNoBox(final String title, final String message) {
-      this.brc = false;
-      this.display.syncExec(new Runnable() {
-         public void run() {
-            Splash.setVisible(false);
-            CoreFactory.this.brc = CoreFactory.openQuestion(null, title, message);
-         }
-      });
-      return this.brc;
-   }
-
-   private boolean createResYesNoBox(String titleKey, String messageKey) {
-      return this.createYesNoBox(SResources.getString(titleKey), SResources.getString(messageKey));
-   }
-
    public void disconnect() {
       if (this.core != null) {
          this.core.disconnect();
@@ -104,21 +88,60 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
       }
    }
 
-   protected int errorHandling(String title, String message) {
-      if (!this.automated && !this.createYesNoBox(title, message)) {
-         return 1;
-      } else {
-         if (Sancho.getCoreConsole() != null) {
-            this.display.syncExec(new Runnable() {
-               public void run() {
-                  Sancho.getCoreConsole().getShell().close();
-               }
-            });
+   // Shows why there is no connection. The result is the one of startCore(): 2 to try again and 1 to leave it.
+   protected int askAfterProblem(Supplier<ConnectionProblemDialog> problem) {
+      while (true) {
+         int answer = this.askProblem(problem);
+         if (answer == ConnectionProblemDialog.OK) {
+            return 2;
          }
 
-         Sancho.killCoreConsole();
-         return !this.setupWizard() ? 1 : 2;
+         if (isLeaving(answer)) {
+            return 1;
+         }
+
+         if (this.changeConnection()) {
+            return 2;
+         }
       }
+   }
+
+   private static boolean isLeaving(int answer) {
+      return answer != ConnectionProblemDialog.OK && answer != ConnectionProblemDialog.OTHER;
+   }
+
+   private int askProblem(Supplier<ConnectionProblemDialog> problem) {
+      int[] answer = new int[]{ConnectionProblemDialog.CANCEL};
+      this.display.syncExec(() -> {
+         Splash.setVisible(false);
+         answer[0] = problem.get().open();
+         if (answer[0] == ConnectionProblemDialog.OK) {
+            Splash.setVisible(true);
+         }
+      });
+      return answer[0];
+   }
+
+   // False if the user did not choose one, and then nothing changes.
+   private boolean changeConnection() {
+      if (!this.setupWizard()) {
+         return false;
+      }
+
+      // The core that Sancho started, if any, is not the one of the new connection.
+      if (Sancho.getCoreConsole() != null) {
+         this.display.syncExec(() -> Sancho.getCoreConsole().getShell().close());
+      }
+
+      Sancho.killCoreConsole();
+      return true;
+   }
+
+   // A problem before the core answers. When Sancho was only started to send links, it does not ask.
+   protected int onUnreachable(String headingKey, String address, String text) {
+      return this.automated
+         ? (this.changeConnection() ? 2 : 1)
+         : this.askAfterProblem(() -> new ConnectionProblemDialog(DialogIcon.CROSS, SResources.getString(headingKey), address, text));
    }
 
    protected synchronized int getConnectRC() {
@@ -137,6 +160,11 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
 
    public ICore getCore() {
       return this.core;
+   }
+
+   // The number of the saved connection.
+   public int getHostIndex() {
+      return this.hostIndex;
    }
 
    public String getHostname() {
@@ -193,7 +221,7 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
       } catch (UnknownHostException unknownHost) {
          return this.autoReconnecting
             ? 2
-            : this.errorHandling(SResources.getString("core.invalidAddressTitle"), SResources.getString("core.invalidAddressText"));
+            : this.onUnreachable("dlg.noHost.heading", this.hostname, "");
       } catch (IOException ioError) {
          if (Sancho.getCoreConsole() != null) {
             this.display.syncExec(new Runnable() {
@@ -205,7 +233,9 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
 
          return this.autoReconnecting
             ? 2
-            : this.errorHandling(SResources.getString("core.notFoundTitle"), this.hostname + ":" + this.port + " " + SResources.getString("core.notFoundText"));
+            : this.onUnreachable(
+               "dlg.noCore.heading", HeaderDialog.format("dlg.noCore.info", this.hostname + ":" + this.port), SResources.getString("dlg.noCore.text")
+            );
       }
    }
 
@@ -235,11 +265,11 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
    }
 
    private int onConnectionDenied() {
-      if (this.createResYesNoBox("core.connectionDeniedTitle", "core.connectionDeniedText")) {
-         return !this.setupWizard() ? 1 : 2;
-      } else {
-         return 1;
-      }
+      return this.askAfterProblem(
+         () -> new ConnectionProblemDialog(
+            DialogIcon.CROSS, SResources.getString("dlg.denied.heading"), this.hostname + ":" + this.port, SResources.getString("dlg.denied.text")
+         )
+      );
    }
 
    private long getLoginLockSeconds() {
@@ -256,19 +286,47 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
    }
 
    private int onLoginLocked() {
-      if (this.createYesNoBox(SResources.getString("core.loginLockedTitle"), this.getLoginLockText("core.loginLockedText"))) {
-         return !this.setupWizard() ? 1 : 2;
-      } else {
-         return 1;
-      }
+      return this.askAfterProblem(() -> ConnectionProblemDialog.forLock(this::getLoginLockSeconds));
    }
 
    private int onInvalidPassword() {
-      if (this.createResYesNoBox("core.invalidLoginTitle", "core.invalidLoginText")) {
-         return !this.setupWizard() ? 1 : 2;
-      } else {
-         return 1;
+      while (true) {
+         int answer = this.askProblem(
+            () -> new ConnectionProblemDialog(
+               DialogIcon.KEY, SResources.getString("dlg.badLogin.heading"), HeaderDialog.format("dlg.badLogin.info", this.username, this.hostname), ""
+            )
+         );
+         if (isLeaving(answer)) {
+            return 1;
+         }
+
+         if (answer == ConnectionProblemDialog.OTHER) {
+            if (this.changeConnection()) {
+               return 2;
+            }
+
+            continue;
+         }
+
+         // The same password would fail again. With "ask for the password", startCore() asks for it.
+         if (this.ask_pass) {
+            return 2;
+         }
+
+         String entered = this.askForPassword();
+         if (entered != null) {
+            this.password = entered;
+            return 2;
+         }
       }
+   }
+
+   private String askForPassword() {
+      String entered = this.askForPassword(
+         HeaderDialog.format("dlg.password.heading", this.hostname), HeaderDialog.format("dlg.password.header", this.username, String.valueOf(this.port))
+      );
+      this.sResult = null;
+      return entered;
    }
 
    public void readPreferences(int hostIndex) {
@@ -283,6 +341,7 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
 
          PreferenceLoader.getPreferenceStore().setValue("initialized", true);
          PreferenceLoader.saveStore();
+         Sancho.spawnCore();
       }
 
       return true;
@@ -297,6 +356,7 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
          hostIndex = 0;
       }
 
+      this.hostIndex = hostIndex;
       this.port = this.port != 0 && !reload ? this.port : PreferenceLoader.loadInt("hm_" + hostIndex + "_port");
       this.hostname = this.hostname != null && !reload ? this.hostname : PreferenceLoader.loadString("hm_" + hostIndex + "_hostname");
       this.username = this.username != null && !reload ? this.username : PreferenceLoader.loadString("hm_" + hostIndex + "_username");
@@ -408,14 +468,21 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
       this.display.syncExec(new Runnable() {
          public void run() {
             Splash.setVisible(false);
-            SetupWizardDialog dialog = new SetupWizardDialog(null, new SetupWizard());
-            dialog.create();
-            CoreFactory.this.brc = 0 == dialog.open();
-            CoreFactory.this.irc = dialog.getNum();
+            if (PreferenceLoader.loadBoolean("initialized")) {
+               ConnectionsDialog dialog = new ConnectionsDialog(null, CoreFactory.this.hostIndex, false);
+               CoreFactory.this.brc = dialog.open() == ConnectionsDialog.OK;
+               CoreFactory.this.irc = CoreFactory.this.brc ? dialog.getSelectedIndex() : 0;
+            } else {
+               CoreFactory.this.brc = new SetupWizardDialog(null).open() == SetupWizardDialog.OK;
+            }
+
             Splash.setVisible(true);
          }
       });
-      this.readPreferences(this.irc);
+      if (this.brc) {
+         this.readPreferences(this.irc);
+      }
+
       return this.brc;
    }
 
@@ -440,8 +507,7 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
          }
 
          if (this.ask_pass) {
-            String entered = this.askForPassword("/CORE", SResources.getString("hm.password"));
-            this.sResult = null;
+            String entered = this.askForPassword();
             if (entered != null) {
                this.password = entered;
             }
@@ -556,46 +622,15 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
       });
    }
 
-   public String askForPassword(final String title, final String message) {
+   // Null if the window is cancelled.
+   public String askForPassword(final String heading, final String subheading) {
       this.display.syncExec(new Runnable() {
          public void run() {
             Splash.setVisible(false);
-            InputDialog dialog = new InputDialog(null, VersionInfo.getName() + title, message, "", (IInputValidator)null) {
-               protected Control createDialogArea(Composite parent) {
-                  Control area = super.createDialogArea(parent);
-                  this.getText().setEchoChar('*');
-                  return area;
-               }
-
-               protected void configureShell(Shell shell) {
-                  super.configureShell(shell);
-                  shell.setImage(VersionInfo.getProgramIcon());
-               }
-            };
-            if (dialog.open() == 0) {
-               CoreFactory.this.sResult = dialog.getValue();
-            } else {
-               CoreFactory.this.sResult = null;
-            }
-
+            CoreFactory.this.sResult = new TextDialog(null, DialogIcon.KEY, heading, subheading, "hm.password", "", "b.logIn").asSecret().ask();
             Splash.setVisible(true);
          }
       });
       return this.sResult;
-   }
-
-   public static boolean openQuestion(Shell parent, String title, String message) {
-      String[] buttons = new String[]{SResources.getString("b.yes"), SResources.getString("b.no")};
-      MessageDialog dialog = new MessageDialog(parent, title, VersionInfo.getProgramIcon(), message, 3, buttons, 0) {
-         protected void setShellStyle(int style) {
-            super.setShellStyle(style & -65537);
-         }
-      };
-      return dialog.open() == 0;
-   }
-
-   public static void openInformation(Shell parent, String title, String message) {
-      MessageDialog dialog = new MessageDialog(parent, title, VersionInfo.getProgramIcon(), message, 2, new String[]{SResources.getString("b.ok")}, 0);
-      dialog.open();
    }
 }

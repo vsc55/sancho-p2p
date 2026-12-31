@@ -380,7 +380,12 @@ public class CustomTableViewer extends TableViewer implements ICustomViewer {
                item = null;
             }
 
+            // Without a connection the table is already empty, but the content provider still has its elements.
             int index = contentProvider.getSFIndex(element);
+            if (index >= table.getItemCount()) {
+               index = -1;
+            }
+
             if (index >= 0) {
                indices.add(index);
             }

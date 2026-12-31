@@ -1,351 +1,345 @@
 package sancho.view.preferences;
 
-import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.Iterator;
+import java.util.HashMap;
 import java.util.List;
-import org.eclipse.jface.preference.BooleanFieldEditor;
-import org.eclipse.jface.preference.FieldEditor;
-import org.eclipse.jface.preference.FieldEditorPreferencePage;
-import org.eclipse.jface.preference.IntegerFieldEditor;
-import org.eclipse.jface.preference.StringFieldEditor;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.custom.ScrolledComposite;
-import org.eclipse.swt.events.ControlAdapter;
-import org.eclipse.swt.events.ControlEvent;
-import org.eclipse.swt.events.KeyAdapter;
-import org.eclipse.swt.events.KeyEvent;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.graphics.GC;
+import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Point;
-import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
-import org.eclipse.swt.widgets.ScrollBar;
 import org.eclipse.swt.widgets.Text;
+import sancho.core.Sancho;
+import sancho.model.mldonkey.NetworkCollection;
 import sancho.model.mldonkey.Option;
+import sancho.model.mldonkey.OptionCollection;
+import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.model.mldonkey.enums.EnumTagType;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.HeaderDialog;
 
-public class MLDonkeyPreferencePage extends FieldEditorPreferencePage {
-   private static final int inputFieldLength = 20;
+/** The options of the core of a section or a network, or all of them with a filter. */
+class MLDonkeyPreferencePage extends CPreferencePage {
+   private static final int FILTER_DELAY = 250;
+   private static final String MAIN_SECTION = "Main";
+   private static final String NETWORKS_SECTION = "Networks";
+   private static final String OTHER_SECTION = "Other";
+   private static final Map<String, DialogIcon> SECTION_ICONS = Map.ofEntries(
+      Map.entry("bandwidth", DialogIcon.SPEED),
+      Map.entry("debug", DialogIcon.BUG),
+      Map.entry("download", DialogIcon.DOWNLOAD),
+      Map.entry("html mods", DialogIcon.CODE),
+      Map.entry("interfaces", DialogIcon.CLIENT),
+      Map.entry("mail", DialogIcon.MAIL),
+      Map.entry("network config", DialogIcon.PLUG),
+      Map.entry("networks", DialogIcon.GLOBE),
+      Map.entry("paths", DialogIcon.FOLDER),
+      Map.entry("security", DialogIcon.SHIELD),
+      Map.entry("startup", DialogIcon.POWER)
+   );
+   private static final Map<String, DialogIcon> NETWORK_ICONS = Map.ofEntries(
+      Map.entry("bittorrent", DialogIcon.TORRENT),
+      Map.entry("directconnect", DialogIcon.DIRECT_CONNECT),
+      Map.entry("donkey", DialogIcon.DONKEY),
+      Map.entry("fasttrack", DialogIcon.LIGHTNING),
+      Map.entry("filetp", DialogIcon.FILE_DOWNLOAD),
+      Map.entry("g2", DialogIcon.TRIANGLE_NODES),
+      Map.entry("gnutella", DialogIcon.NODES),
+      Map.entry("kademlia", DialogIcon.TRIANGLE_NODES),
+      Map.entry("opennap", DialogIcon.MUSIC),
+      Map.entry("overnet", DialogIcon.NODES),
+      Map.entry("soulseek", DialogIcon.HEADPHONES)
+   );
+   // The parts of Donkey with their own page. The core sends their options with the ones of Donkey.
+   private static final Map<String, String> DONKEY_PARTS = Map.of("ED2K-Kademlia-", "Kademlia", "ED2K-Overnet-", "Overnet");
+   // The options that turn on a network.
+   private static final Map<String, EnumNetwork> ENABLE_OPTIONS = Map.of(
+      "enable_bittorrent", EnumNetwork.BT,
+      "enable_directconnect", EnumNetwork.DC,
+      "enable_donkey", EnumNetwork.DONKEY,
+      "enable_fasttrack", EnumNetwork.FT,
+      "enable_filetp", EnumNetwork.FILETP,
+      "enable_gnutella", EnumNetwork.GNUT,
+      "enable_gnutella2", EnumNetwork.GNUT2,
+      "enable_opennap", EnumNetwork.OPENNP,
+      "enable_soulseek", EnumNetwork.SOULSEEK
+   );
+   // The ones that look like a network, but are a part of Donkey.
+   private static final Map<String, String> DONKEY_NOTES = Map.of(
+      "enable_kademlia", "p.partOfDonkey",
+      "enable_overnet", "p.partOfDonkey",
+      "enable_servers", "p.connectsToServers"
+   );
+   // Each start of the core gives them another default value by chance, so it means nothing.
+   private static final Set<String> RANDOM_DEFAULTS = Set.of("BT-dht_port", "ED2K-Kademlia-port", "ED2K-Overnet-port", "ED2K-port");
+   private final List<Option> options = new ArrayList<>();
+   private final OptionCollection optionCollection;
+   private final NetworkCollection networkCollection;
+   private PreferenceTab tab;
+   // The changes of the options that the filter hides.
+   private final Map<String, Object> hiddenChanges = new HashMap<>();
+   private final boolean canFilter;
+   private Composite area;
+   private Text filterText;
+   private Button changedButton;
 
-   // JFace 3.2 FieldEditorPreferencePage exposed clearEditors(); it is gone in
-   // modern JFace, so reset the private `fields` list reflectively to let this
-   // page rebuild its editors dynamically.
-   private void clearEditors() {
+   private MLDonkeyPreferencePage(DialogIcon icon, String title, MLDonkeyPreferenceStore store, boolean canFilter) {
+      super(icon, title, SResources.getString("p.info.core"), store);
+      this.optionCollection = store.getOptionCollection();
+      this.networkCollection = Sancho.getCore().getNetworkCollection();
+      this.canFilter = canFilter;
+   }
+
+   // The page of the core, with the others below it. The core gives each option a section, or the network it is for.
+   static CPreferencePage createPages(MLDonkeyPreferenceStore store) {
+      OptionCollection optionCollection = store.getOptionCollection();
+      Map<String, MLDonkeyPreferencePage> sections = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+      Map<String, MLDonkeyPreferencePage> networks = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+      Map<String, MLDonkeyPreferencePage> donkeyParts = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+      MLDonkeyPreferencePage corePage = new MLDonkeyPreferencePage(DialogIcon.SERVER, SResources.getString("p.node.section.prefix"), store, false);
+      MLDonkeyPreferencePage advancedPage = new MLDonkeyPreferencePage(DialogIcon.SLIDERS, SResources.getString("l.advanced"), store, false);
+      MLDonkeyPreferencePage allPage = new MLDonkeyPreferencePage(DialogIcon.LIST, SResources.getString("p.node.all"), store, true);
+
+      for (Object name : new ArrayList<Object>(optionCollection.keySet())) {
+         Option option = (Option)optionCollection.get(name);
+         String section = option.getSection();
+         String plugin = option.getPlugin();
+         MLDonkeyPreferencePage page;
+         if (section != null && !section.equalsIgnoreCase(OTHER_SECTION)) {
+            page = section.equalsIgnoreCase(MAIN_SECTION)
+               ? corePage
+               : sections.computeIfAbsent(section, key -> createSection(key, store));
+         } else if (section == null && plugin != null) {
+            String part = getDonkeyPart(option.getName());
+            page = part != null
+               ? donkeyParts.computeIfAbsent(part, key -> createNetwork(key, store))
+               : networks.computeIfAbsent(plugin, key -> createNetwork(key, store));
+         } else {
+            page = advancedPage;
+         }
+
+         page.options.add(option);
+         allPage.options.add(option);
+      }
+
+      if (!donkeyParts.isEmpty()) {
+         MLDonkeyPreferencePage donkeyPage = networks.computeIfAbsent("Donkey", key -> createNetwork(key, store));
+         donkeyParts.values().forEach(donkeyPage::addChild);
+      }
+
+      if (!networks.isEmpty()) {
+         MLDonkeyPreferencePage networksPage = sections.computeIfAbsent(NETWORKS_SECTION, key -> createSection(key, store));
+         networks.values().forEach(networksPage::addChild);
+      }
+
+      sections.values().forEach(corePage::addChild);
+      if (!advancedPage.options.isEmpty()) {
+         corePage.addChild(advancedPage);
+      }
+
+      corePage.addChild(allPage);
+      return corePage;
+   }
+
+   // Null if the option is not of one of its parts.
+   private static String getDonkeyPart(String name) {
+      return DONKEY_PARTS.entrySet().stream().filter(entry -> name.startsWith(entry.getKey())).map(Map.Entry::getValue).findFirst().orElse(null);
+   }
+
+   private static MLDonkeyPreferencePage createSection(String section, MLDonkeyPreferenceStore store) {
+      DialogIcon icon = SECTION_ICONS.getOrDefault(section.toLowerCase(), DialogIcon.GEAR);
+      return new MLDonkeyPreferencePage(icon, getSectionTitle(section), store, false);
+   }
+
+   private static MLDonkeyPreferencePage createNetwork(String network, MLDonkeyPreferenceStore store) {
+      DialogIcon icon = NETWORK_ICONS.getOrDefault(network.toLowerCase().replace(" ", ""), DialogIcon.GLOBE);
+      return new MLDonkeyPreferencePage(icon, getSectionTitle(network), store, false);
+   }
+
+   // The name that the core gives, if there is no translation.
+   private static String getSectionTitle(String section) {
+      String key = "p.node.section." + section.toLowerCase().replace(' ', '_');
+      String translated = SResources.getString(key);
+      return translated.equals(key) ? section : translated;
+   }
+
+   protected void createContents(Composite parent) {
+      Collections.sort(this.options, Comparator.comparing(Option::getName, String.CASE_INSENSITIVE_ORDER));
+      Composite top = new Composite(parent, SWT.NONE);
+      top.setLayout(WidgetFactory.createGridLayout(3, 16, 12, 10, 8, false));
+      top.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+      if (this.canFilter) {
+         new Label(top, SWT.NONE).setText(HeaderDialog.getLabelText("ti.refine"));
+         this.filterText = new Text(top, SWT.BORDER | SWT.SEARCH | SWT.ICON_CANCEL);
+         this.filterText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+         Runnable filter = this::createFields;
+         this.filterText.addModifyListener(event -> this.filterText.getDisplay().timerExec(FILTER_DELAY, filter));
+         this.changedButton = new Button(top, SWT.CHECK);
+         this.changedButton.setText(SResources.getString("l.changed"));
+         this.changedButton.addListener(SWT.Selection, event -> this.createFields());
+      }
+
+      Label label = new Label(top, SWT.WRAP);
+      label.setText(PreferenceTab.getInfo(this.options.isEmpty() ? "p.empty" : "p.mouseOverHelp"));
+      label.setForeground(HeaderDialog.mix(top.getForeground(), top.getBackground(), 70));
+      label.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 3, 1));
+      this.area = new Composite(parent, SWT.NONE);
+      this.area.setLayout(WidgetFactory.createGridLayout(1, 0, 0, 0, 0, false));
+      this.area.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
+      this.createFields();
+   }
+
+   private void createFields() {
+      if (this.area.isDisposed()) {
+         return;
+      }
+
+      Pattern pattern;
       try {
-         java.lang.reflect.Field field = FieldEditorPreferencePage.class.getDeclaredField("fields");
-         field.setAccessible(true);
-         List list = (List)field.get(this);
-         if (list != null) {
-            list.clear();
-         }
-      } catch (Exception exception) {
-         // ignore if the JFace field layout changed
+         pattern = Pattern.compile(this.canFilter ? this.filterText.getText() : "", Pattern.CASE_INSENSITIVE);
+      } catch (PatternSyntaxException incompletePattern) {
+         return;
       }
-   }
 
-   // Localize the shared Restore-Defaults / Apply buttons on the core-option pages too.
-   // This is a FieldEditorPreferencePage, so it doesn't inherit CPreferencePage's relabel;
-   // without this, only the "sancho:" pages showed translated buttons.
-   public void createControl(Composite parent) {
-      super.createControl(parent);
-      CPreferencePage.localizeDialogButtons(this.getDefaultsButton(), this.getApplyButton());
-   }
+      this.area.setRedraw(false);
+      this.keepChanges();
+      this.getFields().clear();
 
-   private static int extentX = -1;
-   private boolean empty;
-   private boolean allOptions;
-   private List options = new ArrayList();
-   private List filteredOptions = new ArrayList();
-   private Composite group;
-   private ScrolledComposite sc;
-   private Composite myComp;
-   private boolean wasEmpty = true;
-   private boolean fChanged = false;
-   private Pattern regex = null;
+      for (org.eclipse.swt.widgets.Control child : this.area.getChildren()) {
+         child.dispose();
+      }
 
-   protected MLDonkeyPreferencePage(String title, int style) {
-      super(title, style);
-   }
+      boolean onlyChanged = this.canFilter && this.changedButton.getSelection();
+      this.tab = new PreferenceTab(this, this.area);
+      this.tab.setRestartKey("p.restartCore");
 
-   public void setAllOptions() {
-      this.allOptions = true;
-   }
-
-   public void addOption(Option option) {
-      this.options.add(option);
-   }
-
-   protected void contributeButtons(Composite composite) {
-      composite.setLayoutData(new GridData(768));
-      ((GridLayout)composite.getLayout()).numColumns++;
-      Label label = new Label(composite, 0);
-      label.setLayoutData(new GridData(768));
-      label.setText(SResources.getString("p.mouseOverHelp"));
-   }
-
-   public void reFilter() {
-      this.filteredOptions.clear();
-
-      for (Object optionObject : this.options) { Option option = (Option)optionObject;
-         if (this.fChanged) {
-            if (!option.getDefaultValue().equals(option.getValue()) && (this.regex == null || this.regex.matcher(option.getName()).find())) {
-               this.filteredOptions.add(option);
-            }
-         } else if (this.regex == null || this.regex.matcher(option.getName()).find()) {
-            this.filteredOptions.add(option);
+      for (Option option : this.options) {
+         if (pattern.matcher(option.getName()).find() && !(onlyChanged && !this.isChanged(option))) {
+            this.createField(option);
          }
       }
+
+      this.tab.finish();
+      this.area.layout();
+      this.area.setRedraw(true);
    }
 
-   public void updateRefine(KeyEvent event) {
-      Text text = (Text)event.widget;
-      switch (event.keyCode) {
-         case 8:
-            if (this.wasEmpty && text.getText().equals("")) {
-               return;
-            } else if (text.getText().equals("")) {
-               this.wasEmpty = true;
-            }
-         default:
-            this.wasEmpty = false;
-
-            try {
-               this.regex = Pattern.compile(text.getText(), Pattern.CASE_INSENSITIVE);
-            } catch (PatternSyntaxException invalidPattern) {
-            }
-
-            if (this.regex == null) {
-               return;
-            } else {
-               this.group.setRedraw(false);
-               this.filteredOptions.clear();
-               this.clearEditors();
-               String filterText = text.getText();
-               Control[] children = this.myComp.getChildren();
-
-               for (int i = children.length - 1; i >= 0; i--) {
-                  children[i].dispose();
-               }
-
-               boolean isEmpty = filterText == null || filterText.equals("");
-               if (isEmpty) {
-                  this.regex = null;
-               }
-
-               this.reFilter();
-               this.createFieldEditors();
-               this.sc.setMinSize(this.myComp.computeSize(-1, -1, true));
-               this.group.setRedraw(true);
-               this.myComp.layout(true);
-            }
-         case 13:
-         case 16777217:
-         case 16777218:
-         case 16777219:
-         case 16777220:
-         case 16777221:
-         case 16777222:
-         case 16777296:
-      }
+   private boolean isChanged(Option option) {
+      String name = option.getName();
+      return !RANDOM_DEFAULTS.contains(name) && !this.isMissingNetwork(name) && !option.getValue().equals(option.getDefaultValue());
    }
 
-   protected Control createContents(Composite parent) {
-      Collections.sort(this.options, new OptionsComparator());
-      this.filteredOptions = new ArrayList(this.options.size());
-      Iterator iterator = this.options.iterator();
-
-      while (iterator.hasNext()) {
-         this.filteredOptions.add(iterator.next());
+   private void createField(Option option) {
+      String name = option.getName();
+      String value = option.getValue();
+      String toolTip = getToolTip(option);
+      String text = name;
+      if (this.optionCollection.needsRestart(name)) {
+         text += " " + PreferenceTab.RESTART_MARK;
+         toolTip += "\n" + SResources.getString("p.restartCore");
       }
 
-      if (this.allOptions) {
-         Composite refineComposite = new Composite(parent, 0);
-         refineComposite.setLayout(WidgetFactory.createGridLayout(3, 5, 5, 5, 5, false));
-         refineComposite.setLayoutData(new GridData(768));
-         Label label = new Label(refineComposite, 0);
-         label.setText(SResources.getString("ti.refine"));
-         Text text = new Text(refineComposite, 2052);
-         text.setLayoutData(new GridData(768));
-         if (SWT.getPlatform().equals("fox")) {
-            text.addKeyListener(new KeyAdapter() {
-               public void keyPressed(KeyEvent event) {
-                  MLDonkeyPreferencePage.this.updateRefine(event);
-               }
-            });
-         } else {
-            text.addKeyListener(new KeyAdapter() {
-               public void keyReleased(KeyEvent event) {
-                  MLDonkeyPreferencePage.this.updateRefine(event);
-               }
-            });
+      if (this.optionCollection.isRestartPending(name)) {
+         String usedValue = PreferenceTab.getValueText(this.optionCollection.getUsedValue(name));
+         Color color = HeaderDialog.Tone.WARNING.getColor(this.area.getBackground());
+         this.tab.withNote(SResources.getString("p.restartCore.pending"), HeaderDialog.format("p.restartCore.used", usedValue), color);
+      }
+
+      boolean missingNetwork = this.isMissingNetwork(name);
+      if (missingNetwork) {
+         this.tab.withNote(SResources.getString("p.missingNetwork"), null, this.tab.getNoteColor());
+      } else if (DONKEY_NOTES.containsKey(name)) {
+         this.tab.withNote(SResources.getString(DONKEY_NOTES.get(name)), null, this.tab.getNoteColor());
+      }
+
+      PreferenceField field;
+      if (option.getType() == EnumTagType.BOOL || isBoolean(value)) {
+         PreferenceField.Check check = this.tab.addCheckText(name, text, toolTip);
+         if (missingNetwork) {
+            check.setUnavailable();
          }
 
-         Button button = new Button(refineComposite, 32);
-         button.setText(SResources.getString("l.changed"));
-         button.addSelectionListener(new SelectionAdapter() {
-            public void widgetSelected(SelectionEvent event) {
-               Button button = (Button)event.widget;
-               MLDonkeyPreferencePage.this.fChanged = button.getSelection();
-               MLDonkeyPreferencePage.this.group.setRedraw(false);
-               MLDonkeyPreferencePage.this.filteredOptions.clear();
-               MLDonkeyPreferencePage.this.clearEditors();
-               Control[] children = MLDonkeyPreferencePage.this.myComp.getChildren();
-
-               for (int i = children.length - 1; i >= 0; i--) {
-                  children[i].dispose();
-               }
-
-               MLDonkeyPreferencePage.this.reFilter();
-               MLDonkeyPreferencePage.this.createFieldEditors();
-               MLDonkeyPreferencePage.this.sc.setMinSize(MLDonkeyPreferencePage.this.myComp.computeSize(-1, -1, true));
-               MLDonkeyPreferencePage.this.group.setRedraw(true);
-               MLDonkeyPreferencePage.this.myComp.layout(true);
-            }
-         });
-      }
-
-      Composite contents;
-      if (this.empty) {
-         contents = (Composite)super.createContents(parent);
-         contents.setLayoutData(new GridData(1808));
-         Label label = new Label(contents, 0);
-         label.setText(SResources.getString("p.empty"));
-         GridData gridData = new GridData(1808);
-         gridData.verticalAlignment = 2;
-         gridData.horizontalAlignment = 2;
-         label.setLayoutData(gridData);
-         contents.layout();
+         field = check;
+      } else if (isInteger(value)) {
+         field = this.tab.addNumberText(name, text, toolTip, Integer.MIN_VALUE, Integer.MAX_VALUE);
       } else {
-         this.group = new Composite(parent, 2048);
-         GridLayout gridLayout = WidgetFactory.createGridLayout(1, 5, 5, 5, 5, false);
-         this.group.setLayout(gridLayout);
-         this.group.setLayoutData(new GridData(1808));
-         this.sc = new ScrolledComposite(this.group, 768) {
-            public Point computeSize(int wHint, int hHint, boolean changed) {
-               return new Point(-1, -1);
-            }
-         };
-         this.sc.setLayoutData(new GridData(1808));
-         this.sc.setLayout(new FillLayout());
-         this.sc.addControlListener(new ControlAdapter() {
-            public void controlResized(ControlEvent event) {
-               ScrolledComposite scrolledComposite = (ScrolledComposite)event.widget;
-               int height = scrolledComposite.getClientArea().height;
-               if (height > 10) {
-                  height -= 10;
-               }
-
-               ScrollBar scrollBar = scrolledComposite.getVerticalBar();
-               if (scrollBar != null) {
-                  scrollBar.setIncrement(15);
-                  scrollBar.setPageIncrement(height);
-               }
-            }
-         });
-         contents = (Composite)super.createContents(this.sc);
-         contents.setLayoutData(new GridData(1808));
-         this.sc.setExpandHorizontal(true);
-         this.sc.setExpandVertical(true);
-         this.sc.setContent(contents);
-         Point point = contents.computeSize(-1, -1);
-         this.sc.setMinSize(point);
-         contents.layout();
+         field = this.tab.addText(name, text, toolTip);
       }
 
-      this.myComp = contents;
-      return contents;
-   }
-
-   protected void createFieldEditors() {
-      Iterator iterator = this.filteredOptions.iterator();
-
-      while (iterator.hasNext()) {
-         Composite parent = this.getFieldEditorParent();
-         Option option = (Option)iterator.next();
-         String name = option.getName();
-         String description = option.getDescription();
-         EnumTagType type = option.getType();
-         String value = option.getValue();
-         String defaultValue = option.getDefaultValue();
-         if (description.equals("")) {
-            description = option.getName();
-         }
-
-         if (defaultValue != null && !defaultValue.equals("")) {
-            description = description + "\n(" + SResources.getString("b.default") + ": " + defaultValue + ")";
-         }
-
-         if (type == EnumTagType.BOOL || this.isBoolean(value)) {
-            this.setupEditor(parent, new BooleanFieldEditor(name, name, 1, parent), description);
-         } else if (type != EnumTagType.INT && !this.isInteger(value)) {
-            this.setupEditor(parent, new StringFieldEditor(name, name, 20, parent), description);
-         } else {
-            IntegerFieldEditor editor = new IntegerFieldEditor(name, name, parent) {
-               protected void doFillIntoGrid(Composite parent, int numColumns) {
-                  this.getLabelControl(parent);
-                  Text text = this.getTextControl(parent);
-                  GridData gridData = new GridData();
-                  gridData.horizontalSpan = numColumns - 1;
-                  if (extentX < 0) {
-                     GC gc = new GC(text);
-                     Point point = gc.textExtent("X");
-                     gc.dispose();
-                     extentX = point.x;
-                  }
-
-                  gridData.widthHint = 20 * extentX;
-                  text.setLayoutData(gridData);
-               }
-            };
-            editor.setValidRange(Integer.MIN_VALUE, Integer.MAX_VALUE);
-            this.setupEditor(parent, editor, description);
-         }
+      Object change = this.hiddenChanges.remove(name);
+      if (change != null) {
+         field.show(change);
       }
    }
 
-   private boolean isBoolean(String value) {
+   // The core has these options also for the networks that it was built without, and then they do nothing.
+   private boolean isMissingNetwork(String name) {
+      EnumNetwork network = ENABLE_OPTIONS.get(name.toLowerCase());
+      return network != null && this.networkCollection.size() > 0 && this.networkCollection.getByEnum(network) == null;
+   }
+
+   private static String getToolTip(Option option) {
+      String description = option.getDescription();
+      String text = description == null || description.isEmpty() ? option.getName() : description;
+      String defaultValue = option.getDefaultValue();
+      return defaultValue == null || defaultValue.isEmpty() || RANDOM_DEFAULTS.contains(option.getName()) ? text : text + "\n(" + SResources.getString("b.default") + ": " + defaultValue + ")";
+   }
+
+   private static boolean isBoolean(String value) {
       return value != null && (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false"));
    }
 
-   private boolean isInteger(String value) {
+   private static boolean isInteger(String value) {
       try {
-         int number = Integer.parseInt(value);
-         return number >= Integer.MIN_VALUE && number <= Integer.MAX_VALUE;
+         Integer.parseInt(value);
+         return true;
       } catch (NumberFormatException notANumber) {
          return false;
       }
    }
 
-   public void setEmpty(boolean empty) {
-      this.empty = empty;
+   // Shows which options wait for a restart now.
+   protected void refresh() {
+      Point origin = this.tab.getControl().getOrigin();
+      this.createFields();
+      this.tab.getControl().setOrigin(origin);
    }
 
-   private void setupEditor(Composite parent, FieldEditor editor, String toolTip) {
-      editor.setPage(this);
-      editor.setPreferenceStore(this.getPreferenceStore());
-      editor.getLabelControl(parent).setToolTipText(toolTip);
-      editor.load();
-      this.addField(editor);
-   }
-
-   // Case-insensitive ordering of options by name for the preference list.
-   private static class OptionsComparator implements Comparator {
-      public int compare(Object object1, Object object2) {
-         Option option1 = (Option)object1;
-         Option option2 = (Option)object2;
-         return option1.getName().compareToIgnoreCase(option2.getName());
+   private void keepChanges() {
+      for (PreferenceField field : this.getFields()) {
+         if (field.isChanged()) {
+            this.hiddenChanges.put(field.getName(), field.getValue());
+         }
       }
+   }
+
+   // An old core does not say the default values, and then only a text can be empty.
+   protected void loadDefaults() {
+      for (PreferenceField field : this.getFields()) {
+         if (RANDOM_DEFAULTS.contains(field.getName())) {
+            continue;
+         }
+
+         if (field instanceof PreferenceField.Line || !this.getStore().getDefaultString(field.getName()).isEmpty()) {
+            field.loadDefault();
+         }
+      }
+   }
+
+   protected void save() {
+      super.save();
+      this.hiddenChanges.forEach((name, value) -> this.getStore().setValue(name, String.valueOf(value)));
+      this.hiddenChanges.clear();
    }
 }

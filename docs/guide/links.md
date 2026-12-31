@@ -9,7 +9,7 @@ not send the link.
 ## Turn it on
 
 - **While installing:** the installer has a checkbox for it, on by default.
-- **Later:** *Tools → Preferences → sancho: Windows registry*. It shows which program opens each type now,
+- **Later:** *Tools → Preferences → Windows registry*. It shows which program opens each type now,
   and lets you register Sancho for you or, with *Register for all users*, for the whole computer. The
   second one needs administrator rights.
 
@@ -19,8 +19,7 @@ same message.
 ## Which core gets the link
 
 The default one of the [host manager](connect.md#several-cores). To send them to the last one you used,
-turn on *Use most recent host manager connection settings when sending links* in *Tools → Preferences →
-sancho: Main → General*.
+turn on *Send the links to the last connection used* in *Tools → Preferences → Sancho → General*.
 
 ## Linux and macOS
 

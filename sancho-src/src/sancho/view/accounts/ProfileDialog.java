@@ -1,10 +1,8 @@
 package sancho.view.accounts;
 
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import sancho.core.CoreFactory;
@@ -14,10 +12,11 @@ import sancho.model.mldonkey.AccountCollection;
 import sancho.model.mldonkey.AccountResult;
 import sancho.utility.MyObservable;
 import sancho.view.utility.SResources;
+import sancho.view.utility.dialogs.DialogIcon;
 
 /**
  * The own data of a user who is not an administrator. They change their mail and password here. The groups, the folder
- * and the limit are only shown: the core would let them change some of these, but they are up to an administrator.
+ * and the limit are only shown, because only an administrator can change them.
  */
 class ProfileDialog extends AccountRequestDialog {
    private final CoreFactory coreFactory = Sancho.getCoreFactory();
@@ -27,34 +26,35 @@ class ProfileDialog extends AccountRequestDialog {
    ProfileDialog(Shell shell, AccountCollection accounts, Account account) {
       super(shell, accounts, SResources.getString("menu.tools.profile"));
       this.account = account;
+      this.setHeader(null, account.getName(), format("ac.profile.host", getHost()));
    }
 
    protected void createFields(Composite composite) {
-      this.createValue(composite, "ac.name", this.account.getName());
       this.mailText = this.createText(composite, "ac.mail", this.account.getMail(), SWT.NONE);
+      this.mailText.setMessage(SResources.getString("ac.noMail"));
       this.createLabel(composite, "ac.password");
       Button passwordButton = new Button(composite, SWT.PUSH);
       passwordButton.setText(SResources.getString("ac.button.changePassword"));
       passwordButton.addListener(SWT.Selection, event -> this.changePassword());
-      String none = SResources.getString("ac.noGroup");
-      String groups = String.join(", ", this.account.getGroups());
-      String defaultGroup = this.account.getDefaultGroup();
-      this.createValue(composite, "ac.groups", groups.isEmpty() ? none : groups);
-      this.createValue(composite, "ac.defaultGroup", defaultGroup.isEmpty() ? none : defaultGroup);
-      String commitDir = this.account.getCommitDir();
-      this.createValue(composite, "ac.commitDir", commitDir.isEmpty() ? SResources.getString("ac.usualFolder") : commitDir);
-      int maxDownloads = this.account.getMaxDownloads();
-      this.createValue(composite, "ac.maxDownloads.profile", maxDownloads == 0 ? SResources.getString("ac.noLimit") : String.valueOf(maxDownloads));
+      this.createAdministratorPanel(composite);
       this.coreFactory.addObserver(this);
    }
 
-   private void createValue(Composite composite, String labelKey, String value) {
-      this.createLabel(composite, labelKey).setLayoutData(new GridData(SWT.BEGINNING, SWT.BEGINNING, false, false));
-      Label label = new Label(composite, SWT.WRAP);
-      label.setText(escape(value));
-      GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
-      gridData.widthHint = this.convertWidthInCharsToPixels(40);
-      label.setLayoutData(gridData);
+   private void createAdministratorPanel(Composite parent) {
+      Composite panel = this.createPanel(parent, DialogIcon.LOCK, SResources.getString("ac.profile.administrator"));
+      String none = SResources.getString("ac.noGroup");
+      String groups = String.join(", ", this.account.getGroups());
+      String defaultGroup = this.account.getDefaultGroup();
+      String commitDir = this.account.getCommitDir();
+      int maxDownloads = this.account.getMaxDownloads();
+      this.createPanelValue(panel, "ac.groups", groups.isEmpty() ? none : groups);
+      this.createPanelValue(panel, "ac.defaultGroup", defaultGroup.isEmpty() ? none : defaultGroup);
+      this.createPanelValue(panel, "ac.commitDir", commitDir.isEmpty() ? SResources.getString("ac.usualFolder") : commitDir);
+      this.createPanelValue(panel, "ac.maxDownloads", maxDownloads == 0 ? SResources.getString("ac.noLimit") : String.valueOf(maxDownloads));
+   }
+
+   protected String getAcceptText() {
+      return SResources.getString("b.save");
    }
 
    private void changePassword() {
@@ -63,12 +63,13 @@ class ProfileDialog extends AccountRequestDialog {
       AccountResult result = dialog.getResult();
       // The connection can be lost meanwhile, which closes this window too.
       if (result != null && this.getShell() != null) {
-         this.showMessage(result.getMessage());
+         this.showMessage(dialog.getDoneMessage());
       }
    }
 
+   // Nothing to save is not a problem to explain, so it has no text.
    protected String validate() {
-      return null;
+      return this.mailText.getText().trim().equals(this.account.getMail()) ? "" : null;
    }
 
    // The request has all the values. An administrator can have changed the others since the window was opened.

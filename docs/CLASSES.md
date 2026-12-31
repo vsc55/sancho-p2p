@@ -68,6 +68,8 @@ flowchart LR
 | `ObjectMap` (extends `MyObservable`) | Observable set with deltas. Constants `ADDED=0/UPDATED=1/REMOVED=2`; main map `HashMap` or `WeakHashMap`; side-maps `WeakHashMap` populated only if observed; `getAndClear{Added,Removed,Updated}` drains them |
 | `VersionInfo` | Static info: `getName()`→`"sancho"`, `getVersion()` (from `version.properties`, fallback `0.9.4-dev`), `getOSPlatform()`, `getSWTPlatform()`, `hasTray()` (win32/fox/gtk), `getHomeDirectory()`, URLs of the home page, GitHub Releases and GitHub Issues |
 | `SwissArmy` | Static grab-bag: human-readable sizes (`calcStringSize`, `stringSizeToLong` with a TB-overflow fix), times, rates/percents, link regexes (`parseLinks`), `replaceEnvVars` (`%VAR%`), MD4 hex, process spawning (`execInThread`), link sending (`sendLink`/`sfdl2ed2k`), and the **`disableUTF8`** flag (hidden console-decoding switch — keep it; see project memory) |
+| `TrustedSites` | `https` connections to addresses that the user gives (`HttpsDownload`, `LinkRipper`): the checks of Java plus the exceptions of the user. `httpsTrustedSites` has `host:port\|fingerprint;`, with `*` for any certificate; `httpsTrustAll` accepts all. A refusal is an `UntrustedSiteException`, which `CertificateDialog.ask` shows. `VersionChecker` does not use it, so that it always needs a valid certificate |
+| `HttpsDownload` | Brings what the core cannot because it has no `https`: the `.torrent` of a link (`sendLink`), which it sends like a local file, and a `server.met` (`ServerMet` reads it), whose servers it sends with the console command `n`, which does not connect to each one. It works in its own thread, except with `-l`. `ConsoleMessage` tells it when the core says that an `http` address of `sendLink` leads to `https` |
 
 ### 3.1.3 Package `sancho.view` (UI)
 
@@ -92,7 +94,7 @@ Subpackage `sancho.view.mainWindow`: `MenuBar` (File/View/Tools/Help menus, rebu
 | `TransferTab` | Downloads as a **tree** (file + per-chunk availability), their sources/clients, uploads, pending, comments, sub-files. `setUploadsHidden` hides uploads and pending if `AccountCollection.canSeeUploads` says that the user cannot see them |
 | `SearchTab` | Query editors (`SearchTab_Simple/_Advanced/_Audio` ← `ASearchTab`) + results per query (`ResultTableView`) |
 | `ServerTab` | Known servers + users of the selected server |
-| `SharesTab` | Shared/uploaded files (`UploadTableView`). `MainWindow.updateSharesTab` removes it if `AccountCollection.canUseShares` says that the user can neither list nor add them |
+| `SharesTab` | Shared/uploaded files (`UploadTableView`). `MainWindow.updateSharesTab` removes it if `AccountCollection.canUseShares` says that the user can neither list nor add them. `SharedFileDetailDialog` asks for the clients that download a file (opcode 57) while it is open, and finds them by network and name |
 | `StatisticTab` | Bandwidth graphs (`GraphCanvas`) + per-network tables |
 | `ConsoleTab` | MLDonkey text console; highlights the lines of errors, refused requests and warnings (`Console.appendCoreText`) |
 | `FriendsTab` | Friends + their dirs/files + private messages |
@@ -152,21 +154,37 @@ Why the injection and the unsigned JFace: see
 
 #### Preferences (`sancho.view.preferences`)
 
-- `CPreferenceManager extends PreferenceManager` — registers static pages (`RootPreferencePage`,
-  `DisplayPreferencePage`, and on Windows/debug `WinRegPreferencePage`), and **builds pages dynamically
-  from the core's options** (grouped by section/plugin into "Core:" pages, "Networks", "Advanced",
-  "All").
-- `CPreferencePage extends PreferencePage` — base for Sancho pages: collects `FieldEditor`s in
-  `editorList` and persists them in `performOk`/`performDefaults`; factory helpers
-  `setupBooleanEditor/setupIntegerEditor/setupStringEditor/setupColor/Font/Directory/FileEditor`;
-  localized OK/Apply/Defaults buttons.
-- `RootPreferencePage` — General/Downloads/Search/Console/Graph/Servers/Rooms/WebBrowser tabs.
-- `MLDonkeyPreferencePage extends FieldEditorPreferencePage` — one editor per core `Option` (with a
-  reflective `clearEditors` shim over JFace internals).
-- `WinRegPreferencePage` — Windows associations (protocols + `.torrent`), per-association status and a
-  startup check; backed by `WinRegAssociations` (SWT-free registry logic) and `AssociationChecker`
-  (startup prompt from `MainWindow.java`).
+- `PreferencesDialog extends HeaderDialog` — the window: the list of pages, the header of the selected one and
+  the buttons. A page is created the first time that it is shown, and only the created ones are saved.
+- `CPreferencePage` — base of the pages: icon, title, child pages and the list of its `PreferenceField`s.
+- `PreferenceTab` — a tab, or a page without tabs, with fields in groups: `addGroup`, `addCheck`, `addNumber`,
+  `addText`, `addProgram`, `addFolder`, `addChoice`, `addColors`, `addFont`. A label with `(*)` adds the note of the
+  restart, and a text in parentheses at the end of the label of a number, such as `(seconds)`, goes after the
+  number. `withHelp(key)` before one of them adds an `InfoButton` with more help.
+- `PreferenceSections` — a long tab divided in sections, each one a `PreferenceTab`, with the row of buttons of
+  `SectionBar` (`sancho.view.utility.dialogs`).
+- `PreferenceField` — the value of a preference in its control. It only saves what the user changed.
+  `PreviewProgramsField` is the one with the preview programs of each extension.
+- `RootPreferencePage` — General/Downloads/Search/Console/Statistics/Servers/Rooms/Browser tabs.
+  `DisplayPreferencePage` — colors and fonts.
+- `MLDonkeyPreferencePage` — the pages of the core, made from its options and grouped by section or network, and
+  the one with all the options and a filter. The icons of the sections and the networks are here.
+- `CertificatesPreferencePage` — the `https` sites allowed with a certificate that is not valid (`TrustedSites`).
+- `WinRegPreferencePage` (only on Windows, or with `-d`) — Windows associations (protocols and
+  `.torrent`), per-association status and a startup check; backed by `WinRegAssociations` (SWT-free registry logic)
+  and `AssociationChecker` (startup prompt from `MainWindow.java`).
 - `MLDonkeyPreferenceStore extends PreferenceStore` — **adapter** over the live `OptionCollection`.
+- `SavedOptions` — waits for the answer of the core to the options that were just saved, and opens a notice with the
+  ones that it refused and `RestartDialog` with the ones that wait for a restart.
+
+#### Connections (`sancho.view.utility.setupWizard`)
+
+- `HostObject` — a saved connection (`hm_<i>_*` preferences), with `loadAll` and `saveAll`. The first one is the
+  default.
+- `HostFormDialog extends FormDialog` — base with the fields of a connection, in two tabs: the core and the SSH
+  tunnel. The ones of the tunnel are disabled if it is not used.
+- `SetupWizardDialog` — the steps of the first start (preference `initialized`). `ConnectionsDialog` — *Tools →
+  Host manager*, also shown when a connection fails. `HostList` is its list of connections, at the left.
 
 #### Users and groups (`sancho.view.accounts`)
 
@@ -175,10 +193,35 @@ protocol 44). Administrators get `AccountsDialog` (*Users and groups*), which li
 the core; the other users get `ProfileDialog` (*Edit profile*), for their own mail and password. Both close
 when the connection is lost. Each change has its own window over `AccountRequestDialog`,
 which stays open until the core answers so that a refused request can be corrected: `AccountDialog`,
-`ProfileDialog`, `PasswordDialog`, `RenameAccountDialog`, `DeleteAccountDialog` and `GroupDialog`.
+`ProfileDialog`, `PasswordDialog`, `RenameAccountDialog`, `DeleteAccountDialog`, `GroupDialog` and
+`EditGroupDialog`. The last one also changes the members: the core keeps the groups in each user, so it sends one
+request for each user that comes or goes, one after the other, and the own user last.
 `FileOwnerDialog` is the *Owner and group* entry of the menu of a download, and chooses from the same
 lists. Protocol:
 [API §4.2.6](API.md#426-users-and-groups).
+
+These windows have the common look of `sancho.view.utility.dialogs`, which all of them have now
+(see [the list in ToDo.md](https://github.com/vsc55/sancho-p2p/blob/main/ToDo.md#common-look-of-the-windows)):
+
+- `HeaderDialog` — base of the windows: header with icon, title and explanation, content, and a button that
+  says what it does. `rememberBounds` keeps the size and position in a preference. `Tone.DANGER` is for the windows that delete something: red icon, and Enter cancels.
+- `FormDialog` — over it, for the windows with fields: validation, the line that says what is wrong, and the
+  usual fields (text, folder, number, slider). `validate()` returns an empty text for what is only missing.
+- `DetailDialog` — over `HeaderDialog` too, for the windows that show details: facts that can be copied, titles,
+  tables, and only *Close*. `AbstractDetailDialog` (`sancho.view.transfer`) adds the bars of chunks and the live
+  update.
+- `TextDialog` and `HostDialog` — ask for one text, or for a host and a port, without a class for each case.
+- `QuestionDialog` — a question with buttons that say what they do. It can have a text, a list of names, a check and a
+  third button. `ConfirmDialog` is the red one, before something that cannot be undone, and `NoticeDialog` only
+  tells something. They replace `MessageBox` and JFace's `MessageDialog`.
+- `ConnectionProblemDialog` (`sancho.view.utility.setupWizard`) — why there is no connection: try again, change the
+  connection or leave. While the login is locked it counts the time that is left. `CoreFactory` opens it.
+- `BandwidthDialog` — the limits of the core and the saved options (`BandwidthPreset`). `addToMenu` builds the
+  bandwidth menu of the tray, the status bar and the drop box.
+- `DialogIcon` — the icons, drawn as lines so that they are sharp at any size.
+- `UnderlineTabRenderer` — the tabs inside a window.
+- `InfoButton` — an "i" next to an option that shows more help about it, such as examples. It works with the
+  pointer, a click or the space key.
 
 #### i18n (`SResources`)
 
@@ -286,6 +329,10 @@ most complex: flat result map + per-search map with `ObjectMap` and cross indexe
 `AccountCollection` does not follow the pattern: it holds the users and groups of the core itself
 (`Account`, `AccountGroup`; `User` is a user of a server or room). The core sends the whole list each time,
 and each change is answered with an `AccountResult`, which reaches the observers as the argument.
+
+`OptionCollection` uses `RestartOptions` to know which changed options wait for a restart of the core. The core
+does not say which ones need it, so the list is fixed in that class. It keeps the first value that the core
+sent, and compares the uptime in the BitTorrent stats to tell a restart from a lost connection.
 
 ### 3.2.4 Wire DTOs (`sancho.model.mldonkey.utility`)
 

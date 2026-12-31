@@ -9,6 +9,8 @@ import sancho.model.mldonkey.ClientCollection;
 import sancho.model.mldonkey.File;
 import sancho.view.FriendsTab;
 import sancho.view.friends.clientDirectories.ClientDirectoriesTableView;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.HostDialog;
 import sancho.view.utility.SResources;
 import sancho.view.viewer.table.GTableMenuListenerClient;
 
@@ -80,7 +82,10 @@ public class FriendsTableMenuListener extends GTableMenuListenerClient {
 
       public void run() {
          if (Sancho.hasCollectionFactory()) {
-            new AddFriendDialog(gView.getShell()).open();
+            HostDialog dialog = new HostDialog(gView.getShell(), DialogIcon.ADD_USER, SResources.getString("dlg.friend.heading"), 4662);
+            if (dialog.open() == 0) {
+               Sancho.send((short)29, "afr " + dialog.getHost() + " " + dialog.getPort());
+            }
          }
       }
    }

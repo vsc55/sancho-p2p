@@ -5,9 +5,8 @@ import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.viewers.SelectionChangedEvent;
 import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.IPreview;
@@ -15,11 +14,11 @@ import sancho.model.mldonkey.Network;
 import sancho.model.mldonkey.Option;
 import sancho.model.mldonkey.SharedFile;
 import sancho.model.mldonkey.enums.EnumNetwork;
-import sancho.utility.VersionInfo;
 import sancho.view.preferences.PreferenceLoader;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.FormDialog;
 import sancho.view.utility.NoDuplicatesCombo;
 import sancho.view.utility.SResources;
-import sancho.view.utility.WidgetFactory;
 import sancho.view.viewer.table.GTableMenuListenerClient;
 import sancho.view.viewer.table.GTableView;
 
@@ -52,10 +51,7 @@ public class UploadTableMenuListener extends GTableMenuListenerClient {
    public void menuAboutToShow(IMenuManager menu) {
       if (this.selectedObjects.size() > 0) {
          SharedFile sharedFile = (SharedFile)this.selectedObjects.get(0);
-         if (sharedFile.getSubFileNames() != null) {
-            menu.add(new SharedFileDetailAction());
-         }
-
+         menu.add(new SharedFileDetailAction());
          if (Sancho.hasCollectionFactory() && Sancho.getCore().getProtocol() >= 34) {
             Network network = Sancho.getCore().getNetworkCollection().getByEnum(EnumNetwork.BT);
             if (network != null) {
@@ -111,9 +107,9 @@ public class UploadTableMenuListener extends GTableMenuListenerClient {
 
       public void run() {
          for (int i = 0; i < selectedObjects.size(); i++) {
-            ComputeTorrentDialog dialog = new ComputeTorrentDialog(gView.getShell());
+            SharedFile sharedFile = (SharedFile)selectedObjects.get(i);
+            ComputeTorrentDialog dialog = new ComputeTorrentDialog(gView.getShell(), sharedFile.getName());
             if (dialog.open() == 0) {
-               SharedFile sharedFile = (SharedFile)selectedObjects.get(i);
                sharedFile.computeTorrent(dialog.getTracker(), dialog.getComment());
             }
          }
@@ -121,74 +117,67 @@ public class UploadTableMenuListener extends GTableMenuListenerClient {
    }
 
    // Dialog: collects tracker and comment values used when computing a torrent
-   private static class ComputeTorrentDialog extends Dialog {
-      String tracker;
-      String comment;
-      NoDuplicatesCombo trackerCombo;
-      NoDuplicatesCombo commentCombo;
+   private static class ComputeTorrentDialog extends FormDialog {
+      private String tracker;
+      private String comment;
+      private NoDuplicatesCombo trackerCombo;
+      private NoDuplicatesCombo commentCombo;
 
-      public ComputeTorrentDialog(Shell shell) {
-         super(shell);
+      public ComputeTorrentDialog(Shell shell, String fileName) {
+         super(shell, SResources.getString("dlg.torrent.heading"));
+         this.setHeader(DialogIcon.TORRENT, SResources.getString("dlg.torrent.heading"), fileName);
       }
 
-      protected void configureShell(Shell shell) {
-         super.configureShell(shell);
-         shell.setImage(VersionInfo.getProgramIcon());
-         shell.setText(SResources.getString("l.computeTorrent"));
+      protected String getAcceptText() {
+         return SResources.getString("b.create");
       }
 
-      public NoDuplicatesCombo createCombo(Composite parent, String name) {
-         NoDuplicatesCombo combo = new NoDuplicatesCombo(parent, 2052);
+      // It starts with the value that the core has for new torrents.
+      private NoDuplicatesCombo createCombo(Composite composite, String labelKey, String name) {
+         this.createLabel(composite, labelKey);
+         NoDuplicatesCombo combo = new NoDuplicatesCombo(composite, SWT.BORDER);
          if (PreferenceLoader.loadBoolean("searchSaveEntries")) {
             combo.setItems(PreferenceLoader.loadStringArray(name + ".sArray"));
          }
 
-         GridData gridData = new GridData(768);
-         gridData.widthHint = 200;
+         GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
+         gridData.widthHint = this.convertWidthInCharsToPixels(45);
          combo.setLayoutData(gridData);
+         if (Sancho.hasCollectionFactory()) {
+            Option option = (Option)Sancho.getCore().getCollectionFactory().getOptionCollection().get("BT-default_" + name);
+            if (option != null) {
+               combo.setText(option.getValue());
+            }
+         }
+
          return combo;
       }
 
-      protected Control createDialogArea(Composite parent) {
-         Composite composite = (Composite)super.createDialogArea(parent);
-         composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 10, 5, false));
-         Label label = new Label(composite, 0);
-         label.setText(SResources.getString("l.tracker"));
-         this.trackerCombo = this.createCombo(composite, "tracker");
-         label = new Label(composite, 0);
-         label.setText(SResources.getString("l.comment"));
-         this.commentCombo = this.createCombo(composite, "comment");
-         if (Sancho.hasCollectionFactory()) {
-            Option option = (Option)Sancho.getCore().getCollectionFactory().getOptionCollection().get("BT-default_tracker");
-            if (option != null) {
-               this.trackerCombo.setText(option.getValue());
-            }
-
-            option = (Option)Sancho.getCore().getCollectionFactory().getOptionCollection().get("BT-default_comment");
-            if (option != null) {
-               this.commentCombo.setText(option.getValue());
-            }
-         }
-
-         return composite;
+      protected void createFields(Composite composite) {
+         this.trackerCombo = this.createCombo(composite, "l.tracker", "tracker");
+         this.commentCombo = this.createCombo(composite, "l.comment", "comment");
       }
 
-      protected void buttonPressed(int buttonId) {
-         this.tracker = this.trackerCombo.getText();
-         this.comment = this.commentCombo.getText();
-         if (buttonId == 0) {
-            this.trackerCombo.add(this.trackerCombo.getText(), 0);
-            this.commentCombo.add(this.commentCombo.getText(), 0);
-            if (PreferenceLoader.loadBoolean("searchSaveEntries")) {
-               PreferenceLoader.setValue("tracker.sArray", this.trackerCombo.getItems(), 25);
-               PreferenceLoader.setValue("comment.sArray", this.commentCombo.getItems(), 25);
-            } else {
-               PreferenceLoader.getPreferenceStore().setValue("tracker.sArray", "");
-               PreferenceLoader.getPreferenceStore().setValue("comment.sArray", "");
-            }
+      protected String validate() {
+         return null;
+      }
+
+      protected void okPressed() {
+         this.tracker = this.saveEntry(this.trackerCombo, "tracker.sArray");
+         this.comment = this.saveEntry(this.commentCombo, "comment.sArray");
+         super.okPressed();
+      }
+
+      private String saveEntry(NoDuplicatesCombo combo, String preference) {
+         String text = combo.getText();
+         combo.add(text, 0);
+         if (PreferenceLoader.loadBoolean("searchSaveEntries")) {
+            PreferenceLoader.setValue(preference, combo.getItems(), 25);
+         } else {
+            PreferenceLoader.getPreferenceStore().setValue(preference, "");
          }
 
-         super.buttonPressed(buttonId);
+         return text;
       }
 
       public String getTracker() {

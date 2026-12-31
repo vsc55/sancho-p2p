@@ -158,6 +158,10 @@ public class SharedFile extends AObject implements IObject_UID, IPreview {
       return SwissArmy.calcStringSizeGrouped((long)this.requests);
    }
 
+   public synchronized EnumNetwork getEnumNetwork() {
+      return this.networkEnum;
+   }
+
    public synchronized String getNetworkName() {
       return this.networkEnum.getName();
    }

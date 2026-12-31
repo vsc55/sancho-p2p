@@ -9,22 +9,14 @@ import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.eclipse.jface.dialogs.Dialog;
-import org.eclipse.swt.SWT;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.events.SelectionListener;
-import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.widgets.Button;
-import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Label;
-import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.Shell;
 import sancho.core.Sancho;
 import sancho.utility.VersionInfo;
 import sancho.view.StatusLine;
 import sancho.view.preferences.PreferenceLoader;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.NoticeDialog;
+import sancho.view.utility.dialogs.VersionDialog;
 
 public class VersionChecker implements Runnable {
    URL url;
@@ -115,7 +107,7 @@ public class VersionChecker implements Runnable {
                            }
 
                            if (isVersion) {
-                              if (!version.equals(VersionInfo.getVersion())) {
+                              if (isNewer(version, VersionInfo.getVersion())) {
                                  // A newer release exists: show it — always for a manual check,
                                  // for the automatic one only if the pop-up preference is on.
                                  if (checker.interactive || PreferenceLoader.loadBoolean("versionCheckPopup")) {
@@ -123,17 +115,11 @@ public class VersionChecker implements Runnable {
                                  }
                               } else if (checker.interactive) {
                                  // Manual check, already up to date: say so explicitly.
-                                 MessageBox box = new MessageBox(checker.shell, SWT.ICON_INFORMATION | SWT.OK);
-                                 box.setText(SResources.getString("menu.help.checkVersion"));
-                                 box.setMessage(SResources.getString("l.upToDate") + " (" + VersionInfo.getVersion() + ")");
-                                 box.open();
+                                 NoticeDialog.open(checker.shell, DialogIcon.CHECK, SResources.getString("dlg.version.current"), "Sancho " + VersionInfo.getVersion(), "");
                               }
                            } else if (checker.interactive) {
                               // Manual check but the server returned no usable version string.
-                              MessageBox box = new MessageBox(checker.shell, SWT.ICON_WARNING | SWT.OK);
-                              box.setText(SResources.getString("menu.help.checkVersion"));
-                              box.setMessage(SResources.getString("l.versionCheckUnavailable"));
-                              box.open();
+                              NoticeDialog.openProblem(checker.shell, SResources.getString("dlg.version.unknown"), SResources.getString("dlg.version.later"), "");
                            }
                         }
                      }
@@ -155,10 +141,7 @@ public class VersionChecker implements Runnable {
 
                      if (checker.interactive) {
                         // Manual check: surface the failure explicitly instead of only the status line.
-                        MessageBox box = new MessageBox(checker.shell, SWT.ICON_ERROR | SWT.OK);
-                        box.setText(SResources.getString("menu.help.checkVersion"));
-                        box.setMessage(SResources.getString("l.versionCheckUnavailable"));
-                        box.open();
+                        NoticeDialog.openProblem(checker.shell, SResources.getString("dlg.version.unknown"), SResources.getString("dlg.version.later"), "");
                      }
                   }
                });
@@ -186,69 +169,25 @@ public class VersionChecker implements Runnable {
       return null;
    }
 
-   // Modal dialog shown when a newer release is available.
-   private static class VersionDialog extends Dialog {
-      String string;
-
-      public VersionDialog(Shell shell, String version) {
-         super(shell);
-         this.string = version;
+   // Both are numbers separated by dots, and the last one can go after a hyphen.
+   private static boolean isNewer(String version, String current) {
+      String[] parts = version.split("[.-]");
+      String[] currentParts = current.split("[.-]");
+      for (int i = 0; i < Math.max(parts.length, currentParts.length); i++) {
+         int difference = getNumber(parts, i) - getNumber(currentParts, i);
+         if (difference != 0) {
+            return difference > 0;
+         }
       }
 
-      protected void configureShell(Shell shell) {
-         super.configureShell(shell);
-         shell.setText(SResources.getString("l.newVersionTitle"));
-      }
+      return false;
+   }
 
-      protected Control createDialogArea(Composite parent) {
-         Composite composite = (Composite)super.createDialogArea(parent);
-         composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 5, 5, false));
-         Label label = new Label(composite, 0);
-         GridData gridData = new GridData(832);
-         gridData.horizontalSpan = 2;
-         label.setLayoutData(gridData);
-         label.setText(VersionInfo.getName() + ": " + SResources.getString("l.newVersionText"));
-         this.createLabel(composite, SResources.getString("l.current"), 128);
-         this.createLabel(composite, VersionInfo.getVersion(), 32);
-         this.createLabel(composite, SResources.getString("l.latest"), 128);
-         this.createLabel(composite, this.string, 32);
-         return composite;
-      }
-
-      private void createLabel(Composite composite, String text, int style) {
-         Label label = new Label(composite, 0);
-         label.setLayoutData(new GridData(512 | style));
-         label.setText(text);
-      }
-
-      protected Control createButtonBar(Composite parent) {
-         Composite composite = new Composite(parent, 0);
-         composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 5, 5, false));
-         composite.setLayoutData(new GridData(768));
-         this.createButton(composite, 128, SResources.getString("b.close"), new SelectionAdapter() {
-            public void widgetSelected(SelectionEvent event) {
-               VersionDialog.this.close();
-            }
-         });
-         this.createButton(
-            composite,
-            768,
-            SResources.getString("l.visit") + " " + SResources.getString("ti.web.sancho"),
-            new SelectionAdapter() {
-               public void widgetSelected(SelectionEvent event) {
-                  WebLauncher.openLink(VersionInfo.getReleasesPage());
-                  VersionDialog.this.close();
-               }
-            }
-         );
-         return composite;
-      }
-
-      protected void createButton(Composite composite, int style, String text, SelectionListener listener) {
-         Button button = new Button(composite, 0);
-         button.setLayoutData(new GridData(style));
-         button.setText(text);
-         button.addSelectionListener(listener);
+   private static int getNumber(String[] parts, int index) {
+      try {
+         return index < parts.length ? Integer.parseInt(parts[index]) : 0;
+      } catch (NumberFormatException notNumber) {
+         return 0;
       }
    }
 }

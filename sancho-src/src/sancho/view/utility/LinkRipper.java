@@ -1,72 +1,69 @@
 package sancho.view.utility;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.StringTokenizer;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IMenuListener;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.action.Separator;
-import org.eclipse.jface.dialogs.Dialog;
-import org.eclipse.jface.preference.PreferenceConverter;
-import org.eclipse.jface.preference.PreferenceStore;
+import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.dnd.DropTarget;
 import org.eclipse.swt.dnd.DropTargetAdapter;
 import org.eclipse.swt.dnd.DropTargetEvent;
 import org.eclipse.swt.dnd.TextTransfer;
 import org.eclipse.swt.dnd.Transfer;
-import org.eclipse.swt.events.KeyAdapter;
-import org.eclipse.swt.events.KeyEvent;
-import org.eclipse.swt.events.MouseAdapter;
-import org.eclipse.swt.events.MouseEvent;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Event;
-import org.eclipse.swt.widgets.Group;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.List;
-import org.eclipse.swt.widgets.Listener;
-import org.eclipse.swt.widgets.Menu;
-import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import sancho.core.Sancho;
 import sancho.utility.SwissArmy;
-import sancho.utility.VersionInfo;
+import sancho.utility.TrustedSites;
+import sancho.utility.UntrustedSiteException;
 import sancho.view.MainWindow;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.transfer.UniformResourceLocator;
+import sancho.view.utility.dialogs.CertificateDialog;
+import sancho.view.utility.dialogs.DetailDialog;
+import sancho.view.utility.dialogs.DialogIcon;
 
-public class LinkRipper extends Dialog implements Runnable, IMenuListener {
-   static Pattern endSlashRE;
-   static Pattern frameRE;
-   static Pattern snRE;
+/** Finds in a web page, or in a folder of an FTP server, the links that can be downloaded. */
+public class LinkRipper extends DetailDialog implements Runnable, IMenuListener {
+   private static final Pattern FRAME_SITE = Pattern.compile("http://.+?suprnova.org");
+   private static final Pattern FRAME = Pattern.compile("src='(.+?)'");
+   private static final Pattern HAS_PATH = Pattern.compile("https?://.+/", Pattern.CASE_INSENSITIVE);
    MainWindow mainWindow;
    MenuManager popupMenu;
    boolean ripping;
    Thread thread;
-   Group urlGroup;
+   Label statusLabel;
+   Button downloadSelectedButton;
+   Button downloadAllButton;
    List urlList;
    Text urlText;
    String URLtoRip;
+   private String errorText;
 
    public LinkRipper(Shell shell, MainWindow mainWindow) {
-      super(shell);
+      super(shell, SResources.getString("dlg.ripper"), 640, true);
       this.mainWindow = mainWindow;
+      this.setHeader(DialogIcon.LINK, SResources.getString("dlg.ripper.heading"), SResources.getString("dlg.ripper.info"));
+      this.setShellStyle(SWT.SHELL_TRIM);
+      this.rememberBounds("linkRipperWindowBounds");
    }
 
    private void activateDropTarget(Text text) {
@@ -106,133 +103,83 @@ public class LinkRipper extends Dialog implements Runnable, IMenuListener {
       });
    }
 
-   public void addMenuItem(Menu menu, String textKey, String imageKey, SelectionAdapter listener) {
-      MenuItem menuItem = new MenuItem(menu, 8);
-      menuItem.setText(SResources.getString(textKey));
-      menuItem.setImage(SResources.getImage(imageKey));
-      menuItem.addSelectionListener(listener);
-   }
-
    public void addToClipBoard(String text) {
       MainWindow.copyToClipboard(text);
    }
 
    public boolean close() {
-      PreferenceStore store = PreferenceLoader.getPreferenceStore();
-      PreferenceConverter.setValue(store, "linkRipperWindowBounds", this.getShell().getBounds());
       this.mainWindow.closeLinkRipper();
       return super.close();
    }
 
-   protected void configureShell(Shell shell) {
-      super.configureShell(shell);
-      shell.setImage(SResources.getImage("web-link"));
-      shell.setText(VersionInfo.getName() + " " + SResources.getString("l.linkRipper"));
+   protected void createButtonsForButtonBar(Composite parent) {
+      this.downloadSelectedButton = this.createActionButton(parent, IDialogConstants.OK_ID, "b.downloadSelected", this::downloadSelected);
+      this.downloadAllButton = this.createActionButton(parent, IDialogConstants.CLIENT_ID, "b.downloadAll", this::downloadAll);
+      super.createButtonsForButtonBar(parent);
+      this.updateButtons();
    }
 
-   protected void constrainShellSize() {
-      super.constrainShellSize();
-      Shell shell = this.getShell();
-      if (PreferenceLoader.contains("linkRipperWindowBounds")) {
-         shell.setBounds(PreferenceLoader.loadRectangle("linkRipperWindowBounds"));
-      } else {
-         shell.setSize(500, 300);
-         Point location = shell.getLocation();
-         this.getShell().setLocation(location.x - 200, location.y);
-      }
+   private Button createActionButton(Composite parent, int id, String labelKey, Runnable action) {
+      Button button = this.createButton(parent, id, SResources.getString(labelKey), false);
+      button.addListener(SWT.Selection, event -> action.run());
+      return button;
    }
 
-   protected Control createButtonBar(Composite parent) {
-      Composite composite = new Composite(parent, 0);
-      composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 5, 5, false));
-      composite.setLayoutData(new GridData(768));
-      Button downloadAllButton = new Button(composite, 0);
-      downloadAllButton.setLayoutData(new GridData(768));
-      downloadAllButton.setText(SResources.getString("b.downloadAll"));
-      downloadAllButton.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            downloadAll();
-         }
-      });
-      Button closeButton = new Button(composite, 0);
-      closeButton.setLayoutData(new GridData(128));
-      closeButton.setText(SResources.getString("b.close"));
-      closeButton.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            close();
-         }
-      });
-      return composite;
+   // The two buttons for downloading have their own listeners, and leave the window open.
+   protected void okPressed() {
+   }
+
+   private void updateButtons() {
+      this.downloadSelectedButton.setEnabled(this.urlList.getSelectionCount() > 0);
+      this.downloadAllButton.setEnabled(this.urlList.getItemCount() > 0);
    }
 
    protected Control createDialogArea(Composite parent) {
       Composite composite = (Composite)super.createDialogArea(parent);
-      Composite topComposite = new Composite(composite, 0);
-      topComposite.setLayoutData(new GridData(768));
-      topComposite.setLayout(WidgetFactory.createGridLayout(3, 0, 0, 5, 5, false));
-      Label label = new Label(topComposite, 0);
-      label.setText(SResources.getString("rip.url"));
-      label.setLayoutData(new GridData(32));
-      this.urlText = new Text(topComposite, 2052);
+      Composite row = this.createRow(composite, 3);
+      this.createLabel(row, "rip.url");
+      this.urlText = new Text(row, SWT.BORDER);
       if (PreferenceLoader.loadBoolean("dragAndDrop")) {
          this.activateDropTarget(this.urlText);
       }
 
-      this.urlText.setLayoutData(new GridData(768));
-      Button ripButton = new Button(topComposite, 0);
-      ripButton.setLayoutData(new GridData(128));
+      this.urlText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+      Button ripButton = new Button(row, SWT.PUSH);
       ripButton.setText(SResources.getString("rip.rip"));
-      this.urlGroup = new Group(composite, 0);
-      this.urlGroup.setLayoutData(new GridData(1808));
-      this.urlGroup.setLayout(WidgetFactory.createGridLayout(1, 5, 5, 5, 5, false));
-      this.urlGroup.setText(SResources.getString("rip.waiting"));
-      this.urlList = new List(this.urlGroup, 2818);
+      this.setButtonLayoutData(ripButton);
+      ripButton.addListener(SWT.Selection, event -> this.ripLinks());
+      this.urlText.addListener(SWT.FocusIn, event -> this.getShell().setDefaultButton(ripButton));
+      this.urlText.addListener(SWT.FocusOut, event -> this.getShell().setDefaultButton(this.getButton(IDialogConstants.CANCEL_ID)));
+      this.statusLabel = this.createTitle(composite, SResources.getString("rip.waiting"));
+      this.urlList = new List(composite, SWT.BORDER | SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
+      GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
+      gridData.widthHint = 100;
+      gridData.heightHint = 12 * this.urlList.getItemHeight();
+      this.urlList.setLayoutData(gridData);
       this.createMenu();
-      this.urlList.addListener(3, new Listener() {
-         public void handleEvent(Event event) {
-            if (event.button == 3) {
-               Menu menu = popupMenu.createContextMenu(urlList);
-               menu.setLocation(urlList.getDisplay().getCursorLocation());
-               menu.setVisible(true);
-            }
-         }
-      });
-      this.urlList.setLayoutData(new GridData(1808));
-      this.urlList.addMouseListener(new MouseAdapter() {
-         public void mouseDoubleClick(MouseEvent event) {
-            String[] selection = urlList.getSelection();
-            String first = "";
-            if (selection.length > 0) {
-               first = selection[0];
-            }
-
-            if (urlList.getSelectionCount() == 1 && first.toLowerCase().startsWith("ftp") && first.endsWith("/")) {
-               urlText.setText(first);
-               ripLinks();
-            } else {
-               downloadSelected();
-            }
-         }
-      });
-      ripButton.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            ripLinks();
-         }
-      });
-      this.urlText.addKeyListener(new KeyAdapter() {
-         public void keyPressed(KeyEvent event) {
-            if (event.character == '\r' || event.character == 16777296) {
-               ripLinks();
-            }
+      this.urlList.addListener(SWT.Selection, event -> this.updateButtons());
+      // The key Enter arrives here too.
+      this.urlList.addListener(SWT.DefaultSelection, event -> {
+         String[] selection = this.urlList.getSelection();
+         if (selection.length == 1 && isFTP(selection[0]) && selection[0].endsWith("/")) {
+            this.urlText.setText(selection[0]);
+            this.ripLinks();
+         } else {
+            this.downloadSelected();
          }
       });
       return composite;
+   }
+
+   private static boolean isFTP(String url) {
+      return url.toLowerCase(Locale.ROOT).startsWith("ftp");
    }
 
    private void createMenu() {
       this.popupMenu = new MenuManager("");
       this.popupMenu.setRemoveAllWhenShown(true);
       this.popupMenu.addMenuListener(this);
+      this.urlList.setMenu(this.popupMenu.createContextMenu(this.urlList));
    }
 
    public void downloadAll() {
@@ -256,16 +203,9 @@ public class LinkRipper extends Dialog implements Runnable, IMenuListener {
    }
 
    protected String getRawPage(String urlString) {
-      URL url;
       try {
-         url = new URL(urlString);
-      } catch (MalformedURLException malformedUrl) {
-         Sancho.pDebug("LinkRipper: " + malformedUrl);
-         return null;
-      }
-
-      try {
-         BufferedReader reader = new BufferedReader(new InputStreamReader(url.openStream()));
+         InputStream input = TrustedSites.connect(urlString, CertificateDialog::ask).getInputStream();
+         BufferedReader reader = new BufferedReader(new InputStreamReader(input));
          StringBuffer buffer = new StringBuffer();
 
          String line;
@@ -275,16 +215,13 @@ public class LinkRipper extends Dialog implements Runnable, IMenuListener {
 
          reader.close();
          return buffer.toString();
+      } catch (UntrustedSiteException untrustedSite) {
+         this.errorText = untrustedSite.getExplanation();
+         return null;
       } catch (IOException ioException) {
          Sancho.pDebug("LinkRipper: " + ioException);
          return null;
       }
-   }
-
-   // Resizable window (the ripped-URL list fills the extra space, and the size is
-   // remembered via constrainShellSize/close); add MAX so it can be maximized too.
-   protected int getShellStyle() {
-      return SWT.BORDER | SWT.CLOSE | SWT.TITLE | SWT.RESIZE | SWT.MAX;
    }
 
    public void menuAboutToShow(IMenuManager menuManager) {
@@ -298,137 +235,89 @@ public class LinkRipper extends Dialog implements Runnable, IMenuListener {
    }
 
    public void ripLinks() {
-      if (!this.ripping) {
+      String url = this.urlText.getText().trim();
+      if (!this.ripping && !url.equals("")) {
          this.ripping = true;
-         this.urlList.removeAll();
-         this.URLtoRip = this.urlText.getText();
-         if (this.URLtoRip.equals("")) {
-            this.ripping = false;
-         } else {
-            this.urlGroup.setText(SResources.getString("rip.ripping"));
-            this.thread = new Thread(this);
-            this.thread.start();
-         }
+         this.showLinks(new String[0]);
+         this.statusLabel.setText(SResources.getString("rip.ripping"));
+         this.URLtoRip = url;
+         this.thread = new Thread(this);
+         this.thread.setDaemon(true);
+         this.thread.start();
       }
+   }
+
+   private void showLinks(String[] links) {
+      this.urlList.setItems(links);
+      this.statusLabel.setText(format("dlg.ripper.count", String.valueOf(links.length)));
+      this.updateButtons();
    }
 
    public void run() {
-      if (!this.URLtoRip.toLowerCase().startsWith("ftp")) {
-         if (!this.URLtoRip.toLowerCase().startsWith("http")) {
-            this.URLtoRip = "http://" + this.URLtoRip;
-         }
-
-         if (!endSlashRE.matcher(this.URLtoRip).find()) {
-            this.URLtoRip = this.URLtoRip + "/";
-         }
-
-         String rawPage = this.getRawPage(this.URLtoRip);
-         if (snRE.matcher(this.URLtoRip).find()) {
-            Matcher frameMatcher = rawPage != null ? frameRE.matcher(rawPage) : null;
-            if (frameMatcher != null && frameMatcher.find()) {
-               String frameSrc = rawPage.substring(frameMatcher.start(1), frameMatcher.end(1));
-               frameSrc = frameSrc + "list_news.html";
-               rawPage = this.getRawPage(frameSrc);
-            }
-         }
-
-         if (rawPage == null) {
-            if (this.urlGroup != null && !this.urlGroup.isDisposed()) {
-               this.urlGroup.getDisplay().syncExec(new Runnable() {
-                  public void run() {
-                     urlGroup.setText(SResources.getString("rip.error"));
-                  }
-               });
-               this.ripping = false;
-            }
-         } else {
-            final String[] links = SwissArmy.parseLinks(rawPage);
-            if (this.urlGroup != null && !this.urlGroup.isDisposed()) {
-               this.urlGroup.getDisplay().syncExec(new Runnable() {
-                  public void run() {
-                     urlGroup.setText(SResources.getString("l.foundLinks") + "(" + links.length + "):");
-
-                     for (int i = 0; i < links.length; i++) {
-                        urlList.add(links[i]);
-                     }
-                  }
-               });
-               this.ripping = false;
-            }
-         }
-      } else {
-         if (!this.URLtoRip.endsWith("/")) {
-            this.URLtoRip = this.URLtoRip + "/";
-         }
-
-         try {
-            InputStream inputStream = new URL(this.URLtoRip).openStream();
-            BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
-            ArrayList linkList = new ArrayList();
-            String line = "";
-
-            while ((line = reader.readLine()) != null) {
-               StringTokenizer tokenizer = new StringTokenizer(line);
-               int tokenCount = tokenizer.countTokens();
-               if (tokenCount > 8) {
-                  StringBuffer buffer = new StringBuffer(this.URLtoRip);
-
-                  for (int i = 0; i < 8; i++) {
-                     tokenizer.nextToken();
-                  }
-
-                  for (int j = 8; j < tokenCount; j++) {
-                     buffer.append(tokenizer.nextToken());
-                     if (j != tokenCount - 1) {
-                        buffer.append(" ");
-                     }
-                  }
-
-                  if (line.startsWith("d")) {
-                     buffer.append("/");
-                  }
-
-                  linkList.add(buffer.toString());
+      this.errorText = SResources.getString("rip.error");
+      // Null if the page can't be read.
+      String[] links = isFTP(this.URLtoRip) ? this.getFolderLinks() : this.getPageLinks();
+      Display display = this.mainWindow.getShell().getDisplay();
+      if (!display.isDisposed()) {
+         display.asyncExec(() -> {
+            this.ripping = false;
+            if (!this.urlList.isDisposed()) {
+               if (links == null) {
+                  this.statusLabel.setText(escape(this.errorText));
+               } else {
+                  this.showLinks(links);
                }
             }
-
-            final String[] linkArray = new String[linkList.size()];
-            linkList.toArray(linkArray);
-            if (this.urlGroup == null || this.urlGroup.isDisposed()) {
-               return;
-            }
-
-            this.urlGroup.getDisplay().syncExec(new Runnable() {
-               public void run() {
-                  urlGroup.setText(SResources.getString("l.foundLinks") + "(" + linkArray.length + "):");
-
-                  for (int i = 0; i < linkArray.length; i++) {
-                     urlList.add(linkArray[i]);
-                  }
-               }
-            });
-         } catch (Exception exception) {
-            this.urlGroup.getDisplay().syncExec(new Runnable() {
-               public void run() {
-                  urlGroup.setText(SResources.getString("rip.error"));
-               }
-            });
-         }
-
-         this.ripping = false;
+         });
       }
    }
 
-   public void setCurrentLinks(String[] rawLinks) {
-      this.urlList.removeAll();
-      if (rawLinks != null) {
-         String[] links = SwissArmy.parseLinks(rawLinks);
-         this.urlGroup.setText(SResources.getString("rip.found") + "(" + links.length + "):");
+   private String[] getPageLinks() {
+      if (!this.URLtoRip.toLowerCase(Locale.ROOT).startsWith("http")) {
+         this.URLtoRip = "http://" + this.URLtoRip;
+      }
 
-         for (int i = 0; i < links.length; i++) {
-            this.urlList.add(links[i]);
+      if (!HAS_PATH.matcher(this.URLtoRip).find()) {
+         this.URLtoRip = this.URLtoRip + "/";
+      }
+
+      String rawPage = this.getRawPage(this.URLtoRip);
+      if (rawPage != null && FRAME_SITE.matcher(this.URLtoRip).find()) {
+         Matcher frameMatcher = FRAME.matcher(rawPage);
+         if (frameMatcher.find()) {
+            rawPage = this.getRawPage(frameMatcher.group(1) + "list_news.html");
          }
       }
+
+      return rawPage == null ? null : SwissArmy.parseLinks(rawPage);
+   }
+
+   private String[] getFolderLinks() {
+      if (!this.URLtoRip.endsWith("/")) {
+         this.URLtoRip = this.URLtoRip + "/";
+      }
+
+      ArrayList<String> links = new ArrayList<>();
+
+      try (BufferedReader reader = new BufferedReader(new InputStreamReader(new URL(this.URLtoRip).openStream()))) {
+         String line;
+         while ((line = reader.readLine()) != null) {
+            // The name of the file is after eight columns, and can have spaces.
+            String[] columns = line.trim().split("\\s+", 9);
+            if (columns.length > 8) {
+               links.add(this.URLtoRip + columns[8] + (line.startsWith("d") ? "/" : ""));
+            }
+         }
+      } catch (IOException ioException) {
+         Sancho.pDebug("LinkRipper: " + ioException);
+         return null;
+      }
+
+      return links.toArray(new String[0]);
+   }
+
+   public void setCurrentLinks(String[] rawLinks) {
+      this.showLinks(rawLinks == null ? new String[0] : SwissArmy.parseLinks(rawLinks));
    }
 
    public void setFocus() {
@@ -438,15 +327,6 @@ public class LinkRipper extends Dialog implements Runnable, IMenuListener {
    public void setInputURL(String url) {
       if (url != null) {
          this.urlText.setText(url);
-      }
-   }
-
-   static {
-      try {
-         snRE = Pattern.compile("http://.+?suprnova.org");
-         frameRE = Pattern.compile("src='(.+?)'");
-         endSlashRE = Pattern.compile("http://.+/");
-      } catch (Exception exception) {
       }
    }
 

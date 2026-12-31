@@ -1,52 +1,52 @@
 package sancho.view.utility;
 
-import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Event;
-import org.eclipse.swt.widgets.Label;
-import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableItem;
 import sancho.core.Sancho;
 import sancho.view.preferences.PreferenceLoader;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.FormDialog;
 
-public class IDSelector extends Dialog {
-   public static final int MAGIC_NUMBER = 65;
-   private String[] legend;
-   private String allIDs;
+/**
+ * Chooses which columns of a table, or tabs of the main window, are shown, and in which order. They are saved as a text
+ * with a letter for each one, and another text with the hidden ones.
+ */
+public class IDSelector extends FormDialog {
+   private static final int MINIMUM = 2;
+   private static final int VISIBLE_ROWS = 12;
+   private final String[] legend;
+   private final String allIDs;
    private String leftIDs;
    private String rightIDs;
-   private String prefOption;
-   private String prefOptionOff;
+   private final String prefOption;
+   private final String prefOptionOff;
    private TableItem hoverTableItem;
    private Table table;
    private boolean dragging;
-   private String propString;
 
-   public IDSelector(Shell parentShell, String[] legend, String prefPrefix, String prefSuffix, String propName) {
-      super(parentShell);
+   public IDSelector(Shell parentShell, String[] legend, String prefPrefix, String prefSuffix, String title, String heading, DialogIcon icon) {
+      super(parentShell, title);
+      this.setHeader(icon, heading, SResources.getString("dlg.selector.info"));
+      this.setShellStyle(this.getShellStyle() | SWT.RESIZE | SWT.MAX);
       this.legend = legend;
-      this.allIDs = "";
-
-      for (int i = 0; i < legend.length; i++) {
-         this.allIDs = this.allIDs + String.valueOf((char)(65 + i));
-      }
-
-      this.propString = propName;
+      this.allIDs = createIDString(legend);
       this.prefOption = prefPrefix + prefSuffix;
       this.prefOptionOff = this.prefOption + "Off";
-      String prefValue = PreferenceLoader.loadString(this.prefOption);
-      this.leftIDs = PreferenceLoader.loadString(this.prefOptionOff);
-      this.rightIDs = !prefValue.equals("") ? prefValue : this.allIDs;
+      this.setIDs(PreferenceLoader.loadString(this.prefOption), PreferenceLoader.loadString(this.prefOptionOff));
+   }
+
+   // The ones that are in none of the texts are shown.
+   private void setIDs(String shown, String hidden) {
+      this.leftIDs = hidden;
+      this.rightIDs = shown.equals("") ? this.allIDs : shown;
 
       for (int i = 0; i < this.allIDs.length(); i++) {
          if (this.leftIDs.indexOf(this.allIDs.charAt(i)) == -1 && this.rightIDs.indexOf(this.allIDs.charAt(i)) == -1) {
@@ -55,75 +55,65 @@ public class IDSelector extends Dialog {
       }
    }
 
-   public Control createDialogArea(Composite parent) {
-      Composite composite = (Composite)super.createDialogArea(parent);
-      composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 5, 5, false));
-      GridData gridData = new GridData(768);
-      gridData.horizontalSpan = 2;
-      Label label = new Label(composite, 0);
-      label.setText(SResources.getString("l.selectorInfo"));
-      label.setLayoutData(gridData);
-      this.createTable(composite);
-      this.createButtons(composite);
-      this.createDefault(composite);
-      return composite;
+   protected String getAcceptText() {
+      return SResources.getString("b.save");
    }
 
-   protected void configureShell(Shell shell) {
-      super.configureShell(shell);
-      shell.setText(SResources.getString(this.propString) + " " + SResources.getString("l.selector"));
-      shell.setImage(SResources.getImage("preferences"));
+   protected void createFields(Composite composite) {
+      this.table = new Table(composite, SWT.BORDER | SWT.CHECK | SWT.FULL_SELECTION | SWT.SINGLE | SWT.V_SCROLL);
+      GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
+      gridData.heightHint = VISIBLE_ROWS * this.table.getItemHeight();
+      this.table.setLayoutData(gridData);
+      this.table.addListener(SWT.MouseDown, this::onMouseDown);
+      this.table.addListener(SWT.MouseUp, this::onMouseUp);
+      this.table.addListener(SWT.MouseMove, this::onMouseMove);
+      this.table.addListener(SWT.Selection, event -> this.changed());
+      this.createItems();
+      Composite buttons = new Composite(composite, SWT.NONE);
+      buttons.setLayout(WidgetFactory.createGridLayout(1, 0, 0, 0, 8, false));
+      buttons.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, false, false));
+      this.createMoveButton(buttons, "l.up", -1);
+      this.createMoveButton(buttons, "l.down", 1);
    }
 
-   // Resizable/maximizable: the column table (GridData FILL_BOTH) grabs the extra
-   // space, so a taller/wider window shows more columns at once.
-   protected int getShellStyle() {
-      return super.getShellStyle() | SWT.RESIZE | SWT.MAX;
-   }
-
-   protected void createDefault(Composite parent) {
-      GridData gridData = new GridData(768);
-      gridData.horizontalSpan = 2;
-      Button button = new Button(parent, 0);
-      button.setText(SResources.getString("l.default"));
-      button.setLayoutData(gridData);
-      button.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent selectionEvent) {
-            IDSelector.this.rightIDs = IDSelector.this.allIDs;
-            IDSelector.this.leftIDs = "";
-            IDSelector.this.table.removeAll();
-            IDSelector.this.createItems();
+   private void createMoveButton(Composite buttons, String labelKey, int offset) {
+      Button button = new Button(buttons, SWT.PUSH);
+      button.setText(SResources.getString(labelKey));
+      this.setButtonLayoutData(button);
+      button.addListener(SWT.Selection, event -> {
+         int index = this.table.getSelectionIndex();
+         if (index != -1 && index + offset >= 0 && index + offset < this.table.getItemCount()) {
+            this.moveItem(index, offset);
          }
       });
    }
 
-   public void createTable(Composite parent) {
-      this.table = new Table(parent, 67620);
-      this.table.setLayoutData(new GridData(1808));
-      Listener listener = new Listener() {
-         public void handleEvent(Event event) {
-            switch (event.type) {
-               case 3:
-                  IDSelector.this.onMouseDown(event);
-                  break;
-               case 4:
-                  IDSelector.this.onMouseUp(event);
-                  break;
-               case 5:
-                  IDSelector.this.onMouseMove(event);
-            }
-         }
-      };
-      int[] eventTypes = new int[]{3, 4, 5};
-
-      for (int i = 0; i < eventTypes.length; i++) {
-         this.table.addListener(eventTypes[i], listener);
-      }
-
-      this.createItems();
+   protected void createButtonBarStart(Composite row) {
+      this.createStartButton(row, "l.default", () -> {
+         PreferenceStore store = PreferenceLoader.getPreferenceStore();
+         this.setIDs(store.getDefaultString(this.prefOption), store.getDefaultString(this.prefOptionOff));
+         this.table.removeAll();
+         this.createItems();
+         this.changed();
+      });
    }
 
-   public void onMouseMove(Event event) {
+   protected String validate() {
+      int count = 0;
+
+      for (TableItem item : this.table.getItems()) {
+         count += item.getChecked() ? 1 : 0;
+      }
+
+      return count < MINIMUM ? format("dlg.selector.minimum", String.valueOf(MINIMUM)) : null;
+   }
+
+   protected void okPressed() {
+      this.refreshLists();
+      super.okPressed();
+   }
+
+   private void onMouseMove(Event event) {
       Table table = (Table)event.widget;
       TableItem tableItem = table.getItem(new Point(event.x, event.y));
       if (tableItem != null) {
@@ -144,7 +134,7 @@ public class IDSelector extends Dialog {
       }
    }
 
-   public void onMouseUp(Event event) {
+   private void onMouseUp(Event event) {
       Table table = (Table)event.widget;
       TableItem tableItem = table.getItem(new Point(event.x, event.y));
       if (this.dragging) {
@@ -171,7 +161,7 @@ public class IDSelector extends Dialog {
       }
    }
 
-   public void onMouseDown(Event event) {
+   private void onMouseDown(Event event) {
       Table table = (Table)event.widget;
       TableItem tableItem = table.getItem(new Point(event.x, event.y));
       if (tableItem != null) {
@@ -180,7 +170,7 @@ public class IDSelector extends Dialog {
       }
    }
 
-   public void createItems() {
+   private void createItems() {
       for (int i = 0; i < this.rightIDs.length(); i++) {
          TableItem tableItem = new TableItem(this.table, 0);
          int legendIndex = this.rightIDs.charAt(i) - 'A';
@@ -197,35 +187,7 @@ public class IDSelector extends Dialog {
       }
    }
 
-   public void createButtons(Composite parent) {
-      Composite composite = new Composite(parent, 0);
-      composite.setLayout(WidgetFactory.createGridLayout(1, 0, 0, 5, 5, false));
-      composite.setLayoutData(new GridData(1808));
-      Button upButton = new Button(composite, 0);
-      upButton.setText(SResources.getString("l.up"));
-      upButton.setLayoutData(new GridData(1808));
-      upButton.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent selectionEvent) {
-            int selectionIndex;
-            if ((selectionIndex = IDSelector.this.table.getSelectionIndex()) > 0) {
-               IDSelector.this.moveItem(selectionIndex, -1);
-            }
-         }
-      });
-      Button downButton = new Button(composite, 0);
-      downButton.setText(SResources.getString("l.down"));
-      downButton.setLayoutData(new GridData(1808));
-      downButton.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent selectionEvent) {
-            int selectionIndex = IDSelector.this.table.getSelectionIndex();
-            if (selectionIndex < IDSelector.this.table.getItemCount() - 1 && selectionIndex > -1) {
-               IDSelector.this.moveItem(selectionIndex, 1);
-            }
-         }
-      });
-   }
-
-   public void moveItem(int index, int offset) {
+   private void moveItem(int index, int offset) {
       TableItem tableItem = this.table.getItem(index);
       boolean checked = tableItem.getChecked();
       String id = (String)tableItem.getData("ID");
@@ -239,19 +201,17 @@ public class IDSelector extends Dialog {
    }
 
    public void savePrefs() {
-      if (this.rightIDs.length() > 1) {
-         PreferenceStore preferenceStore = PreferenceLoader.getPreferenceStore();
-         preferenceStore.setValue(this.prefOption, this.rightIDs);
-         preferenceStore.setValue(this.prefOptionOff, this.leftIDs);
-         PreferenceLoader.saveStore();
-      }
+      PreferenceStore preferenceStore = PreferenceLoader.getPreferenceStore();
+      preferenceStore.setValue(this.prefOption, this.rightIDs);
+      preferenceStore.setValue(this.prefOptionOff, this.leftIDs);
+      PreferenceLoader.saveStore();
 
       if (Sancho.getCore() != null) {
          Sancho.getCore().updatePreferences();
       }
    }
 
-   public void refreshLists() {
+   private void refreshLists() {
       TableItem[] items = this.table.getItems();
       this.leftIDs = "";
       this.rightIDs = "";
@@ -263,11 +223,6 @@ public class IDSelector extends Dialog {
             this.leftIDs = this.leftIDs + (String)items[i].getData("ID");
          }
       }
-   }
-
-   protected void buttonPressed(int buttonId) {
-      this.refreshLists();
-      super.buttonPressed(buttonId);
    }
 
    public static String createIDString(String[] legend) {

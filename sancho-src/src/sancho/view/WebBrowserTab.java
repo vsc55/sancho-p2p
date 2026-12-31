@@ -42,6 +42,7 @@ import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import sancho.core.Sancho;
+import sancho.utility.HttpsDownload;
 import sancho.utility.SwissArmy;
 import sancho.utility.VersionInfo;
 import sancho.view.preferences.PreferenceLoader;
@@ -248,6 +249,7 @@ public class WebBrowserTab extends AbstractTab {
                   event.doit = false;
                   if (SwissArmy.checkLinkNetwork(Sancho.getCore(), location)) {
                      WebBrowserTab.this.getMainWindow().getStatusline().setText(SResources.getString("l.sending") + location);
+                     HttpsDownload.remember(location);
                      Sancho.send((short)8, location);
                   }
                } else if (event.top) {

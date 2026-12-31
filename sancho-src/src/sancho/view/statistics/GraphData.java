@@ -23,6 +23,7 @@ public class GraphData implements Runnable {
    private int maxValue;
    private String title;
    private long sumValue;
+   private long lastHourTime;
 
    public GraphData(Display display, String title, String graphName) {
       this.graphName = graphName;
@@ -115,6 +116,11 @@ public class GraphData implements Runnable {
       return this.maxList;
    }
 
+   // When the last hour of the lists ended.
+   public synchronized long getLastHourTime() {
+      return this.lastHourTime;
+   }
+
    public String getTitle() {
       return this.title;
    }
@@ -145,6 +151,7 @@ public class GraphData implements Runnable {
       if (!this.disposed) {
          this.maxList.add(this.hourlyMaxValue);
          this.avgList.add(this.hourlyAvgValue);
+         this.lastHourTime = System.currentTimeMillis();
          this.hourlyMaxValue = this.hourlyAvgValue = 0;
          this.hourlySumValue = (long)(this.hourlyAmount = 0);
          if (this.display != null && !this.display.isDisposed() && !this.disposed) {

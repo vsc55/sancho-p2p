@@ -1,7 +1,8 @@
 package sancho.view.viewFrame.actions;
 
 import org.eclipse.jface.action.Action;
-import org.eclipse.jface.dialogs.InputDialog;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.TextDialog;
 import sancho.view.utility.SResources;
 import sancho.view.viewFrame.TabbedViewFrame;
 
@@ -15,15 +16,17 @@ public class AddTabAction extends Action {
    }
 
    public void run() {
-      InputDialog dialog = new InputDialog(
-         this.viewFrame.getCTabFolder().getShell(),
-         SResources.getString("ti.d.tabName"),
-         SResources.getString("ti.d.tabName"),
-         SResources.getString("My new tab!"),
-         null
-      );
-      if (dialog.open() != 1) {
-         String name = dialog.getValue();
+      String name = new TextDialog(
+            this.viewFrame.getCTabFolder().getShell(),
+            DialogIcon.TAB,
+            SResources.getString("dlg.tab.heading"),
+            SResources.getString("dlg.tab.header"),
+            "ac.name",
+            SResources.getString("dlg.tab.name"),
+            "b.add"
+         )
+         .ask();
+      if (name != null) {
          this.viewFrame.createItem(name);
       }
    }

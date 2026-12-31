@@ -46,8 +46,8 @@ import sancho.view.mainWindow.MenuBar;
 import sancho.view.mainWindow.Minimizer;
 import sancho.view.mainWindow.MinimizerTray;
 import sancho.view.preferences.AssociationChecker;
-import sancho.view.preferences.CPreferenceManager;
 import sancho.view.preferences.PreferenceLoader;
+import sancho.view.preferences.PreferencesDialog;
 import sancho.view.utility.AbstractTab;
 import sancho.view.utility.DNDBox;
 import sancho.view.utility.DownloadCompleteDialog;
@@ -58,6 +58,7 @@ import sancho.view.utility.Splash;
 import sancho.view.utility.VersionChecker;
 import sancho.view.utility.WidgetFactory;
 import sancho.view.utility.dialogs.BugDialog;
+import sancho.view.utility.dialogs.DialogIcon;
 
 public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    private static final int TRANSFER = 0;
@@ -510,8 +511,9 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    }
 
    public void openPreferences() {
-      CPreferenceManager preferenceManager = new CPreferenceManager(PreferenceLoader.getPreferenceStore());
-      if (preferenceManager.open(new Shell()) == 0) {
+      PreferencesDialog dialog = new PreferencesDialog(this.shell);
+      dialog.open();
+      if (dialog.wasSaved()) {
          Iterator iterator = this.registeredTabs.iterator();
 
          while (iterator.hasNext()) {
@@ -615,7 +617,15 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    }
 
    public void configureTabs() {
-      IDSelector idSelector = new IDSelector(this.shell, this.getTabLegend(), this.getPreferenceString(), "Tabs", "l.tabs");
+      IDSelector idSelector = new IDSelector(
+         this.shell,
+         this.getTabLegend(),
+         this.getPreferenceString(),
+         "Tabs",
+         SResources.getString("l.tabs"),
+         SResources.getString("dlg.tabs.heading"),
+         DialogIcon.TAB
+      );
       if (idSelector.open() == 0) {
          idSelector.savePrefs();
          this.resetTabs();

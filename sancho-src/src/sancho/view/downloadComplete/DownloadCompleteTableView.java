@@ -48,6 +48,16 @@ public class DownloadCompleteTableView extends GTableView {
       this.getViewFrame().updateCLabelText(SResources.getString("l.downloadCompleteTitle") + ": " + this.getTable().getItemCount());
    }
 
+   int getHistoryCount() {
+      return this.itemList.size();
+   }
+
+   void clear() {
+      this.itemList.clear();
+      this.refresh();
+      this.updateHeader();
+   }
+
    protected void parseList() {
       try {
          BufferedReader reader = new BufferedReader(new FileReader(VersionInfo.getDownloadLogFile()));

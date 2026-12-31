@@ -7,17 +7,14 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import java.io.File;
 import java.io.IOException;
-import org.eclipse.jface.preference.PreferenceConverter;
-import org.eclipse.jface.preference.PreferenceStore;
+import org.eclipse.jface.dialogs.IDialogConstants;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.StyleRange;
 import org.eclipse.swt.custom.StyledText;
-import org.eclipse.swt.events.DisposeEvent;
-import org.eclipse.swt.events.DisposeListener;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.widgets.Display;
-import org.eclipse.swt.widgets.Event;
-import org.eclipse.swt.widgets.Listener;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.swt.widgets.Shell;
@@ -25,11 +22,11 @@ import sancho.core.Sancho;
 import sancho.utility.MyObservable;
 import sancho.utility.MyObserver;
 import sancho.utility.SwissArmy;
-import sancho.utility.VersionInfo;
 import sancho.view.MainWindow;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.SResources;
-import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.dialogs.DetailDialog;
+import sancho.view.utility.dialogs.DialogIcon;
 
 public class ExecConsole implements MyObserver {
    private static final int STDOUT = 1;
@@ -40,14 +37,12 @@ public class ExecConsole implements MyObserver {
    private Color highlightColor;
    private final int MAX_LINES = PreferenceLoader.loadInt("consoleMaxLines");
    private StyledText outputConsole;
-   private Shell shell;
+   private ConsoleWindow window;
    private StreamMonitor stderrMonitor;
    private StreamMonitor stdoutMonitor;
-   private Display display;
    private boolean hasExited;
 
-   public ExecConsole(Display display) {
-      this.display = display;
+   public ExecConsole() {
       this.createContents();
       this.runExec();
    }
@@ -100,46 +95,8 @@ public class ExecConsole implements MyObserver {
    }
 
    public void createContents() {
-      this.shell = new Shell(this.display, 2160);
-      this.shell.setImage(VersionInfo.getProgramIcon());
-      this.shell.setText("Core");
-      this.shell.setLayout(WidgetFactory.createGridLayout(1, 0, 0, 0, 0, false));
-      this.shell.addDisposeListener(new DisposeListener() {
-         public synchronized void widgetDisposed(DisposeEvent event) {
-            PreferenceStore preferenceStore = PreferenceLoader.getPreferenceStore();
-            PreferenceConverter.setValue(preferenceStore, "coreExecutableWindowBounds", ExecConsole.this.shell.getBounds());
-         }
-      });
-      this.shell.addListener(21, new Listener() {
-         public void handleEvent(Event event) {
-            event.doit = false;
-            ExecConsole.this.shell.setVisible(false);
-         }
-      });
-      if (PreferenceLoader.contains("coreExecutableWindowBounds")) {
-         this.shell.setBounds(PreferenceLoader.loadRectangle("coreExecutableWindowBounds"));
-      }
-
-      this.outputConsole = new StyledText(this.shell, 2826);
-      this.outputConsole.setLayoutData(new GridData(1808));
-      this.outputConsole.setFont(PreferenceLoader.loadFont("consoleFontData"));
-      this.outputConsole.setBackground(PreferenceLoader.loadColor("consoleBackground"));
-      this.outputConsole.setForeground(PreferenceLoader.loadColor("consoleForeground"));
-      this.highlightColor = PreferenceLoader.loadColor("consoleHighlight");
-      this.outputConsole.append("availableProcessors: " + Runtime.getRuntime().availableProcessors() + this.outputConsole.getLineDelimiter());
-      this.outputConsole.append("maximumMem: " + Runtime.getRuntime().maxMemory() + this.outputConsole.getLineDelimiter());
-      this.outputConsole.append("totalMem: " + Runtime.getRuntime().totalMemory() + this.outputConsole.getLineDelimiter());
-      this.outputConsole
-         .append("freeMem: " + Runtime.getRuntime().freeMemory() + this.outputConsole.getLineDelimiter() + this.outputConsole.getLineDelimiter());
-      Menu menu = new Menu(this.outputConsole);
-      MenuItem menuItem = new MenuItem(menu, 8);
-      menuItem.setText(SResources.getString("mi.copy"));
-      menuItem.addListener(13, new Listener() {
-         public void handleEvent(Event event) {
-            MainWindow.copyToClipboard(ExecConsole.this.outputConsole.getSelectionText());
-         }
-      });
-      this.outputConsole.setMenu(menu);
+      this.window = new ConsoleWindow();
+      this.window.create();
 
       try {
          this.errorRE = Pattern.compile("error", Pattern.CASE_INSENSITIVE);
@@ -157,17 +114,11 @@ public class ExecConsole implements MyObserver {
          this.stderrMonitor.stop();
       }
 
-      if (this.outputConsole != null) {
-         this.outputConsole.dispose();
-      }
-
-      if (this.shell != null && !this.shell.isDisposed()) {
-         this.shell.dispose();
-      }
+      this.window.close();
    }
 
    public Shell getShell() {
-      return this.shell;
+      return this.window.getShell();
    }
 
    public void forceKill() {
@@ -236,6 +187,48 @@ public class ExecConsole implements MyObserver {
                }
             });
          }
+      }
+   }
+
+   // The window can be hidden, but it is only closed when Sancho ends or stops using the core.
+   private class ConsoleWindow extends DetailDialog {
+      ConsoleWindow() {
+         super(null, SResources.getString("dlg.coreConsole"), 700, true);
+         this.setHeader(DialogIcon.SERVER, SResources.getString("dlg.coreConsole"), SResources.getString("dlg.coreConsole.info"));
+         this.setShellStyle(SWT.SHELL_TRIM);
+         this.rememberBounds("coreExecutableWindowBounds");
+      }
+
+      protected Control createDialogArea(Composite parent) {
+         Composite composite = (Composite)super.createDialogArea(parent);
+         outputConsole = new StyledText(composite, SWT.MULTI | SWT.READ_ONLY | SWT.BORDER | SWT.H_SCROLL | SWT.V_SCROLL);
+         GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
+         gridData.widthHint = 100;
+         gridData.heightHint = 300;
+         outputConsole.setLayoutData(gridData);
+         outputConsole.setFont(PreferenceLoader.loadFont("consoleFontData"));
+         outputConsole.setBackground(PreferenceLoader.loadColor("consoleBackground"));
+         outputConsole.setForeground(PreferenceLoader.loadColor("consoleForeground"));
+         highlightColor = PreferenceLoader.loadColor("consoleHighlight");
+         Menu menu = new Menu(outputConsole);
+         MenuItem menuItem = new MenuItem(menu, SWT.PUSH);
+         menuItem.setText(SResources.getString("mi.copy"));
+         menuItem.addListener(SWT.Selection, event -> MainWindow.copyToClipboard(outputConsole.getSelectionText()));
+         outputConsole.setMenu(menu);
+         return composite;
+      }
+
+      protected void createButtonsForButtonBar(Composite parent) {
+         this.createButton(parent, IDialogConstants.CANCEL_ID, SResources.getString("b.hide"), true);
+      }
+
+      // The button, the key Esc and the cross of the window.
+      protected void cancelPressed() {
+         this.getShell().setVisible(false);
+      }
+
+      protected void handleShellCloseEvent() {
+         this.cancelPressed();
       }
    }
 

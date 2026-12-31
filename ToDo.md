@@ -46,6 +46,8 @@ Backlog of improvements for the modernized `sancho-p2p` build. Done items live i
 
 ## Nice to have
 
+- [ ] The options that need a restart of the core are a fixed list in `RestartOptions`, taken from the source of
+  the core, because the protocol does not say which ones they are. Use the mark of the core if it sends it one day.
 - [x] ~~Uber-jar (shaded)~~ — done: `mvn package` produces `sancho-<ver>-all.jar`
   (maven-shade-plugin); releases ship a per-platform `sancho-<ver>-<plat>.jar` for
   one-file `java -jar`. See CHANGELOG.
@@ -105,6 +107,119 @@ Backlog of improvements for the modernized `sancho-p2p` build. Done items live i
   The multilingual step was rebuilt on top: WiX 4+ removed `light` and `torch`, so
   `wix-multilang.ps1` now replays jpackage's own `wix build` (recovered from its `--verbose`
   log) per culture and uses the COM `Database.GenerateTransform` in place of `torch`.
+
+- [ ] **Trackers in the details of a download.** The core does not send them. It needs a new message of the GUI
+  protocol, agreed first with the core: the address of each tracker, if it is used, and why not.
+- [ ] **Certificate exceptions shared with the core.** Sancho keeps the `https://` sites whose certificate is
+  accepted although it is not valid (`TrustedSites`). The core has no `https` yet. When it has it, the same
+  exceptions should serve for both: when you allow a site, you would choose only Sancho, only the core, or both.
+  It needs new messages of the GUI protocol (list, add, remove, and the notice of a refused certificate), agreed
+  first with the core. To keep in mind: the exceptions of the core are for all its users, so only an
+  administrator should change them, and the core can receive a different certificate than Sancho for the same
+  site, so the fingerprint has to be compared again.
+
+## Common look of the windows
+
+All the windows below use `HeaderDialog` (`sancho.view.utility.dialogs`), and the new ones have to use it too. Rules: a header with
+an icon, a title and one line that explains the window; labels without a colon; the accepting button says the
+verb; red windows (delete, stop) cancel with Enter; a refused request leaves the window open.
+
+### Users and groups (13 of 13)
+
+- [x] Users (list)
+- [x] Groups (list)
+- [x] Add user
+- [x] Edit user
+- [x] Change password
+- [x] Rename user
+- [x] Delete user
+- [x] Add group
+- [x] Edit group, with its members
+- [x] Rename group
+- [x] Delete group
+- [x] Owner and group
+- [x] Edit profile
+
+### Ask for a value (20 of 20)
+
+- [x] Core password
+- [x] Enter link
+- [x] HTTP/FTP/SSH download
+- [x] Add `server.met`
+- [x] Add server by IP
+- [x] Add friend by IP
+- [x] Rename download
+- [x] Rename server
+- [x] Save as
+- [x] Add mirror
+- [x] Priority
+- [x] Share folder
+- [x] Unshare folder
+- [x] Destination folder
+- [x] Compute torrent
+- [x] New tab
+- [x] Minimum column width
+- [x] Find in console (no header)
+- [x] Transparency (no header)
+- [x] `chown`/`chgrp` (cores older than protocol 44)
+
+### Details (6 of 6)
+
+- [x] Download (split in tabs)
+- [x] Client
+- [x] Files of a client
+- [x] Search result
+- [x] Shared file
+- [x] MP3 tags
+
+### Tools (15 of 15)
+
+- [x] Bandwidth
+- [x] Choose options
+- [x] Columns
+- [x] Chunk colours
+- [x] Core verbosity
+- [x] Link ripper
+- [x] Download history
+- [x] Download complete
+- [x] Transfer
+- [x] New version
+- [x] About
+- [x] Debug
+- [x] Bug report
+- [x] Core console
+- [x] Graph history
+
+### Settings (5 of 5)
+
+- [x] Wizard: welcome
+- [x] Wizard: own core
+- [x] Wizard: connection
+- [x] Connections, with the SSH tunnel
+- [x] Preferences
+
+### Questions and notices (20 of 20)
+
+- [x] Certificate that is not valid
+- [x] Cancel downloads
+- [x] Kill core
+- [x] Clear graph history
+- [x] Already downloaded
+- [x] Core not found
+- [x] Invalid login
+- [x] Access locked
+- [x] Connection denied
+- [x] Invalid host
+- [x] SSH failed
+- [x] Another instance
+- [x] Windows associations
+- [x] Up to date
+- [x] Version check failed
+- [x] Server lookup error (inside the window to add a server)
+- [x] No history log
+- [x] Screenshot not saved
+- [x] Web browser not opened
+- [x] Question and message of the SSH server
 
 ## Housekeeping
 

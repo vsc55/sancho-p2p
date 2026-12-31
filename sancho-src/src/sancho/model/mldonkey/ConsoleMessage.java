@@ -1,12 +1,17 @@
 package sancho.model.mldonkey;
 
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.utility.MessageBuffer;
+import sancho.utility.HttpsDownload;
 import sancho.utility.MyObservable;
 import sancho.utility.SwissArmy;
 import sancho.view.utility.SResources;
+import sancho.view.utility.dialogs.HeaderDialog;
 
 public class ConsoleMessage extends MyObservable implements IObject {
    // The core repeats the console command and answers a refusal only with an English text, which most commands
@@ -15,6 +20,13 @@ public class ConsoleMessage extends MyObservable implements IObject {
       "^Eval command: (\\S+)[^\\n]*\\n\\s*(You are not allowed to [^\\r\\n]*)", Pattern.MULTILINE
    );
    private static final String REFUSED_TEXT = "You are not allowed to use this command";
+   // A new download with nobody to ask for sources: the trackers are https, or of another kind that the core can't use.
+   private static final Pattern NO_TRACKERS = Pattern.compile(
+      "^WARNING: download \\d+ \\((.*)\\): (all its|none of its) trackers [^\\r\\n]*\\. (It is private|It can only|DHT is off)", Pattern.MULTILINE
+   );
+   private static final Pattern REDIRECTED = Pattern.compile("^Failure: (http://\\S+) redirects to https: ", Pattern.MULTILINE | Pattern.CASE_INSENSITIVE);
+   // The core repeats its last texts in each connection.
+   private static final Set<String> SHOWN_NOTICES = Collections.synchronizedSet(new HashSet<>());
    private final int MAX_SIZE = 262136;
    private StringBuffer message = new StringBuffer();
 
@@ -45,6 +57,25 @@ public class ConsoleMessage extends MyObservable implements IObject {
       }
 
       this.showRefusedCommand(chunk);
+      this.showNoTrackers(chunk);
+      Matcher redirected = REDIRECTED.matcher(chunk);
+      if (redirected.find()) {
+         HttpsDownload.onRedirected(redirected.group(1));
+      }
+   }
+
+   private void showNoTrackers(String chunk) {
+      Matcher matcher = NO_TRACKERS.matcher(chunk);
+      while (matcher.find()) {
+         if (!SHOWN_NOTICES.add(matcher.group())) {
+            continue;
+         }
+
+         String reasonKey = matcher.group(2).startsWith("all") ? "sl.trackers.https" : "sl.trackers.none";
+         String outcome = matcher.group(3);
+         String outcomeKey = outcome.startsWith("It is") ? "sl.trackers.private" : outcome.startsWith("It can") ? "sl.trackers.onlyDHT" : "sl.trackers.noDHT";
+         Sancho.showNotice(HeaderDialog.format(reasonKey, matcher.group(1)) + ". " + SResources.getString(outcomeKey));
+      }
    }
 
    // Buttons such as "Reshare directories" send console commands, and their user may never open the console.

@@ -2,20 +2,15 @@ package sancho.view.mainWindow;
 
 import java.io.File;
 import java.util.List;
-import org.eclipse.jface.dialogs.Dialog;
-import org.eclipse.jface.dialogs.InputDialog;
+import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.MenuAdapter;
 import org.eclipse.swt.events.MenuEvent;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.ImageLoader;
 import org.eclipse.swt.graphics.Rectangle;
-import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
@@ -24,9 +19,8 @@ import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.MenuItem;
-import org.eclipse.swt.widgets.MessageBox;
-import org.eclipse.swt.widgets.Scale;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Spinner;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.AccountCollection;
 import sancho.utility.SwissArmy;
@@ -36,16 +30,18 @@ import sancho.view.accounts.AccountsDialog;
 import sancho.view.downloadComplete.DownloadCompleteShell;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.AbstractTab;
-import sancho.view.utility.CSpinner;
 import sancho.view.utility.SResources;
 import sancho.view.utility.VersionChecker;
 import sancho.view.utility.WebLauncher;
-import sancho.view.utility.WidgetFactory;
 import sancho.view.utility.dialogs.AboutDialog;
+import sancho.view.utility.dialogs.ConfirmDialog;
 import sancho.view.utility.dialogs.CoreVerbosityDialog;
 import sancho.view.utility.dialogs.DebugDialog;
-import sancho.view.utility.setupWizard.SetupWizard;
-import sancho.view.utility.setupWizard.SetupWizardDialog;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.HeaderDialog;
+import sancho.view.utility.dialogs.NoticeDialog;
+import sancho.view.utility.dialogs.TextDialog;
+import sancho.view.utility.setupWizard.ConnectionsDialog;
 
 public class MenuBar implements Runnable {
    private MainWindow mainWindow;
@@ -99,10 +95,7 @@ public class MenuBar implements Runnable {
          }
       } catch (Exception exception) {
          // Don't let a failed save (e.g. a non-writable target path) disappear silently.
-         MessageBox box = new MessageBox(this.shell, SWT.ICON_ERROR | SWT.OK);
-         box.setText(VersionInfo.getName());
-         box.setMessage(SResources.getString("l.saveFailed") + " " + exception);
-         box.open();
+         NoticeDialog.openProblem(this.shell, SResources.getString("dlg.notSaved.heading"), "", exception.getMessage());
       } finally {
          // The window-sized Image was never disposed (neither on save nor on
          // cancel), leaking a large native bitmap on every screenshot.
@@ -138,16 +131,17 @@ public class MenuBar implements Runnable {
             if (Sancho.getCoreFactory().isConnected()) {
                MenuBar.this.createMenuItem(fileMenu, "&" + SResources.getString("menu.file.inputLink"), "tab.transfers.buttonSmall", new Listener() {
                   public void handleEvent(Event event) {
-                     InputDialog dialog = new InputDialog(
-                        MenuBar.this.mainWindow.getShell(),
-                        SResources.getString("menu.file.inputLink"),
-                        SResources.getString("menu.file.inputLink"),
-                        "",
-                        null
-                     );
-                     dialog.open();
-                     String link = dialog.getValue();
-                     if (link != null && !link.equals("") && Sancho.getCore() != null) {
+                     String link = new TextDialog(
+                           MenuBar.this.mainWindow.getShell(),
+                           DialogIcon.LINK,
+                           SResources.getString("menu.file.inputLink"),
+                           SResources.getString("dlg.link.header"),
+                           "dlg.link",
+                           "",
+                           "b.download"
+                        )
+                        .ask();
+                     if (link != null && Sancho.getCore() != null) {
                         SwissArmy.sendLink(Sancho.getCore(), link);
                      }
                   }
@@ -164,9 +158,14 @@ public class MenuBar implements Runnable {
             if (Sancho.getCoreFactory().isConnected() && Sancho.getCoreConsole() == null) {
                MenuBar.this.createMenuItem(fileMenu, "&" + SResources.getString("menu.file.killCore"), "nuke", new Listener() {
                   public void handleEvent(Event event) {
-                     MessageBox box = new MessageBox(MenuBar.this.shell, 196);
-                     box.setMessage(SResources.getString("mi.areYouSure"));
-                     if (box.open() == 64 && MenuBar.this.mainWindow.getCore() != null) {
+                     ConfirmDialog dialog = new ConfirmDialog(
+                        MenuBar.this.shell,
+                        DialogIcon.POWER,
+                        SResources.getString("dlg.killCore.question"),
+                        Sancho.getCoreFactory().getDescription(),
+                        "menu.file.killCore"
+                     );
+                     if (dialog.withText(SResources.getString("dlg.killCore.text")).ask() && MenuBar.this.mainWindow.getCore() != null) {
                         Sancho.send((short)3);
                      }
                   }
@@ -270,9 +269,9 @@ public class MenuBar implements Runnable {
          public void handleEvent(Event event) {
             File logFile = new File(VersionInfo.getDownloadLogFile());
             if (!logFile.exists()) {
-               MessageBox box = new MessageBox(MenuBar.this.shell, 34);
-               box.setMessage(SResources.getString("l.noCompleteDownloads") + "\n" + VersionInfo.getDownloadLogFile());
-               box.open();
+               NoticeDialog.open(
+                  MenuBar.this.shell, DialogIcon.CLOCK, SResources.getString("dlg.noHistory.heading"), SResources.getString("dlg.noHistory.info"), ""
+               );
             } else {
                new DownloadCompleteShell(MenuBar.this.mainWindow.getShell()).open();
             }
@@ -338,9 +337,11 @@ public class MenuBar implements Runnable {
       });
       this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.tools.hostManager"), "cabinet", new Listener() {
          public void handleEvent(Event event) {
-            SetupWizardDialog dialog = new SetupWizardDialog(MenuBar.this.mainWindow.getShell(), new SetupWizard());
-            dialog.create();
-            dialog.open();
+            ConnectionsDialog dialog = new ConnectionsDialog(MenuBar.this.mainWindow.getShell(), Sancho.getCoreFactory().getHostIndex(), true);
+            if (dialog.open() == ConnectionsDialog.OK) {
+               Sancho.getCoreFactory().disconnect();
+               Sancho.getCoreFactory().reconnect(dialog.getSelectedIndex());
+            }
          }
       });
       this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.tools.preferences"), "preferences", new Listener() {
@@ -409,54 +410,26 @@ public class MenuBar implements Runnable {
 
    // The "Custom" transparency dialog: a 0..255 alpha slider that updates the main shell
    // live as it moves.
-   private static class AlphaInputDialog extends Dialog {
-      CSpinner spinner;
-      Button okButton;
-      Shell mainShell;
+   private static class AlphaInputDialog extends HeaderDialog {
+      private static final int MAX_ALPHA = 255;
+      private final Shell mainShell;
 
       public AlphaInputDialog(Shell shell) {
-         super(shell);
+         super(shell, SResources.getString("menu.tools.transparency"));
          this.mainShell = shell;
       }
 
-      protected void configureShell(Shell shell) {
-         super.configureShell(shell);
-         shell.setImage(VersionInfo.getProgramIcon());
-         shell.setText(String.valueOf(this.mainShell.getAlpha() & 0xFF));
-      }
-
       protected void createButtonsForButtonBar(Composite parent) {
-         this.okButton = this.createButton(parent, 0, SResources.getString("b.ok"), true);
-      }
-
-      protected Button getOkButton() {
-         return this.okButton;
+         this.createButton(parent, IDialogConstants.OK_ID, SResources.getString("b.close"), true);
       }
 
       protected Control createDialogArea(Composite parent) {
          Composite area = (Composite)super.createDialogArea(parent);
-         area.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 10, 5, false));
-         final Scale scale = new Scale(area, 256);
-         GridData gridData = new GridData(768);
-         gridData.widthHint = 300;
-         scale.setLayoutData(gridData);
-         scale.setMinimum(0);
-         scale.setMaximum(255);
-         scale.setIncrement(1);
-         scale.setPageIncrement(5);
-         scale.setSelection(this.mainShell.getAlpha() & 0xFF);
-         scale.addSelectionListener(new SelectionAdapter() {
-            public void widgetSelected(SelectionEvent event) {
-               int alpha = scale.getSelection();
-               AlphaInputDialog.this.mainShell.setAlpha(alpha);
-               AlphaInputDialog.this.getShell().setText(String.valueOf(alpha));
-            }
-         });
+         Spinner[] spinner = new Spinner[1];
+         spinner[0] = this.createScale(
+            area, 0, MAX_ALPHA, 0, MAX_ALPHA, this.mainShell.getAlpha() & 0xFF, () -> this.mainShell.setAlpha(spinner[0].getSelection())
+         );
          return area;
-      }
-
-      protected void buttonPressed(int buttonId) {
-         super.buttonPressed(buttonId);
       }
    }
 

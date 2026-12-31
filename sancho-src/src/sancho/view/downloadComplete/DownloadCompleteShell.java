@@ -1,68 +1,61 @@
 package sancho.view.downloadComplete;
 
 import java.io.File;
-import org.eclipse.jface.dialogs.Dialog;
-import org.eclipse.jface.preference.PreferenceConverter;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.layout.FillLayout;
-import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
 import sancho.utility.VersionInfo;
-import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.SResources;
+import sancho.view.utility.dialogs.ConfirmDialog;
+import sancho.view.utility.dialogs.DetailDialog;
+import sancho.view.utility.dialogs.DialogIcon;
 
-public class DownloadCompleteShell extends Dialog {
+/** The history of the finished downloads. */
+public class DownloadCompleteShell extends DetailDialog {
+   private DownloadCompleteTableView tableView;
+   private Button deleteButton;
+
    public DownloadCompleteShell(Shell shell) {
-      super(shell);
-   }
-
-   protected void configureShell(Shell shell) {
-      super.configureShell(shell);
-      shell.setImage(VersionInfo.getProgramIcon());
-      shell.setText(SResources.getString("l.downloadCompleteTitle"));
-   }
-
-   protected void constrainShellSize() {
-      super.constrainShellSize();
-      this.getShell().setBounds(PreferenceLoader.loadRectangle("downloadHistoryWindowBounds"));
-   }
-
-   public int getShellStyle() {
-      return super.getShellStyle() | 16;
-   }
-
-   protected void createButtonsForButtonBar(Composite composite) {
-      ((GridLayout)composite.getLayout()).numColumns++;
-      final Button button = new Button(composite, 0);
-      button.setText(SResources.getString("b.deleteLogFile"));
-      button.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            File logFile = new File(VersionInfo.getDownloadLogFile());
-            logFile.delete();
-            button.setEnabled(false);
-         }
-      });
-      this.createButton(composite, 0, SResources.getString("b.ok"), true);
+      super(shell, SResources.getString("menu.tools.downloadHistory"), 820, true);
+      this.setHeader(DialogIcon.CLOCK, SResources.getString("menu.tools.downloadHistory"), "");
+      this.rememberBounds("downloadHistoryWindowBounds");
    }
 
    protected Control createDialogArea(Composite parent) {
       Composite composite = (Composite)super.createDialogArea(parent);
-      composite.setLayout(new FillLayout());
-      new DownloadCompleteViewFrame(composite, "l.downloadCompleteTitle", "tab.transfers.buttonSmall", null);
+      DownloadCompleteViewFrame viewFrame = new DownloadCompleteViewFrame(
+         createTableArea(composite, 300), "l.downloadCompleteTitle", "tab.transfers.buttonSmall", null
+      );
+      this.tableView = (DownloadCompleteTableView)viewFrame.getGView();
       return composite;
    }
 
-   protected void buttonPressed(int buttonId) {
-      super.buttonPressed(buttonId);
+   protected void createButtonBarStart(Composite row) {
+      this.deleteButton = this.createStartButton(row, "dlg.history.delete", this::deleteHistory);
+      this.updateCount();
    }
 
-   public boolean close() {
-      PreferenceConverter.setValue(PreferenceLoader.getPreferenceStore(), "downloadHistoryWindowBounds", this.getShell().getBounds());
-      PreferenceLoader.saveStore();
-      return super.close();
+   private void updateCount() {
+      int count = this.tableView.getHistoryCount();
+      this.setSubheading(format("dlg.history.count", String.valueOf(count)));
+      this.deleteButton.setEnabled(count > 0);
+   }
+
+   private void deleteHistory() {
+      ConfirmDialog dialog = new ConfirmDialog(
+         this.getShell(), DialogIcon.DELETE, SResources.getString("dlg.history.question"), SResources.getString("dlg.history.consequence"), "b.delete"
+      );
+      if (dialog.ask()) {
+         File logFile = new File(VersionInfo.getDownloadLogFile());
+         if (logFile.delete() || !logFile.exists()) {
+            this.tableView.clear();
+            this.updateCount();
+            this.getButton(IDialogConstants.CANCEL_ID).setFocus();
+         } else {
+            this.setSubheading(format("dlg.history.notDeleted", logFile.getPath()));
+         }
+      }
    }
 }

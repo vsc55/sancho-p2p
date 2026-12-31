@@ -2,7 +2,6 @@ package sancho.view.server;
 
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IMenuManager;
-import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.jface.viewers.DoubleClickEvent;
 import org.eclipse.jface.viewers.IDoubleClickListener;
 import org.eclipse.jface.viewers.IStructuredSelection;
@@ -14,6 +13,8 @@ import sancho.model.mldonkey.enums.EnumHostState;
 import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.view.MainWindow;
 import sancho.view.server.users.ServerUsersTableView;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.TextDialog;
 import sancho.view.utility.SResources;
 import sancho.view.viewer.table.GTableMenuListener;
 
@@ -95,15 +96,21 @@ public class ServerTableMenuListener extends GTableMenuListener implements IDoub
    private void renameSelectedServers() {
       for (int i = 0; i < this.selectedObjects.size(); i++) {
          Server server = (Server)this.selectedObjects.get(i);
-         InputDialog dialog = new InputDialog(this.gView.getShell(), SResources.getString("m.d.rename"), SResources.getString("m.d.rename"), server.getName(), null);
-         if (dialog.open() != 0) {
+         String name = new TextDialog(
+               this.gView.getShell(),
+               DialogIcon.PENCIL,
+               SResources.getString("dlg.renameServer.heading"),
+               server.getAddr() + ":" + server.getPort(),
+               "ac.newName",
+               server.getName(),
+               "b.rename"
+            )
+            .ask();
+         if (name == null) {
             break;
          }
 
-         String name = dialog.getValue();
-         if (!name.equals("")) {
-            server.rename(name);
-         }
+         server.rename(name);
       }
    }
 

@@ -8,14 +8,16 @@ import com.jcraft.jsch.ProxySOCKS5;
 import com.jcraft.jsch.Session;
 import com.jcraft.jsch.UserInfo;
 import java.io.File;
-import java.io.PrintWriter;
-import java.io.StringWriter;
 import org.eclipse.swt.widgets.Display;
 import sancho.utility.SwissArmy;
 import sancho.utility.VersionInfo;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.SResources;
 import sancho.view.utility.Splash;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.HeaderDialog;
+import sancho.view.utility.dialogs.NoticeDialog;
+import sancho.view.utility.dialogs.QuestionDialog;
 
 public class SSHCoreFactory extends CoreFactory {
    private JSch jsch;
@@ -84,7 +86,8 @@ public class SSHCoreFactory extends CoreFactory {
             this.addProxy(this.session);
             this.session.setPassword(this.ssh_pass);
             this.session.setUserInfo(new SSHUserInfo());
-            this.session.connect();
+            // Without a limit, a server that accepts the connection and says nothing would leave Sancho waiting for ever.
+            this.session.connect(PreferenceLoader.loadInt("connectionTimeout") * 1000);
             this.session.setPortForwardingL(this.ssh_lport, this.ssh_rhost, this.ssh_rport);
             if (this.ssh_fwd_p) {
                this.session.setPortForwardingL(this.ssh_plport, this.ssh_rhost, this.ssh_prport);
@@ -92,15 +95,18 @@ public class SSHCoreFactory extends CoreFactory {
 
             return 0;
          } catch (Exception exception) {
-            StringWriter stackTrace = new StringWriter();
-            exception.printStackTrace(new PrintWriter(stackTrace, true));
+            exception.printStackTrace();
             return this.autoReconnecting
                ? 2
-               : this.errorHandling(
-                  SResources.getString("core.sshFailedTitle"), SResources.getString("core.sshFailedText") + "\n" + exception + "\n---\n" + stackTrace.toString()
-               );
+               : this.onUnreachable("dlg.noTunnel.heading", this.ssh_host + ":" + this.ssh_port, getReason(exception));
          }
       }
+   }
+
+   // JSch puts the name of the Java class before the message of the cause.
+   private static String getReason(Exception exception) {
+      Throwable cause = exception.getCause();
+      return cause != null && cause.getMessage() != null ? cause.getMessage() : exception.getMessage();
    }
 
    private void addProxy(Session session) {
@@ -198,6 +204,10 @@ public class SSHCoreFactory extends CoreFactory {
    private class SSHUserInfo implements UserInfo {
       String passwd;
 
+      private String getAddress() {
+         return SSHCoreFactory.this.ssh_host + ":" + SSHCoreFactory.this.ssh_port;
+      }
+
       public String getPassphrase() {
          return this.passwd;
       }
@@ -207,7 +217,7 @@ public class SSHCoreFactory extends CoreFactory {
       }
 
       public boolean promptPassphrase(String message) {
-         String entered = SSHCoreFactory.this.askForPassword("/SSH", message);
+         String entered = SSHCoreFactory.this.askForPassword(SResources.getString("dlg.password.ssh"), message);
          SSHCoreFactory.this.sResult = null;
          if (entered == null) {
             return false;
@@ -218,7 +228,7 @@ public class SSHCoreFactory extends CoreFactory {
       }
 
       public boolean promptPassword(String message) {
-         String entered = SSHCoreFactory.this.askForPassword("/SSH", message);
+         String entered = SSHCoreFactory.this.askForPassword(SResources.getString("dlg.password.ssh"), message);
          SSHCoreFactory.this.sResult = null;
          if (entered == null) {
             return false;
@@ -229,14 +239,25 @@ public class SSHCoreFactory extends CoreFactory {
       }
 
       public boolean promptYesNo(String message) {
-         return SSHCoreFactory.this.createYesNoBox(VersionInfo.getName() + "/SSH", message);
+         boolean[] accepted = new boolean[1];
+         SSHCoreFactory.this.display.syncExec(() -> {
+            Splash.setVisible(false);
+            // A key that is not the one of the last time can be another computer in the middle.
+            HeaderDialog.Tone tone = message.contains("HAS CHANGED") ? HeaderDialog.Tone.DANGER : HeaderDialog.Tone.WARNING;
+            accepted[0] = new QuestionDialog(null, tone, DialogIcon.SHIELD, SResources.getString("dlg.ssh.question"), this.getAddress(), SResources.getString("b.yes"))
+               .withText(message)
+               .withCancel("b.no")
+               .ask();
+            Splash.setVisible(true);
+         });
+         return accepted[0];
       }
 
       public void showMessage(final String message) {
          SSHCoreFactory.this.display.syncExec(new Runnable() {
             public void run() {
                Splash.setVisible(false);
-               CoreFactory.openInformation(null, VersionInfo.getName() + "/SSH", message);
+               NoticeDialog.open(null, DialogIcon.INFO, SResources.getString("dlg.ssh.message"), SSHUserInfo.this.getAddress(), message);
                Splash.setVisible(true);
             }
          });

@@ -14,7 +14,30 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 - **Edit profile.** Users who are not administrators have this entry in the Tools menu instead of *Users and
   groups*, to change their own mail and password. It also shows their groups, default group, folder and
-  limit of downloads, which only an administrator changes from Sancho.
+  limit of downloads, which only an administrator can change.
+- **Members of a group.** The window to edit a group has the list of users, to choose who belongs to it
+  without opening each user. It also works with the group `mldonkey`. It warns if a user is left without a
+  default group, or if you would stop being an administrator.
+- **Details of any shared file.** *File details*, in the menu of the Shares tab, was only there for the ones
+  with several files inside. It now shows the size, uploads, requests, format and hashes of any of them, and
+  has a button to copy the ed2k link.
+- **Who is downloading a shared file.** Its details have a tab with the users who are downloading it now. The
+  list, the uploads and the requests are updated every 5 seconds while the window is open.
+- **Download from the details.** The details of a search result and the files of a client have a *Download*
+  button.
+- **Rename and delete bandwidth options.** The window of the bandwidth has the buttons for it. The three that
+  come with Sancho cannot be deleted.
+- **Copy in the *Debug* window.** Copies the whole text.
+- **Notice of the torrents without useful trackers.** The core only uses `http` and `udp` trackers. If it says
+  that a new torrent has none, the status bar shows it, with the name and if it can still find sources.
+- **`server.met` from an `https://` address.** Sancho downloads the list and sends the servers to the core. It is
+  only once: with an `http://` address the core keeps it and updates the list by itself.
+- **Certificates that are not valid.** When an `https://` site has one, for example a server of your own network
+  that signs its own, Sancho shows the certificate and you can allow the site, as in a web browser. It asks again
+  if the certificate changes. The new page *https certificates* of the preferences has the list of allowed sites,
+  and an option to accept any certificate.
+- **Connect from the host manager.** *Connect* saves the connections and goes to the selected one. Before, the
+  window could only save them, and then you had to use the File menu.
 
 ### Changed
 
@@ -25,12 +48,92 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   can list or add them, and the uploads (at the bottom of Transfers) only to users who can see them, so for
   the others both were always empty. They are now hidden, and come back if the user gets the permission.
   This needs a core with GUI protocol 44; with older ones they stay.
+- **New look for the windows of users and groups, for the ones that ask for a value** (rename, add a
+  server or a friend, share a folder, priority, password of the core...), **for the ones with
+  details, for the ones of the Tools and Help menus** (bandwidth, columns, colours, core log, link
+  extractor, history, about...) **and for the first start, the host manager and the preferences.** They
+  have a header that says what the window is for, and the button says what it does (*Add*, *Save*,
+  *Delete*...) instead of *Ok*. In most of them, *Save* is only enabled when something changes. In the windows
+  that delete something, the Enter key cancels.
+- **Questions and notices.** They have the same look, and their buttons say what they do instead of *Yes* and *No*.
+  To cancel several downloads, the question has the list of them. The one to kill the core says what happens.
+- **When Sancho cannot connect.** The notice says why, with the address, and has *Try again*, *Change connection...*
+  and *Quit*. Before, *Yes* always opened the list of connections. With a wrong password, *Try again* asks for
+  another one. While the access is locked, the time that is left goes down, and *Try again* is enabled at the end.
+  If you cancel the list of connections, Sancho goes back to the notice instead of closing.
+- **They check what you type.** The windows for an address say how it has to start, and when a server is not
+  found or the destination folder does not exist, the window stays open to correct it.
+- **Details of a download, in tabs.** The information, the names of the file, the comments and the files inside
+  each have their own tab, and the window can be resized. The values can still be copied with the right button.
+  *Rename* is only enabled with a different name.
+- **Deleting the history asks first.** Both the download history and the graph history.
+- **Graph history.** Two bars for each hour, average and maximum, with the time of the clock. It opens at the
+  last hours.
+- **Host manager.** What you type is of the selected connection, without having to save it before you choose
+  another one. The connections are at the left, and the SSH tunnel has its own tab, so the window is always
+  small. Sancho warns you if the host and the port do not go through the tunnel. After an error, the window
+  opens with the connection that failed, not with the default one.
+- **Preferences.** The options are in groups with a title, with shorter texts. The longest tabs, such as
+  *Downloads*, have a row of buttons below the tabs for their sections. The options that need more explanation
+  have an **i** next to their name, which shows help with examples. The language is chosen by its name. The pages
+  of the core are together, below *Core*. Only what you change is saved, so an option of the core that another
+  person changed at the same time is not lost. The mouse wheel moves the page and never changes a value.
+- **Options of the core that need a restart.** They have a `*` in the preferences. When you save one, Sancho says
+  that the core does not use it until it restarts, and the option stays marked until then. An option that the core
+  refused is not in the notice.
+- **Options that the core refuses.** The preferences have a notice with them, and the previous value comes back.
+  Before, only the status bar said it. If the core says that a port is already in use, belongs to another option or is
+  not valid, Sancho says it too, also when you turn on a network.
+- **Networks that the core does not have.** A core can be built without some networks, and its options to turn
+  them on do nothing. They are now off and disabled in the preferences, with the reason, also if the core has
+  them saved as on. The ones of Overnet, Kademlia and the eDonkey servers say that they are part of Donkey or
+  what they do.
+- **Pages for Overnet and Kademlia.** They are below *Donkey*, with a core that sends their options, such as the
+  port. The cores up to now do not send them.
+- **Error report.** Sancho no longer adds the folder of its settings or the SSH server to the text, because the
+  report is public. The same button copies it and opens the form.
+
+### Removed
+
+- **Options that did nothing.** The folder of the Internet Explorer favorites never had an effect. The program of
+  the web browser is now only shown on Linux, because Windows and macOS always use the one of the system.
 
 ### Fixed
 
+- **Ports that changed by chance.** *Restore defaults* put another port in some options of the core, because their
+  default value is a random one each time that it starts. It no longer touches them: the ports of Donkey, Overnet
+  and Kademlia, and the one of the DHT of BitTorrent.
+- **SSH tunnel without an answer.** If the server accepted the connection and did not answer, Sancho waited for ever
+  without a window. It now uses the limit of *Wait for the core*.
+- **Check for a new version.** Sancho said that there was a new version when the published one was older than yours.
+- **A core of this computer, in the first start.** Sancho did not start the program that you chose until the next
+  time that you opened it, so the first connection failed.
+- **Changes kept after *Cancel* in the preferences.** The language, the double click on a file and the preview
+  programs were changed at once, even if you cancelled.
+- **Filter of the options of the core.** What you had changed was lost when the filter hid it.
+- **Priority of several downloads.** With an amount to add for each file, the priority could go beyond the
+  limit of 255.
 - **Buttons that did nothing without permission.** Some buttons, such as *Reshare directories* in the
   Shares tab, send a console command. If the core refused it, only the console said so. The status bar now
   shows it too.
+- **MP3 tags.** The window to edit them was always in English. A file without a genre keeps it that way when
+  you save, and a genre that is not in the list can no longer be typed, because it was lost.
+- **`https://` addresses of `.torrent` files.** The core cannot use them, so nothing happened. Sancho now
+  downloads the file and sends it to the core, from any place where you can put a link. It says so in the status
+  bar if it cannot, or if the address is not of a torrent. The same happens with an `http://` address that leads
+  to an `https://` one, if the core says it.
+- **Link extractor.** It did not work with the pages that start with `https://` or that lead to one, and it did
+  not find the torrents with that kind of address.
+- **Files saved out of the folder.** When bringing a file from the core to this computer, a name with `..` could
+  save it out of the chosen folder. Those parts of the name are now left out. On Windows, a name with characters
+  that are not allowed, such as `:`, no longer fails.
+- **Password on the screen.** If a download from the web interface of the core failed, the message had the
+  address with the password in it.
+- **Core log.** Saving the window removed the words that it did not know from the setting of the core.
+- **Default columns.** The *Default* button also showed the columns that are hidden by default.
+- **"&" in the details.** A name or a comment with this sign was shown without it.
+- **Connection lost with a row selected in Shares.** It gave an error, and the tabs after it and the status
+  bar did not notice that there was no connection.
 - **Negative "Remaining".** If the core reports more downloaded data than the size of the file, the
   Remaining column and the file details show 0 instead of a negative number.
 

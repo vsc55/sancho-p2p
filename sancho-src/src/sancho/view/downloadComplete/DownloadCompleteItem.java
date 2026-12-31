@@ -1,8 +1,12 @@
 package sancho.view.downloadComplete;
 
-import java.util.Date;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import sancho.model.mldonkey.IObject_UID;
 import sancho.utility.SwissArmy;
+import sancho.view.utility.SResources;
 
 public class DownloadCompleteItem implements IObject_UID {
    long dateLong;
@@ -61,7 +65,9 @@ public class DownloadCompleteItem implements IObject_UID {
 
          try {
             this.dateLong = Long.parseLong(dateToken);
-            this.dateString = new Date(this.dateLong).toString();
+            this.dateString = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+               .withLocale(SResources.getLocale())
+               .format(Instant.ofEpochMilli(this.dateLong).atZone(ZoneId.systemDefault()));
          } catch (Exception exception) {
          }
 

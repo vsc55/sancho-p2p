@@ -5,7 +5,6 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import java.util.ArrayList;
 import java.util.List;
-import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.StyleRange;
 import org.eclipse.swt.custom.StyledText;
@@ -21,16 +20,17 @@ import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Cursor;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.MenuItem;
-import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import sancho.core.Sancho;
 import sancho.view.MainWindow;
 import sancho.view.preferences.PreferenceLoader;
+import sancho.view.utility.dialogs.HeaderDialog;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WebLauncher;
 import sancho.view.utility.WidgetFactory;
@@ -41,12 +41,13 @@ public class Console {
    // "CommandCloseSocket" only means that the user typed a command to close the connection.
    private static final Pattern ERROR_LINE = Pattern.compile(
       "^(?!from_gui: exception .*CommandCloseSocket)(?:You are not allowed to |Failure: |Error:? |Exception |from_gui: exception "
-         + "|Unable to match URL : |No such command |Bad number of |No file number |Too many failed logins, try again in "
+         + "|Unable to match URL : |Unable to download : |Unknown URL protocol |url not added to web_infos: |https addresses are not supported"
+         + "|.* not downloaded: |requesting web_infos .*\\(no: |No such command |Bad number of |No file number |Too many failed logins, try again in "
          + "|Option .* does not exist|.* paused, exception ).*$",
       Pattern.MULTILINE
    );
    private static final Pattern WARNING_LINE = Pattern.compile(
-      "^(?!.* has enough space again)(?:WARNING: |SECURITY WARNING: |(?:Temp|Base|Logfile) directory is full|DNS resolution does not work).*$",
+      "^(?!.* has enough space again)(?:WARNING: |SECURITY WARNING: |(?:Temp|Base|Logfile) directory is full|DNS resolution does not work|tracker added, but only ).*$",
       Pattern.MULTILINE
    );
    protected List commandHistory = new ArrayList();
@@ -429,50 +430,34 @@ public class Console {
    }
 
    // Modal dialog that incrementally searches the console output text.
-   private class FindDialog extends Dialog {
+   private class FindDialog extends HeaderDialog {
       Text text;
       Label infoLabel;
       String lastFind;
       int lastPos;
 
       public FindDialog() {
-         super(infoDisplay.getShell());
+         super(infoDisplay.getShell(), SResources.getString("l.find"));
          this.lastFind = "";
       }
 
-      protected void configureShell(Shell shell) {
-         super.configureShell(shell);
-         shell.setImage(SResources.getImage("refine"));
-         shell.setText(SResources.getString("l.find"));
-      }
-
-      protected void createButtonsForButtonBar(Composite parent) {
-         this.createButton(parent, 0, SResources.getString("l.find"), true);
-         this.createButton(parent, 1, SResources.getString("b.cancel"), false);
+      // Its only button is next to the text, and Escape closes the window.
+      protected Control createButtonBar(Composite parent) {
+         return null;
       }
 
       protected Control createDialogArea(Composite parent) {
          Composite composite = (Composite)super.createDialogArea(parent);
-         composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 10, 5, false));
-         Label label = new Label(composite, 0);
-         label.setText(SResources.getString("l.find") + ": ");
-         label.setLayoutData(new GridData(32));
-         this.text = new Text(composite, 2052);
-         this.text.setLayoutData(new GridData(768));
-         // Enter in the find field triggers the next search.
-         this.text.addKeyListener(new KeyAdapter() {
-            public void keyPressed(KeyEvent event) {
-               switch (event.keyCode) {
-                  case 13:
-                  case 16777296:
-                     find();
-               }
-            }
-         });
-         this.infoLabel = new Label(composite, 0);
-         GridData gridData = new GridData(768);
-         gridData.horizontalSpan = 2;
-         this.infoLabel.setLayoutData(gridData);
+         this.text = new Text(composite, SWT.BORDER);
+         GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
+         gridData.widthHint = this.convertWidthInCharsToPixels(45);
+         this.text.setLayoutData(gridData);
+         Button nextButton = new Button(composite, SWT.PUSH);
+         nextButton.setText(SResources.getString("b.next"));
+         nextButton.addListener(SWT.Selection, event -> this.find());
+         this.getShell().setDefaultButton(nextButton);
+         this.infoLabel = this.createWrappedLabel(composite, "", 45, 2);
+         this.infoLabel.setForeground(Tone.WARNING.getColor(composite.getBackground()));
          return composite;
       }
 
@@ -496,14 +481,6 @@ public class Console {
             }
 
             this.text.setFocus();
-         }
-      }
-
-      protected void buttonPressed(int buttonId) {
-         if (buttonId == 0) {
-            this.find();
-         } else {
-            super.buttonPressed(buttonId);
          }
       }
    }

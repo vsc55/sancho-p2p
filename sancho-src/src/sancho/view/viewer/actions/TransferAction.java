@@ -1,22 +1,17 @@
 package sancho.view.viewer.actions;
 
+import java.io.File;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.dialogs.Dialog;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.DirectoryDialog;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import sancho.model.mldonkey.IPreview;
-import sancho.utility.VersionInfo;
 import sancho.view.preferences.PreferenceLoader;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.FormDialog;
 import sancho.view.utility.SResources;
 import sancho.view.utility.TransferDialog;
-import sancho.view.utility.WidgetFactory;
 
 public class TransferAction extends Action {
    IPreview[] iPreviewArray;
@@ -32,7 +27,7 @@ public class TransferAction extends Action {
    }
 
    public void run() {
-      PreviewDownloadDialog dialog = new PreviewDownloadDialog(this.shell);
+      DestinationDialog dialog = new DestinationDialog(this.shell, this.iPreviewArray);
       if (dialog.open() == 0) {
          String directory = dialog.getDirectory();
 
@@ -44,48 +39,39 @@ public class TransferAction extends Action {
    }
 
    // Dialog that prompts for the destination directory before starting downloads.
-   private static class PreviewDownloadDialog extends Dialog {
-      String directory;
-      Text text;
+   private static class DestinationDialog extends FormDialog {
+      private String directory;
+      private Text text;
 
-      public PreviewDownloadDialog(Shell shell) {
-         super(shell);
+      DestinationDialog(Shell shell, IPreview[] previews) {
+         super(shell, SResources.getString("td.title"));
+         String description = previews.length == 1 ? previews[0].getName() : format("ac.fileOwner.count", String.valueOf(previews.length));
+         this.setHeader(DialogIcon.FOLDER, SResources.getString("dlg.fetch.heading"), description);
       }
 
-      protected void configureShell(Shell shell) {
-         super.configureShell(shell);
-         shell.setImage(VersionInfo.getProgramIcon());
-         shell.setText(SResources.getString("td.title"));
+      protected String getAcceptText() {
+         return SResources.getString("b.fetch");
       }
 
-      protected void buttonPressed(int buttonId) {
+      protected void createFields(Composite composite) {
+         this.text = this.createFolderText(composite, "dlg.fetch.folder", PreferenceLoader.loadString("previewDownloadDirectory"));
+      }
+
+      protected String validate() {
+         String folder = this.text.getText();
+         if (folder.isEmpty()) {
+            return "";
+         } else {
+            return new File(folder).isDirectory() ? null : SResources.getString("dlg.folder.notFound");
+         }
+      }
+
+      protected void okPressed() {
          this.directory = this.text.getText();
-         super.buttonPressed(buttonId);
+         super.okPressed();
       }
 
-      protected Control createDialogArea(Composite parent) {
-         Composite composite = (Composite)super.createDialogArea(parent);
-         composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 5, 5, false));
-         this.text = new Text(composite, 2052);
-         this.text.setLayoutData(new GridData(768));
-         this.text.setText(PreferenceLoader.loadString("previewDownloadDirectory"));
-         Button button = new Button(composite, 0);
-         button.setText(SResources.getString("b.browse"));
-         button.setLayoutData(new GridData());
-         button.addSelectionListener(new SelectionAdapter() {
-            public void widgetSelected(SelectionEvent event) {
-               Shell shell = PreviewDownloadDialog.this.getShell();
-               DirectoryDialog directoryDialog = new DirectoryDialog(shell, 0);
-               String directory;
-               if ((directory = directoryDialog.open()) != null) {
-                  PreviewDownloadDialog.this.text.setText(directory);
-               }
-            }
-         });
-         return composite;
-      }
-
-      public String getDirectory() {
+      String getDirectory() {
          return this.directory;
       }
    }

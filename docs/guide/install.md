@@ -33,7 +33,7 @@ The packages install Sancho in `/opt/sancho`. Start it with `/opt/sancho/bin/san
 Install the new version over the old one. Your settings are kept.
 
 *Help → Check for new version* tells you if there is a newer one. To check automatically, turn on
-*Notify me when a new version is available* in *Tools → Preferences → sancho: Main → General*.
+*Tell me when there is a new version* in *Tools → Preferences → Sancho → General*.
 
 ## Where the settings are
 

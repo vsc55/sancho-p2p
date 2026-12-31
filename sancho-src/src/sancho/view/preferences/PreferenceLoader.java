@@ -232,23 +232,6 @@ public class PreferenceLoader {
       PreferenceConverter.setDefault(store, name, display.getSystemColor(colorId).getRGB());
    }
 
-   public static String[] getChunkStrings() {
-      return new String[]{
-         "clientCColor2",
-         "clientAColor0",
-         "clientAColor1",
-         "clientAColor2",
-         "fileCColor1",
-         "fileCColor2",
-         "fileCColor3",
-         "fileAColor0",
-         "fileIRGB",
-         "progress1",
-         "progress2",
-         "text"
-      };
-   }
-
    public static void setRGB(String name, RGB rgb) {
       if (preferenceStore != null) {
          PreferenceConverter.setValue(preferenceStore, name, rgb);
@@ -276,6 +259,8 @@ public class PreferenceLoader {
       store.setDefault("explorerExecutable", SWT.getPlatform().equals("win32") ? "explorer" : "");
       store.setDefault("explorerOpenFolder", "");
       store.setDefault("linkRipperShowAll", false);
+      store.setDefault("httpsTrustAll", false);
+      store.setDefault("httpsTrustedSites", "");
       store.setDefault("dlFileDoubleClick", 0);
       store.setDefault("dlPercentDecimals", 0);
       store.setDefault("dlRateDecimals", 1);
@@ -291,10 +276,7 @@ public class PreferenceLoader {
       store.setDefault("tableHilightSorted", false);
       store.setDefault("tableSortIndicator", true);   // was !"carbon" (removed SWT platform); always true now
       setDColor(store, display, "tableSortedColumnBGColor", 29);
-      PreferenceConverter.setDefault(store, "downloadHistoryWindowBounds", new Rectangle(0, 0, 500, 400));
-      PreferenceConverter.setDefault(store, "downloadCompleteWindowBounds", new Rectangle(0, 0, 320, 300));
       PreferenceConverter.setDefault(store, "windowBounds", new Rectangle(40, 40, 580, 420));
-      PreferenceConverter.setDefault(store, "graphHistoryWindowBounds", new Rectangle(40, 40, 580, 420));
       PreferenceConverter.setDefault(store, "dndBoxWindowBounds", new Rectangle(-1, 0, 0, 0));
       setDColor(store, display, "dndBackgroundColor", 22);
       setDColor(store, display, "dndForegroundColor", 2);
@@ -425,6 +407,8 @@ public class PreferenceLoader {
       store.setDefault("verboseNumbers", true);
       store.setDefault("pollUpStats", true);
       store.setDefault("pollUploaders", true);
+      store.setDefault("fileUploadersTableColumns", "BCDFGJ");
+      store.setDefault("fileUploadersTableColumnsOff", "AEHIKL");
       store.setDefault("pollPending", false);
       store.setDefault("pollDelay", 5);
       store.setDefault("requestFileInfoDelay", 300);

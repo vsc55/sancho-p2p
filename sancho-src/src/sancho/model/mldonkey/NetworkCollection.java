@@ -4,6 +4,7 @@ import sancho.core.ICore;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.model.mldonkey.utility.MessageBuffer;
+import sancho.model.mldonkey.utility.NetworkStatCollection;
 import gnu.trove.TObjectProcedure;
 import sancho.utility.SwissArmy;
 import sancho.view.utility.SResources;
@@ -83,12 +84,21 @@ public class NetworkCollection extends ACollection_Int implements ICollection {
       Network network = (Network)this.get(id);
       if (network != null) {
          network.readStats(buffer);
+         this.readUptime(network);
          int changeFlags = 0;
          changeFlags |= CHANGED_STATS;
          this.setChanged();
          this.notifyObservers(network, changeFlags);
       } else {
          Sancho.pDebug("readStats failed: " + id);
+      }
+   }
+
+   // BitTorrent counts from the start of the core, also if it is disabled. The first stats are the ones of the session.
+   private void readUptime(Network network) {
+      NetworkStatCollection[] stats = network.getEnumNetwork() == EnumNetwork.BT ? network.getNetworkStatCollection() : null;
+      if (stats != null && stats.length > 0 && stats[0] != null) {
+         this.core.getOptionCollection().setCoreUptime(stats[0].getUptime());
       }
    }
 

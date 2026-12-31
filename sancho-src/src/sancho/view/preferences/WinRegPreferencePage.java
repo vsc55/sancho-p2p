@@ -2,106 +2,66 @@ package sancho.view.preferences;
 
 import java.util.ArrayList;
 import java.util.List;
-import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.custom.ScrolledComposite;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
-import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
-import org.eclipse.swt.widgets.TabFolder;
+import org.eclipse.swt.widgets.Shell;
 import sancho.utility.VersionInfo;
 import sancho.view.utility.SResources;
-import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.NoticeDialog;
 
-public class WinRegPreferencePage extends CPreferencePage {
-   // Every association row across both tabs (protocols + file extensions), so the status
-   // labels can be refreshed together.
+class WinRegPreferencePage extends CPreferencePage {
+   // The protocols and the file extensions.
    private final List<AssocRow> rows = new ArrayList<>();
    // false -> write machine-wide (HKEY_CLASSES_ROOT, needs administrator); default true ->
    // write per-user under HKEY_CURRENT_USER\Software\Classes, which needs no elevation.
    private boolean perUser = true;
    private Display display;
+   private Shell shell;
+   private Button updateButton;
 
-   protected WinRegPreferencePage(String title) {
-      super(title);
+   WinRegPreferencePage() {
+      super(
+         DialogIcon.WINDOWS, SResources.getString("p.node.windowsRegistry"), SResources.getString("p.info.registry"), PreferenceLoader.getPreferenceStore()
+      );
    }
 
-   protected Control createContents(Composite parent) {
+   protected void createContents(Composite parent) {
       this.display = parent.getDisplay();
-      Composite container = new Composite(parent, 0);
-      container.setLayout(WidgetFactory.createGridLayout(1, 0, 0, 0, 0, false));
-      final Button allUsersCheck = new Button(container, SWT.CHECK);
+      this.shell = parent.getShell();
+      PreferenceTab tab = new PreferenceTab(this, parent);
+      tab.addCheck("checkAssociations", "p.r.general.checkAssociations");
+      tab.addGroup("l.protocols");
+      this.createRows(tab, false);
+      tab.addGroup("l.fileExtensions");
+      this.createRows(tab, true);
+      tab.addInfo("p.registerInfo");
+      tab.addGroup("p.group.registry");
+      Button allUsersCheck = new Button(tab.getContent(), SWT.CHECK);
       allUsersCheck.setText(SResources.getString("b.regAllUsers"));
-      allUsersCheck.setSelection(!this.perUser);
-      allUsersCheck.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            WinRegPreferencePage.this.perUser = !allUsersCheck.getSelection();
-         }
-      });
-      // Toggle for the startup check that offers to create missing associations. Persisted
-      // via the inherited performOk() (setupBooleanEditor registers it in editorList).
-      this.setupBooleanEditor("checkAssociations", "p.r.general.checkAssociations", container);
-      TabFolder tabFolder = new TabFolder(container, 128);
-      tabFolder.setLayoutData(new GridData(1808));
-      this.createProtocolTab(tabFolder);
-      this.createFileExtensionsTab(tabFolder);
+      allUsersCheck.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 3, 1));
+      allUsersCheck.addListener(SWT.Selection, event -> this.perUser = !allUsersCheck.getSelection());
+      this.updateButton = new Button(tab.getContent(), SWT.PUSH);
+      this.updateButton.setText(SResources.getString("b.updateRegistry"));
+      this.updateButton.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 3, 1));
+      this.updateButton.addListener(SWT.Selection, event -> this.updateRegistry());
+      this.updateButton.setEnabled(false);
+      tab.finish();
       // Show which associations already exist (and at what level) on the freshly built page.
       this.refreshStatus();
-      return container;
    }
 
-   protected void createProtocolTab(TabFolder tabFolder) {
-      Composite tab = this.createNewTab(tabFolder, "l.protocols");
-      tab.setLayout(WidgetFactory.createGridLayout(1, 5, 5, 5, 5, false));
-
+   private void createRows(PreferenceTab tab, boolean fileExtensions) {
       for (WinRegAssociations.AssocItem item : WinRegAssociations.allItems()) {
-         if (item.extension == null) {
-            this.rows.add(new AssocRow(item, tab));
+         if (item.extension != null == fileExtensions) {
+            this.rows.add(new AssocRow(item, tab, () -> this.updateButton.setEnabled(this.hasPendingChanges())));
          }
       }
-
-      this.createUpdateButton(tab);
-      Point size = tab.computeSize(-1, -1);
-      ((ScrolledComposite)tab.getParent()).setMinSize(size);
-      tab.layout();
-   }
-
-   protected void createFileExtensionsTab(TabFolder tabFolder) {
-      Composite tab = this.createNewTab(tabFolder, "l.fileExtensions");
-      tab.setLayout(WidgetFactory.createGridLayout(1, 5, 5, 5, 5, false));
-      this.createInformationLabel(tab, "p.registerInfo");
-
-      for (WinRegAssociations.AssocItem item : WinRegAssociations.allItems()) {
-         if (item.extension != null) {
-            this.rows.add(new AssocRow(item, tab));
-         }
-      }
-
-      this.createUpdateButton(tab);
-      Point size = tab.computeSize(-1, -1);
-      ((ScrolledComposite)tab.getParent()).setMinSize(size);
-      tab.layout();
-   }
-
-   private void createUpdateButton(Composite tab) {
-      Button updateButton = new Button(tab, 0);
-      updateButton.setLayoutData(new GridData(768));
-      updateButton.setText(SResources.getString("b.updateRegistry"));
-      updateButton.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            // Either tab's button applies all pending selections (both tabs), as before.
-            if (WinRegPreferencePage.this.hasPendingChanges()) {
-               WinRegPreferencePage.this.updateRegistry();
-            }
-         }
-      });
    }
 
    private boolean hasPendingChanges() {
@@ -118,7 +78,7 @@ public class WinRegPreferencePage extends CPreferencePage {
    // status labels so they reflect what the registry now contains.
    private void updateRegistry() {
       if (!WinRegAssociations.isWindows()) {
-         MessageDialog.openInformation(this.getShell(), VersionInfo.getName(), SResources.getString("l.regeditWin32Only"));
+         NoticeDialog.openProblem(this.shell, SResources.getString("dlg.registry.onlyWindows"), "", "");
          return;
       }
 
@@ -132,12 +92,10 @@ public class WinRegPreferencePage extends CPreferencePage {
          }
       }
 
-      if (WinRegAssociations.writeAndImport(actions, this.perUser)) {
-         MessageDialog.openInformation(this.getShell(), VersionInfo.getName(), SResources.getString("l.regUpdated"));
-      } else {
-         MessageDialog.openWarning(this.getShell(), VersionInfo.getName(), SResources.getString("l.regUpdateFailed"));
-      }
+      AssociationChecker.showResult(this.shell, WinRegAssociations.writeAndImport(actions, this.perUser));
 
+      this.rows.forEach(AssocRow::reset);
+      this.updateButton.setEnabled(false);
       this.refreshStatus();
    }
 
@@ -196,60 +154,43 @@ public class WinRegPreferencePage extends CPreferencePage {
       }
    }
 
-   // A three-way radio group (No change / Register / Unregister) for one association plus a
-   // status line showing its current registration. Bound to the AssocItem it acts on, so it
-   // works uniformly for URL protocols (ed2k://) and file extensions (.torrent).
-   static class AssocRow {
-      public static final int NO_CHANGE = 0;
-      public static final int REGISTER = 1;
-      public static final int UNREGISTER = 2;
+   // An association: what to do with it when the registry is updated, and how it is now.
+   private static class AssocRow {
+      static final int NO_CHANGE = 0;
+      static final int REGISTER = 1;
+      static final int UNREGISTER = 2;
       private final WinRegAssociations.AssocItem item;
-      private int selection;
-      private Label statusLabel;
+      private final Combo combo;
+      private final Label statusLabel;
 
-      public AssocRow(WinRegAssociations.AssocItem item, Composite parent) {
+      AssocRow(WinRegAssociations.AssocItem item, PreferenceTab tab, Runnable listener) {
          this.item = item;
-         this.selection = NO_CHANGE;
-         this.createContents(parent);
-      }
-
-      protected void createContents(Composite parent) {
-         Group group = new Group(parent, 16);
-         group.setLayoutData(new GridData(768));
-         group.setLayout(WidgetFactory.createGridLayout(1, 5, 5, 5, 5, false));
-         group.setText(this.item.label);
-         this.createButton(group, SResources.getString("b.noChange"), NO_CHANGE);
-         this.createButton(group, SResources.getString("b.registerLink"), REGISTER);
-         this.createButton(group, SResources.getString("b.unregisterLink"), UNREGISTER);
-         this.statusLabel = new Label(group, 0);
-         this.statusLabel.setLayoutData(new GridData(768));
+         new Label(tab.getContent(), SWT.NONE).setText(item.label);
+         this.combo = new Combo(tab.getContent(), SWT.READ_ONLY);
+         this.combo.setItems(SResources.getString("b.noChange"), SResources.getString("b.registerLink"), SResources.getString("b.unregisterLink"));
+         this.combo.addListener(SWT.Selection, event -> listener.run());
+         tab.ignoreWheel(this.combo);
+         this.statusLabel = new Label(tab.getContent(), SWT.NONE);
+         this.statusLabel.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
          this.statusLabel.setText(SResources.getString("l.assoc.checking"));
+         this.reset();
       }
 
-      private void createButton(Group group, String label, final int type) {
-         Button button = new Button(group, 16);
-         button.setLayoutData(new GridData(768));
-         button.setText(label);
-         button.setSelection(type == NO_CHANGE);
-         button.addSelectionListener(new SelectionAdapter() {
-            public void widgetSelected(SelectionEvent event) {
-               AssocRow.this.selection = type;
-            }
-         });
+      void reset() {
+         this.combo.select(NO_CHANGE);
       }
 
-      public void setStatus(WinRegAssociations.Level level) {
-         if (this.statusLabel != null && !this.statusLabel.isDisposed()) {
+      void setStatus(WinRegAssociations.Level level) {
+         if (!this.statusLabel.isDisposed()) {
             this.statusLabel.setText(statusText(level));
-            this.statusLabel.getParent().layout();
          }
       }
 
-      public int getSelection() {
-         return this.selection;
+      int getSelection() {
+         return this.combo.getSelectionIndex();
       }
 
-      public WinRegAssociations.AssocItem getItem() {
+      WinRegAssociations.AssocItem getItem() {
          return this.item;
       }
    }

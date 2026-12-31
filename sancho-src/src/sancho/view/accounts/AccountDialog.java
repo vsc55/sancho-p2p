@@ -2,6 +2,7 @@ package sancho.view.accounts;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Combo;
@@ -16,6 +17,8 @@ import sancho.model.mldonkey.Account;
 import sancho.model.mldonkey.AccountCollection;
 import sancho.model.mldonkey.AccountGroup;
 import sancho.view.utility.SResources;
+import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.dialogs.DialogIcon;
 
 /** Adds a user, or edits the data of one. The name and the password of an existing user have their own windows. */
 class AccountDialog extends AccountRequestDialog {
@@ -33,6 +36,15 @@ class AccountDialog extends AccountRequestDialog {
    AccountDialog(Shell shell, AccountCollection accounts, Account account) {
       super(shell, accounts, account == null ? SResources.getString("ac.addUser") : format("ac.editUser", account.getName()));
       this.account = account;
+      if (account == null) {
+         this.setHeader(DialogIcon.ADD_USER, SResources.getString("ac.addUser"), format("ac.addUser.header", getHost()));
+      } else {
+         this.setHeader(null, account.getName(), describe(account));
+      }
+   }
+
+   protected String getAcceptText() {
+      return SResources.getString(this.account == null ? "b.add" : "b.save");
    }
 
    protected void createFields(Composite composite) {
@@ -43,17 +55,26 @@ class AccountDialog extends AccountRequestDialog {
          this.repeatedText = this.createText(composite, "ac.repeatPassword", "", SWT.PASSWORD);
       }
 
-      this.createGroups(composite);
       this.mailText = this.createText(composite, "ac.mail", adding ? "" : this.account.getMail(), SWT.NONE);
+      this.mailText.setMessage(SResources.getString("ac.noMail"));
+      createLine(composite, 2);
+      this.createGroups(composite);
+      createLine(composite, 2);
       this.commitDirText = this.createText(composite, "ac.commitDir", adding ? "" : this.account.getCommitDir(), SWT.NONE);
+      this.commitDirText.setMessage(SResources.getString("ac.usualFolder"));
       this.commitDirText.setToolTipText(SResources.getString("ac.commitDir.tooltip"));
       this.createLabel(composite, "ac.maxDownloads");
-      this.maxDownloadsSpinner = new Spinner(composite, SWT.BORDER);
+      Composite limit = new Composite(composite, SWT.NONE);
+      limit.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 8, 0, false));
+      this.maxDownloadsSpinner = new Spinner(limit, SWT.BORDER);
       this.maxDownloadsSpinner.setMaximum(Integer.MAX_VALUE);
       this.maxDownloadsSpinner.setSelection(adding ? 0 : this.account.getMaxDownloads());
       GridData gridData = new GridData();
       gridData.widthHint = this.convertWidthInCharsToPixels(10);
       this.maxDownloadsSpinner.setLayoutData(gridData);
+      this.maxDownloadsSpinner.addListener(SWT.Modify, event -> this.changed());
+      Label hintLabel = this.createLabel(limit, "ac.maxDownloads.hint");
+      hintLabel.setForeground(mix(limit.getForeground(), limit.getBackground(), 65));
    }
 
    private void createGroups(Composite composite) {
@@ -76,6 +97,7 @@ class AccountDialog extends AccountRequestDialog {
       this.defaultGroupCombo = new Combo(composite, SWT.READ_ONLY);
       this.defaultGroupCombo.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
       this.fillDefaultGroups(this.account == null ? "" : this.account.getDefaultGroup());
+      this.defaultGroupCombo.addListener(SWT.Selection, event -> this.changed());
       this.groupTable.addListener(SWT.Selection, event -> {
          if (event.detail == SWT.CHECK) {
             String defaultGroup = this.getDefaultGroup();
@@ -117,13 +139,29 @@ class AccountDialog extends AccountRequestDialog {
 
    protected String validate() {
       if (this.account != null) {
-         return null;
+         return this.isUnchanged() ? "" : null;
+      } else if (this.nameText.getText().isEmpty()) {
+         return "";
       } else if (!AccountCollection.isValidName(this.nameText.getText())) {
          return SResources.getString("ac.error.5");
       }
 
       String taken = this.accounts.findTakenName(this.nameText.getText(), null);
       return taken != null ? format("ac.error.3", taken) : validatePasswords(this.passwordText, this.repeatedText);
+   }
+
+   protected String getWarning() {
+      List<String> checked = Arrays.asList(this.getCheckedGroups());
+      boolean losing = this.account != null && this.losesPermission(this.account, group -> group.isAdmin() && checked.contains(group.getName()));
+      return losing ? SResources.getString("ac.losePermission") : "";
+   }
+
+   private boolean isUnchanged() {
+      return Set.copyOf(Arrays.asList(this.getCheckedGroups())).equals(Set.copyOf(Arrays.asList(this.account.getGroups())))
+         && this.getDefaultGroup().equals(this.account.getDefaultGroup())
+         && this.mailText.getText().trim().equals(this.account.getMail())
+         && this.commitDirText.getText().trim().equals(this.account.getCommitDir())
+         && this.maxDownloadsSpinner.getSelection() == this.account.getMaxDownloads();
    }
 
    protected int sendRequest() {

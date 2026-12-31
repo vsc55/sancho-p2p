@@ -8,7 +8,7 @@ Most of the actions are in the menu that opens when you **right-click** a row.
 | Transfers | Downloads, where they come from, and who is downloading from you. That last part is hidden if the core does not let you see it |
 | Search | Searches and their results |
 | Servers | The servers the core knows, and their users |
-| Shares | The files you share. Hidden if the core does not let you list or add them |
+| Shares | The files you share, with their details in the right-click menu. Hidden if the core does not let you list or add them |
 | Console | The text console of the core |
 | Statistics | Speed graphs and numbers for each network |
 | Friends | Your friends, their files and private messages |
@@ -20,20 +20,39 @@ Most of the actions are in the menu that opens when you **right-click** a row.
 ![The list of downloads](../img/transfers.png)
 
 Right-click one or more downloads to pause, resume or cancel them, change their priority, rename them or
-see their details. If your core does not move the finished downloads to their final folder by itself,
-*Commit selected* does it.
+see their details. The details also have the other names of the file, its comments and the files inside
+it. If your core does not move the finished downloads to their final folder by itself, *Commit selected*
+does it.
 
-To choose the columns, right-click the title of the list (*Downloads*) and open *Column Selector*.
+To choose the columns, right-click the title of the list (*Downloads*) and open *Choose columns...*.
 
 ### Add a download
 
 - **From a link:** *File → Input link*, and paste an `ed2k`, `magnet` or `sig2dat` link, or the address of
-  a `.torrent` file. `sig2dat` links need a core with the Fasttrack network.
+  a `.torrent` file. `sig2dat` links need a core with the Fasttrack network. The core cannot use `https://`
+  addresses: Sancho downloads the `.torrent` file from this computer and sends it. Other files cannot be
+  downloaded from an `https://` address. If the certificate of the site is not valid, Sancho asks you
+  (see [Preferences](preferences.md#https-certificates)).
+
+If the status bar says that the core cannot use the trackers of a new torrent, it will have few sources or none:
+the core only uses `http` and `udp` trackers.
 - **From a file:** *File → Load .torrent files*, or `Ctrl+T`.
 - **From the web browser:** see [Links and .torrent files](links.md).
 - **From a search:** double-click a result.
 
-*Tools → Download history* lists the downloads that are already complete.
+*Tools → Download history* lists the downloads that are already complete. *Delete history...* empties the list; the
+files are not touched.
+
+## Shared files
+
+In the Shares tab, right-click a file and open *File details*:
+
+- **Information:** size, format and hashes, how much has been uploaded and how many requests it has had.
+- **Downloading now:** the users who are downloading it. The core only says the name of the file, so with two
+  shared files of the same name the list is the same for both.
+- **Subfiles:** the files inside, for a torrent with several.
+
+*Copy ed2k link* is for sharing the file with others.
 
 ## Search
 
@@ -46,6 +65,9 @@ Type the words, choose the network and press *Search!*. Words can be combined wi
 
 Right-click a server to connect to it, disconnect, remove it or mark it as preferred.
 
+*Add server.met* adds a list of servers from the internet. With an `http://` address, the core keeps it and
+updates the list by itself. With `https://`, Sancho downloads it only once.
+
 *Add server.met* gets a list of servers from an address. There is no address by default: type one you
 trust. Sancho remembers the last one.
 
@@ -55,7 +77,7 @@ trust. Sancho remembers the last one.
 
 You can type any MLDonkey command here; `?` lists them. Lines where the core refuses something or reports
 an error are orange, and its warnings, such as a full disk, are yellow. You can change both colors in
-*Tools → Preferences → sancho: Display*.
+*Tools → Preferences → Appearance*.
 
 ## When the core refuses something
 

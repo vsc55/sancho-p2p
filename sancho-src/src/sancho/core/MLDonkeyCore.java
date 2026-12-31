@@ -213,6 +213,10 @@ public class MLDonkeyCore extends MyObservable implements ICore {
    private void onRequestRefused(MessageBuffer buffer) {
       RefusedRequest refusedRequest = new RefusedRequest();
       refusedRequest.read(buffer);
+      if (!refusedRequest.getOptionName().isEmpty()) {
+         this.getOptionCollection().addRefusal(refusedRequest.getOptionName(), refusedRequest.getMessage(this));
+      }
+
       if (!refusedRequest.isBackgroundRequest()) {
          this.notifyObject(refusedRequest);
       }

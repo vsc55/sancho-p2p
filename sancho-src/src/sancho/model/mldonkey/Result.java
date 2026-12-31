@@ -265,7 +265,7 @@ public class Result extends AObject implements IObject_UID {
       return buffer.toString();
    }
 
-   protected String localizeTagName(String tagName) {
+   public String localizeTagName(String tagName) {
       String resourceKey = this.lookupTagName(tagName);
       return resourceKey == null ? tagName : SResources.getString(resourceKey);
    }

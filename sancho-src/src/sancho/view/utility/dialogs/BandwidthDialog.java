@@ -1,467 +1,276 @@
 package sancho.view.utility.dialogs;
 
-import gnu.trove.TObjectIntHashMap;
-import gnu.trove.TObjectIntIterator;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.Separator;
-import org.eclipse.jface.dialogs.Dialog;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.events.VerifyEvent;
-import org.eclipse.swt.events.VerifyListener;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
-import org.eclipse.swt.widgets.List;
 import org.eclipse.swt.widgets.Shell;
-import sancho.core.ICore;
+import org.eclipse.swt.widgets.Spinner;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.Option;
-import sancho.utility.VersionInfo;
-import sancho.view.preferences.PreferenceLoader;
 import sancho.view.statusline.actions.RateBandwidthDialogAction;
-import sancho.view.utility.BSpinner;
 import sancho.view.utility.MyMenuManager;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
 
-public class BandwidthDialog extends Dialog {
-   int BUTTON_CONFIG = 8888;
-   int BUTTON_MINUS = 7777;
-   int BUTTON_PLUS = 3333;
-   String[] foundStrings;
-   int[] intArray;
-   boolean modifying;
-   int oldSelection;
-   ArrayList optionArray = new ArrayList();
-   Combo presetCombo;
-   String[] presetStrings = new String[]{
-      "max_hard_download_rate",
-      "max_hard_upload_rate",
-      "max_upload_slots",
-      "max_concurrent_downloads",
-      "max_opened_connections",
-      "max_connections_per_second",
-      "ED2K-max_indirect_connections",
-      "ED2K-max_udp_sends"
-   };
-   int selectedPreset;
-   ArrayList spinnerArray = new ArrayList();
+/** The limits of the core for speeds, slots and connections, with presets to change all of them at once. */
+public class BandwidthDialog extends HeaderDialog {
+   private static final int MAXIMUM = 1000000;
+   private final BandwidthPreset currentSettings = new BandwidthPreset(SResources.getString("bw.default"));
+   private final List<BandwidthPreset> presets = BandwidthPreset.load();
+   private final Map<Option, Spinner> spinners = new LinkedHashMap<>();
+   private String[] optionNames = BandwidthPreset.loadOptions();
+   private BandwidthPreset selectedPreset = this.currentSettings;
+   private Combo presetCombo;
+   private Button renameButton;
+   private Button deleteButton;
+   private Composite optionArea;
 
-   public void initPresets() {
-      String[] presets = PreferenceLoader.loadStringArray("bwPresets");
-      if (presets.length > 1) {
-         this.presetStrings = presets;
-      }
+   public BandwidthDialog(Shell shell) {
+      super(shell == null ? new Shell() : shell, SResources.getString("dlg.bandwidth"));
+      this.setBlockOnOpen(false);
+      this.setHeader(DialogIcon.SPEED, SResources.getString("dlg.bandwidth"), SResources.getString("dlg.bandwidth.info"));
    }
 
-   public BandwidthDialog(Shell shell, IMenuManager menuManager) {
-      super(shell);
-      this.createMenu(shell, menuManager);
-   }
-
-   public void createMenu(Shell shell, IMenuManager menuManager) {
-      this.initPresets();
-      MyMenuManager subMenu = new MyMenuManager(SResources.getString("l.bandwidthSettings"));
-      subMenu.setImageString("updown");
-      subMenu.add(new RateBandwidthDialogAction(shell));
-      subMenu.add(new Separator());
-      String[] presetKeys = new String[]{"bw.default", "bw.preset1", "bw.preset2", "bw.preset3"};
-      ArrayList presetNames = new ArrayList();
-
-      for (int i = 0; i < presetKeys.length; i++) {
-         String name = PreferenceLoader.loadString("bwPreset" + i + "_name");
-         if (i != 0) {
-            if (!name.equals("")) {
-               presetNames.add(name);
-            } else {
-               presetNames.add(SResources.getString(presetKeys[i]));
-            }
-         }
-      }
-
-      String presetName;
-      for (int i = 4; !(presetName = PreferenceLoader.loadString("bwPreset" + i + "_name")).equals(""); i++) {
-         presetNames.add(presetName);
-      }
-
-      int count = 0;
+   // The entry of this window, in a submenu with the presets if there are any.
+   public static void addToMenu(Shell shell, IMenuManager menuManager) {
+      List<Action> actions = new ArrayList<>();
       if (Sancho.hasCollectionFactory()) {
-         ICore core = Sancho.getCore();
+         String[] optionNames = BandwidthPreset.loadOptions();
 
-         for (int i = 0; i < presetNames.size(); i++) {
-            TObjectIntHashMap map = new TObjectIntHashMap();
+         for (BandwidthPreset preset : BandwidthPreset.load()) {
+            Map<Option, Integer> values = new LinkedHashMap<>();
 
-            for (int j = 0; j < this.presetStrings.length; j++) {
-               String presetString = this.presetStrings[j];
-               Option option = (Option)core.getOptionCollection().get(this.presetStrings[j]);
-               if (option != null) {
-                  String key = "bwPreset" + (i + 1) + "_" + presetString;
-                  int value = PreferenceLoader.loadInt(key);
-                  map.put(option, value);
+            for (Option option : getOptions(optionNames)) {
+               Integer value = preset.getValue(option.getName());
+               if (value != null) {
+                  values.put(option, value);
                }
             }
 
-            if (map.size() > 0) {
-               count++;
-               subMenu.add(new ChangePresetAction((String)presetNames.get(i), map));
+            if (!values.isEmpty()) {
+               actions.add(new ApplyPresetAction(preset.getName(), values));
             }
          }
       }
 
-      if (count > 0) {
-         menuManager.add(subMenu);
-      } else {
+      if (actions.isEmpty()) {
          menuManager.add(new RateBandwidthDialogAction(shell));
+      } else {
+         MyMenuManager subMenu = new MyMenuManager(SResources.getString("l.bandwidthSettings"));
+         subMenu.setImageString("updown");
+         subMenu.add(new RateBandwidthDialogAction(shell));
+         subMenu.add(new Separator());
+         actions.forEach(subMenu::add);
+         menuManager.add(subMenu);
       }
    }
 
-   public BandwidthDialog(Shell shell) {
-      super(shell == null ? new Shell() : shell);
-      this.setBlockOnOpen(false);
-      this.initPresets();
+   // The ones that the core has, and are a number.
+   private static List<Option> getOptions(String[] names) {
+      List<Option> options = new ArrayList<>();
       if (Sancho.hasCollectionFactory()) {
-         ICore core = Sancho.getCore();
-
-         for (int i = 0; i < this.presetStrings.length; i++) {
-            Option option = (Option)core.getOptionCollection().get(this.presetStrings[i]);
-            if (option != null) {
-               this.optionArray.add(option);
+         for (String name : names) {
+            Option option = (Option)Sancho.getCore().getOptionCollection().get(name);
+            if (option != null && parse(option.getValue()) != null) {
+               options.add(option);
             }
          }
+      }
 
-         this.intArray = new int[this.optionArray.size()];
-         this.foundStrings = new String[this.optionArray.size()];
+      return options;
+   }
 
-         for (int i = 0; i < this.intArray.length; i++) {
-            Option option = (Option)this.optionArray.get(i);
-            this.intArray[i] = Integer.parseInt(option.getValue());
-            this.foundStrings[i] = option.getName();
-         }
+   private static Integer parse(String text) {
+      try {
+         return Integer.valueOf(text);
+      } catch (NumberFormatException notANumber) {
+         return null;
       }
    }
 
-   protected void buttonPressed(int buttonId) {
-      if (Sancho.hasCollectionFactory()) {
-         if (buttonId == 0) {
-            this.saveAndSetCurrentPreset();
-         } else if (buttonId == this.BUTTON_PLUS) {
-            this.createPreset();
-         } else if (buttonId == this.BUTTON_MINUS) {
-            this.deletePreset(this.selectedPreset);
-         } else if (buttonId == this.BUTTON_CONFIG) {
-            new ConfigOptionsDialog(this.getShell(), this.foundStrings).open();
-            this.close();
-         }
-      }
-
-      super.buttonPressed(buttonId);
-   }
-
-   protected void configureShell(Shell shell) {
-      super.configureShell(shell);
-      shell.setText(SResources.getString("l.bandwidthSettings"));
-      shell.setImage(VersionInfo.getProgramIcon());
-   }
-
-   protected void createButtonsForButtonBar(Composite parent) {
-      Button button = this.createButton(parent, this.BUTTON_CONFIG, "", false);
-      button.setImage(SResources.getImage("preferences"));
-      button.setLayoutData(new GridData());
-      button = this.createButton(parent, this.BUTTON_PLUS, "", false);
-      button.setImage(SResources.getImage("plus"));
-      button.setLayoutData(new GridData());
-      button = this.createButton(parent, this.BUTTON_MINUS, "", false);
-      button.setImage(SResources.getImage("minus"));
-      button.setLayoutData(new GridData());
-      super.createButtonsForButtonBar(parent);
-      ((GridLayout)parent.getLayout()).makeColumnsEqualWidth = false;
+   protected String getAcceptText() {
+      return SResources.getString("b.save");
    }
 
    protected Control createDialogArea(Composite parent) {
       Composite composite = (Composite)super.createDialogArea(parent);
-      composite.setLayout(WidgetFactory.createGridLayout(3, 5, 5, 5, 5, false));
-      this.presetCombo = new Combo(composite, 0);
-      this.presetCombo.setVisibleItemCount(8);
-      GridData gridData = new GridData(768);
-      gridData.horizontalSpan = 3;
+      this.createLabel(composite, "dlg.bandwidth.preset");
+      Composite row = this.createRow(composite, 4);
+      this.presetCombo = new Combo(row, SWT.READ_ONLY);
+      this.presetCombo.setVisibleItemCount(10);
+      GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
+      gridData.widthHint = this.convertWidthInCharsToPixels(30);
       this.presetCombo.setLayoutData(gridData);
-      String[] presetKeys = new String[]{"bw.default", "bw.preset1", "bw.preset2", "bw.preset3"};
-      String[] presetNames = new String[presetKeys.length];
-
-      for (int i = 0; i < presetNames.length; i++) {
-         String name = PreferenceLoader.loadString("bwPreset" + i + "_name");
-         if (!name.equals("")) {
-            presetNames[i] = name;
-         } else {
-            presetNames[i] = SResources.getString(presetKeys[i]);
-         }
-      }
-
-      this.presetCombo.setItems(presetNames);
-
-      String presetName;
-      for (int i = 4; !(presetName = PreferenceLoader.loadString("bwPreset" + i + "_name")).equals(""); i++) {
-         this.presetCombo.add(presetName);
-      }
-
-      this.presetCombo.select(0);
-
-      for (int i = 0; i < this.optionArray.size(); i++) {
-         Option option = (Option)this.optionArray.get(i);
-         this.spinnerArray.add(this.createOption(composite, option, this.intArray[i]));
-      }
-
-      this.presetCombo.addVerifyListener(new VerifyListener() {
-         public void verifyText(VerifyEvent event) {
-            if (!BandwidthDialog.this.modifying) {
-               BandwidthDialog.this.modifying = true;
-               Combo combo = (Combo)event.widget;
-               String text = combo.getText() + event.character;
-               if (!text.equals("\u0000")) {
-                  combo.setItem(BandwidthDialog.this.selectedPreset, text);
-               }
-
-               BandwidthDialog.this.modifying = false;
-            }
-         }
-      });
-      this.presetCombo.addSelectionListener(new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            Combo combo = (Combo)event.widget;
-            BandwidthDialog.this.savePreset(BandwidthDialog.this.oldSelection, combo.getItem(BandwidthDialog.this.oldSelection));
-            BandwidthDialog.this.selectedPreset = combo.getSelectionIndex();
-            BandwidthDialog.this.oldSelection = BandwidthDialog.this.selectedPreset;
-            BandwidthDialog.this.loadPreset(BandwidthDialog.this.selectedPreset, false);
-         }
-      });
+      this.presetCombo.addListener(SWT.Selection, event -> this.selectPreset(this.presetCombo.getSelectionIndex()));
+      this.createRowButton(row, "dlg.bandwidth.new", this::createPreset);
+      this.renameButton = this.createRowButton(row, "b.rename", this::renamePreset);
+      this.deleteButton = this.createRowButton(row, "b.delete", this::deletePreset);
+      createLine(composite, 2);
+      this.optionArea = new Composite(composite, SWT.NONE);
+      this.optionArea.setLayout(WidgetFactory.createGridLayout(3, 0, 0, 10, 6, false));
+      this.optionArea.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1));
+      this.createOptions();
+      this.updatePresets();
       return composite;
    }
 
-   protected BSpinner createOption(Composite composite, final Option option, int value) {
-      if (option == null) {
-         return null;
-      } else {
-         Label label = new Label(composite, 0);
-         label.setText(option.getName());
-         label.setToolTipText(option.getDescription());
-         label.setLayoutData(new GridData(768));
-         final BSpinner spinner = new BSpinner(composite, 2048);
-         spinner.setToolTipText(option.getDefaultValue());
-         spinner.setMinimum(0);
-         spinner.setMaximum(1000000);
-         spinner.setSelection(value);
-         spinner.setLayoutData(new GridData());
-         Button button = new Button(composite, 8);
-         button.setLayoutData(new GridData());
-         button.setToolTipText(SResources.getString("l.default"));
-         button.setText(SResources.getString("l.default"));
-         button.setImage(SResources.getImage("rotate"));
-         button.addSelectionListener(new SelectionAdapter() {
-            public void widgetSelected(SelectionEvent event) {
-               spinner.setSelection(Integer.parseInt(option.getDefaultValue()));
+   private Button createRowButton(Composite row, String labelKey, Runnable action) {
+      Button button = new Button(row, SWT.PUSH);
+      button.setText(SResources.getString(labelKey));
+      button.addListener(SWT.Selection, event -> action.run());
+      return button;
+   }
+
+   private void createOptions() {
+      for (Control control : this.optionArea.getChildren()) {
+         control.dispose();
+      }
+
+      this.spinners.clear();
+
+      for (Option option : getOptions(this.optionNames)) {
+         Label label = new Label(this.optionArea, SWT.NONE);
+         label.setText(escape(option.getName()));
+         label.setToolTipText(escape(option.getDescription()));
+         label.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+         int value = this.getValue(option);
+         Spinner spinner = this.createSpinner(this.optionArea, Math.min(0, value), Math.max(MAXIMUM, value), value, () -> {});
+         spinner.setToolTipText(escape(option.getDescription()));
+         this.spinners.put(option, spinner);
+         Integer defaultValue = parse(option.getDefaultValue());
+         Button button = this.createRowButton(this.optionArea, "l.default", () -> spinner.setSelection(defaultValue));
+         button.setEnabled(defaultValue != null);
+         button.setToolTipText(option.getDefaultValue());
+      }
+   }
+
+   // A preset can lack an option that was chosen later: then it has the value that the core has now.
+   private int getValue(Option option) {
+      Integer value = this.selectedPreset.getValue(option.getName());
+      return value == null ? parse(option.getValue()) : value;
+   }
+
+   private void storeValues() {
+      this.spinners.forEach((option, spinner) -> this.selectedPreset.setValue(option.getName(), spinner.getSelection()));
+   }
+
+   // The first one of the list is what the core has now, and the presets go after it.
+   private void selectPreset(int index) {
+      this.storeValues();
+      this.selectedPreset = index == 0 ? this.currentSettings : this.presets.get(index - 1);
+      this.showPreset();
+   }
+
+   private void showPreset() {
+      this.spinners.forEach((option, spinner) -> spinner.setSelection(this.getValue(option)));
+      this.updatePresets();
+   }
+
+   private void updatePresets() {
+      List<String> names = new ArrayList<>();
+      names.add(this.currentSettings.getName());
+      this.presets.forEach(preset -> names.add(preset.getName()));
+      this.presetCombo.setItems(names.toArray(new String[0]));
+      this.presetCombo.select(this.presets.indexOf(this.selectedPreset) + 1);
+      this.renameButton.setEnabled(this.selectedPreset != this.currentSettings);
+      this.deleteButton.setEnabled(this.selectedPreset != this.currentSettings && !this.selectedPreset.isBuiltIn());
+   }
+
+   private String askName(String headingKey, String infoKey, String name, String acceptKey) {
+      return new TextDialog(
+         this.getShell(),
+         DialogIcon.SPEED,
+         SResources.getString(headingKey),
+         infoKey == null ? name : SResources.getString(infoKey),
+         "dlg.bandwidth.name",
+         name,
+         acceptKey
+      ).ask();
+   }
+
+   private void createPreset() {
+      String name = this.askName("dlg.bandwidth.newHeading", "dlg.bandwidth.newInfo", "", "b.create");
+      if (name != null) {
+         BandwidthPreset preset = new BandwidthPreset(name);
+         this.spinners.forEach((option, spinner) -> preset.setValue(option.getName(), spinner.getSelection()));
+         this.presets.add(preset);
+         this.selectedPreset = preset;
+         this.updatePresets();
+      }
+   }
+
+   private void renamePreset() {
+      String name = this.askName("dlg.bandwidth.renameHeading", null, this.selectedPreset.getName(), "b.rename");
+      if (name != null) {
+         this.selectedPreset.setName(name);
+         this.updatePresets();
+      }
+   }
+
+   private void deletePreset() {
+      this.presets.remove(this.selectedPreset);
+      this.selectedPreset = this.currentSettings;
+      this.showPreset();
+   }
+
+   protected void createButtonBarStart(Composite row) {
+      this.createStartButton(row, "dlg.bandwidth.options", this::chooseOptions);
+   }
+
+   private void chooseOptions() {
+      if (Sancho.hasCollectionFactory()) {
+         String[] allOptions = Sancho.getCore().getOptionCollection().getAllIntOptions();
+         String[] chosenOptions = getOptions(this.optionNames).stream().map(Option::getName).toArray(String[]::new);
+         BandwidthOptionsDialog dialog = new BandwidthOptionsDialog(this.getShell(), allOptions, chosenOptions);
+         if (dialog.open() == OK) {
+            this.storeValues();
+            this.optionNames = dialog.getChosenOptions();
+            BandwidthPreset.saveOptions(this.optionNames);
+            this.createOptions();
+            this.getShell().pack();
+         }
+      }
+   }
+
+   protected void okPressed() {
+      this.storeValues();
+      BandwidthPreset.save(this.presets, this.optionNames);
+      if (Sancho.hasCollectionFactory()) {
+         this.spinners.forEach((option, spinner) -> {
+            String value = String.valueOf(spinner.getSelection());
+            if (!value.equals(option.getValue())) {
+               option.setValue(value);
             }
          });
-         return spinner;
       }
+
+      super.okPressed();
    }
 
-   public void createPreset() {
-      int itemCount = this.presetCombo.getItemCount();
-      this.presetCombo.add(itemCount + ": " + SResources.getString("bw.default"));
-      int index = this.presetCombo.getItemCount() - 1;
-      this.loadPreset(index, true);
-      this.presetCombo.select(index);
-      this.selectedPreset = index;
-      this.oldSelection = this.selectedPreset;
-      this.savePreset(index, this.presetCombo.getText());
-   }
+   // Sends the values of a preset to the core.
+   private static class ApplyPresetAction extends Action {
+      private final Map<Option, Integer> values;
 
-   public void deletePreset(int presetIndex) {
-      if (this.presetCombo.getItemCount() - 1 >= presetIndex && presetIndex != 0) {
-         this.modifying = true;
-         this.presetCombo.remove(presetIndex);
-         this.selectedPreset = 0;
-         this.oldSelection = 0;
-         this.presetCombo.select(0);
-         this.loadPreset(0, false);
-         this.modifying = false;
-         PreferenceLoader.getPreferenceStore().setValue("bwPreset" + presetIndex + "_name", "");
-
-         for (int i = 0; i < this.presetStrings.length; i++) {
-            String presetString = this.presetStrings[i];
-            PreferenceLoader.getPreferenceStore().setValue("bwPreset" + presetIndex + "_" + presetString, 0);
-         }
-
-         for (int i = presetIndex; i < this.presetCombo.getItemCount(); i++) {
-            String name = PreferenceLoader.loadString("bwPreset" + (i + 1) + "_name");
-            PreferenceLoader.getPreferenceStore().setValue("bwPreset" + i + "_name", name);
-
-            for (int j = 0; j < this.presetStrings.length; j++) {
-               String presetString = this.presetStrings[j];
-               int value = PreferenceLoader.loadInt("bwPreset" + (i + 1) + "_" + presetString);
-               PreferenceLoader.getPreferenceStore().setValue("bwPreset" + i + "_" + presetString, value);
-            }
-         }
-
-         PreferenceLoader.getPreferenceStore().setValue("bwPreset" + this.presetCombo.getItemCount() + "_name", "");
-
-         for (int i = 0; i < this.presetStrings.length; i++) {
-            String presetString = this.presetStrings[i];
-            PreferenceLoader.getPreferenceStore().setValue("bwPreset" + this.presetCombo.getItemCount() + "_" + presetString, 0);
-         }
-      }
-   }
-
-   public void loadPreset(int presetIndex, boolean isNew) {
-      for (int i = 0; i < this.spinnerArray.size(); i++) {
-         BSpinner spinner = (BSpinner)this.spinnerArray.get(i);
-         int value = 0;
-         if (presetIndex != 0 && !isNew) {
-            value = PreferenceLoader.loadInt("bwPreset" + presetIndex + "_" + this.foundStrings[i]);
-         } else {
-            value = this.intArray[i];
-         }
-
-         spinner.setSelection(value);
-      }
-   }
-
-   public void saveAndSetCurrentPreset() {
-      this.savePreset(this.selectedPreset, this.presetCombo.getText());
-
-      for (int i = 0; i < this.optionArray.size(); i++) {
-         Option option = (Option)this.optionArray.get(i);
-         BSpinner spinner = (BSpinner)this.spinnerArray.get(i);
-         int value = spinner.getSelection();
-         option.setValue(String.valueOf(value));
-      }
-   }
-
-   public void savePreset(int presetIndex, String name) {
-      if (presetIndex > 0) {
-         PreferenceLoader.getPreferenceStore().setValue("bwPreset" + presetIndex + "_name", name);
-
-         for (int i = 0; i < this.optionArray.size(); i++) {
-            Option option = (Option)this.optionArray.get(i);
-            BSpinner spinner = (BSpinner)this.spinnerArray.get(i);
-            PreferenceLoader.getPreferenceStore().setValue("bwPreset" + presetIndex + "_" + option.getName(), spinner.getSelection());
-         }
-      }
-   }
-
-   // Menu action that applies a saved preset's stored option values to the core.
-   private static class ChangePresetAction extends Action {
-      private TObjectIntHashMap hm;
-
-      public ChangePresetAction(String name, TObjectIntHashMap map) {
-         super(name);
-         this.hm = map;
+      ApplyPresetAction(String name, Map<Option, Integer> values) {
+         super(name.replace("&", "&&"));
+         this.values = values;
       }
 
       public void run() {
          if (Sancho.hasCollectionFactory()) {
-            TObjectIntIterator iterator = this.hm.iterator();
-
-            while (iterator.hasNext()) {
-               iterator.advance();
-               Option option = (Option)iterator.key();
-               int value = iterator.value();
-               option.setValue(String.valueOf(value));
-            }
+            this.values.forEach((option, value) -> option.setValue(String.valueOf(value)));
          }
-      }
-   }
-
-   // Dialog for choosing which bandwidth options appear as presets.
-   private static class ConfigOptionsDialog extends Dialog {
-      String[] foundList;
-      List rightList;
-
-      public ConfigOptionsDialog(Shell shell, String[] foundList) {
-         super(shell);
-         this.foundList = foundList;
-      }
-
-      protected void configureShell(Shell shell) {
-         super.configureShell(shell);
-         shell.setImage(VersionInfo.getProgramIcon());
-         shell.setText(SResources.getString("l.bandwidthConfigTitle"));
-      }
-
-      protected void createButtonsForButtonBar(Composite parent) {
-         this.createButton(parent, 0, SResources.getString("b.ok"), true);
-         this.createButton(parent, 1, SResources.getString("b.cancel"), false);
-      }
-
-      protected Control createDialogArea(Composite parent) {
-         Composite composite = (Composite)super.createDialogArea(parent);
-         composite.setLayout(WidgetFactory.createGridLayout(4, 5, 5, 10, 5, false));
-         if (!Sancho.hasCollectionFactory()) {
-            return composite;
-         } else {
-            final List leftList = new List(composite, 2818);
-            String[] options = Sancho.getCore().getOptionCollection().getAllIntOptions();
-            Arrays.sort(options, new StringComparator());
-            leftList.setItems(options);
-            GridData gridData = new GridData();
-            gridData.heightHint = 100;
-            leftList.setLayoutData(gridData);
-            Button addButton = new Button(composite, 8);
-            addButton.setImage(SResources.getImage("plus"));
-            addButton.setLayoutData(new GridData());
-            this.rightList = new List(composite, 2818);
-            gridData = new GridData();
-            gridData.heightHint = 100;
-            this.rightList.setLayoutData(gridData);
-            this.rightList.setItems(this.foundList);
-            Button removeButton = new Button(composite, 8);
-            removeButton.setImage(SResources.getImage("minus"));
-            removeButton.setLayoutData(new GridData());
-            removeButton.addSelectionListener(new SelectionAdapter() {
-               public void widgetSelected(SelectionEvent event) {
-                  if (ConfigOptionsDialog.this.rightList.getSelectionCount() > 0) {
-                     ConfigOptionsDialog.this.rightList.remove(ConfigOptionsDialog.this.rightList.getSelectionIndices());
-                  }
-               }
-            });
-            addButton.addSelectionListener(new SelectionAdapter() {
-               public void widgetSelected(SelectionEvent event) {
-                  if (leftList.getSelectionCount() > 0) {
-                     String[] selection = leftList.getSelection();
-
-                     for (int index = 0; selection != null && index < selection.length; index++) {
-                        ConfigOptionsDialog.this.rightList.add(selection[index]);
-                     }
-                  }
-               }
-            });
-            return composite;
-         }
-      }
-
-      protected void buttonPressed(int buttonId) {
-         if (buttonId == 0 && this.rightList != null) {
-            PreferenceLoader.setValue("bwPresets", this.rightList.getItems());
-            PreferenceLoader.saveStore();
-         }
-
-         super.buttonPressed(buttonId);
-      }
-   }
-
-   // Alphabetical ordering for option-name strings.
-   private static class StringComparator implements Comparator {
-      public int compare(Object object1, Object object2) {
-         return ((String)object1).compareTo((String)object2);
       }
    }
 }
