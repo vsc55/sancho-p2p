@@ -1,5 +1,6 @@
 package sancho.utility;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
@@ -47,6 +48,11 @@ public class VersionInfo {
    public static String getUserHomeDirectory() {
       String homeDirectory;
       return (homeDirectory = PreferenceLoader.getHomeDirectory()) != null ? homeDirectory : System.getProperty("user.home");
+   }
+
+   // Where the ssh command keeps its keys, with the separator at the end.
+   public static String getSSHDirectory() {
+      return new File(getUserHomeDirectory(), ".ssh").getPath() + File.separator;
    }
 
    public static String getHomeDirectory() {

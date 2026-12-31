@@ -181,6 +181,11 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
       return value;
    }
 
+   // Where the web server of the core answers.
+   public String getHTTPAddress() {
+      return this.hostname + ":" + this.getHTTPPort();
+   }
+
    public int getNumRetries() {
       return this.numRetries;
    }
@@ -208,6 +213,10 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
       thread.start();
    }
 
+   protected Socket openSocket() throws IOException {
+      return new Socket(this.hostname, this.port);
+   }
+
    public int initializeSocket() {
       this.updateSplash("splash.initializeSocket", "", 0);
 
@@ -216,7 +225,7 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
             this.socket.close();
          }
 
-         this.socket = new Socket(this.hostname, this.port);
+         this.socket = this.openSocket();
          return 0;
       } catch (UnknownHostException unknownHost) {
          return this.autoReconnecting
@@ -264,7 +273,7 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
       this.notifyObservers(message);
    }
 
-   private int onConnectionDenied() {
+   protected int onConnectionDenied() {
       return this.askAfterProblem(
          () -> new ConnectionProblemDialog(
             DialogIcon.CROSS, SResources.getString("dlg.denied.heading"), this.hostname + ":" + this.port, SResources.getString("dlg.denied.text")

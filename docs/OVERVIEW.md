@@ -78,7 +78,7 @@ Protocol: MLDonkey's **binary GUI protocol**, little-endian, up to version `44`
 - A reachable **MLDonkey core** (local or remote) for the app to be useful; a local one can also be
   launched from the GUI if the `coreExecutable` preference is set (`Sancho.java`). With
   `-n`/`noCore` it starts without a core.
-- For SSH to the core: SSH keys/credentials (uses `~/.ssh/known_hosts`, `id_dsa`/`id_rsa`).
+- For SSH to the core: SSH keys/credentials (uses `~/.ssh/known_hosts`, `id_ed25519`/`id_ecdsa`/`id_rsa`/`id_dsa`, or the key chosen in the connection).
 - For Windows associations and the MSI: Windows; the MSI is built with JDK 25 + WiX 6.
 - _Not deducible from code:_ which specific MLDonkey core versions each protocol number maps to (the
   code only fixes `MAX_PROTOCOL = 44`).

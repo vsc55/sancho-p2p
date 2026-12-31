@@ -84,7 +84,7 @@ public class FileDetailDialog extends AbstractDetailDialog {
    protected Control createDialogArea(Composite parent) {
       Composite composite = (Composite)super.createDialogArea(parent);
       CTabFolder tabFolder = createTabFolder(composite);
-      Composite generalPage = createPage(tabFolder, SResources.getString("l.general"));
+      Composite generalPage = createPage(tabFolder, DialogIcon.INFO, SResources.getString("l.general"));
       this.createTransferFacts(generalPage);
       this.createChunkBars(generalPage);
       this.createFilePanel(generalPage);
@@ -93,10 +93,10 @@ public class FileDetailDialog extends AbstractDetailDialog {
       }
 
       String[] names = this.file.getNames().clone();
-      this.createNames(createPage(tabFolder, SResources.getString("dd.f.alternativeFilenames") + " (" + names.length + ")"), names);
+      this.createNames(createPage(tabFolder, DialogIcon.LIST, SResources.getString("dd.f.alternativeFilenames") + " (" + names.length + ")"), names);
       tabFolder.setSelection(0);
       if (this.file.hasFileComments()) {
-         Composite page = createPage(tabFolder, this.getCommentsText());
+         Composite page = createPage(tabFolder, DialogIcon.CHAT, this.getCommentsText());
          this.commentsTab = tabFolder.getItem(tabFolder.getItemCount() - 1);
          this.fileCommentsViewFrame = new FileCommentsViewFrame(
             createTableArea(page, TABLE_HEIGHT), "l.fileComments", "tab.transfers.buttonSmall", null, this.file
@@ -107,7 +107,7 @@ public class FileDetailDialog extends AbstractDetailDialog {
       }
 
       if (this.file.getSubFileNames() != null) {
-         Composite page = createPage(tabFolder, SResources.getString("l.subFiles") + " (" + this.file.getSubFileNames().length + ")");
+         Composite page = createPage(tabFolder, DialogIcon.FOLDER, SResources.getString("l.subFiles") + " (" + this.file.getSubFileNames().length + ")");
          new SubfilesViewFrame(createTableArea(page, TABLE_HEIGHT), "l.subFiles", "tab.transfers.buttonSmall", null, this.file);
       }
 

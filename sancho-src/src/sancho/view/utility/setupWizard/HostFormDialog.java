@@ -1,5 +1,6 @@
 package sancho.view.utility.setupWizard;
 
+import java.io.File;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
@@ -9,20 +10,25 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Spinner;
 import org.eclipse.swt.widgets.Text;
+import sancho.core.ConnectionTest;
+import sancho.utility.VersionInfo;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.dialogs.DialogIcon;
 import sancho.view.utility.dialogs.FormDialog;
+import sancho.view.utility.dialogs.InfoButton;
+import sancho.view.utility.dialogs.TextDialog;
 import sancho.view.utility.dialogs.UnderlineTabRenderer;
 
 /** Base of the windows with the data to connect to a core, in a tab for the core and another one for the SSH tunnel. */
 public abstract class HostFormDialog extends FormDialog {
    private static final int MAX_PORT = 65535;
    private static final int PAGE_WIDTH_IN_CHARS = 80;
-   private static final String LOCAL_HOST = "127.0.0.1";
    private HostObject shownHost;
    private boolean loading;
    private CTabFolder tabFolder;
@@ -40,16 +46,16 @@ public abstract class HostFormDialog extends FormDialog {
    private Spinner sshPort;
    private Text sshUser;
    private Text sshPassword;
-   private Text sshRemoteHost;
-   private Spinner sshRemotePort;
-   private Spinner sshLocalPort;
+   private Text sshKey;
    private Button forwardPreview;
-   private Spinner previewLocalPort;
-   private Spinner previewRemotePort;
+   private Spinner previewPort;
    private Combo proxyType;
    private Text proxy;
    private Text proxyUser;
    private Text proxyPassword;
+   private Button testConnectionButton;
+   private Button testTunnelButton;
+   private ConnectionTest connectionTest;
 
    protected HostFormDialog(Shell shell, String title) {
       super(shell, title);
@@ -61,21 +67,23 @@ public abstract class HostFormDialog extends FormDialog {
       GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1);
       gridData.widthHint = this.convertWidthInCharsToPixels(PAGE_WIDTH_IN_CHARS);
       this.tabFolder.setLayoutData(gridData);
-      Composite corePage = this.createPage();
+      Composite corePage = this.createPage(DialogIcon.SERVER);
       this.createCoreFields(corePage);
-      this.sshPage = this.createPage();
+      this.sshPage = this.createPage(DialogIcon.LOCK);
       this.createSshFields(this.sshPage);
       alignLabels(corePage, this.sshPage);
-      this.tabFolder.getItem(0).setText(escape(SResources.getString("hm.tab.core")));
+      this.tabFolder.getItem(0).setText(escape(SResources.getString("hm.tab.server")));
       this.sshTab = this.tabFolder.getItem(1);
       this.sshTab.setText(escape(SResources.getString("hm.tab.tunnel")));
       this.tabFolder.setSelection(0);
    }
 
-   private Composite createPage() {
+   private Composite createPage(DialogIcon icon) {
       Composite page = new Composite(this.tabFolder, SWT.NONE);
       page.setLayout(WidgetFactory.createGridLayout(2, MARGIN, 14, 10, 8, false));
-      new CTabItem(this.tabFolder, SWT.NONE).setControl(page);
+      CTabItem item = new CTabItem(this.tabFolder, SWT.NONE);
+      item.setControl(page);
+      UnderlineTabRenderer.setIcon(item, icon);
       return page;
    }
 
@@ -104,18 +112,21 @@ public abstract class HostFormDialog extends FormDialog {
       this.useSsh = this.createCheck(page, "hm.use_ssh");
       Composite row = this.createLabelledRow(page, "hm.ssh_host", 3);
       this.sshHost = this.createField(row, "", SWT.NONE);
+      this.sshHost.setMessage(SResources.getString("hm.sameHost"));
       this.sshPort = this.createPort(row, "hm.port");
       row = this.createLabelledRow(page, "hm.ssh_user", 3);
       this.sshUser = this.createField(row, "", SWT.NONE);
       this.sshPassword = this.createText(row, "hm.password", "", SWT.PASSWORD);
-      row = this.createLabelledRow(page, "hm.ssh_rhost", 3);
-      this.sshRemoteHost = this.createField(row, "", SWT.NONE);
-      this.sshRemotePort = this.createPort(row, "hm.port");
-      this.sshLocalPort = this.createPort(page, "hm.ssh_lport");
-      this.forwardPreview = this.createCheck(page, "hm.ssh_fwd_p");
-      row = this.createLabelledRow(page, "hm.preview", 4);
-      this.previewLocalPort = this.createPort(row, "hm.local");
-      this.previewRemotePort = this.createPort(row, "hm.remote");
+      this.sshKey = this.createPathText(page, "hm.ssh_key", "", this::chooseKey);
+      this.sshKey.setMessage(SResources.getString("hm.usualKeys"));
+      row = this.sshKey.getParent();
+      ((GridLayout)row.getLayout()).numColumns++;
+      new InfoButton(row, format("hm.ssh_key.help", VersionInfo.getSSHDirectory()));
+      row = this.createRow(page, 3);
+      ((GridData)row.getLayoutData()).horizontalSpan = 2;
+      this.forwardPreview = this.createCheck(row, "hm.ssh_fwd_p");
+      this.forwardPreview.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, true, false));
+      this.previewPort = this.createPort(row, "hm.port");
       row = this.createLabelledRow(page, "hm.proxy", 2);
       this.proxyType = this.createCombo(row, SResources.getString("hm.noProxy"), "HTTP", "SOCKS5", "SOCKS4");
       this.proxy = this.createField(row, "", SWT.NONE);
@@ -123,6 +134,12 @@ public abstract class HostFormDialog extends FormDialog {
       row = this.createLabelledRow(page, "hm.ssh_proxy_user", 3);
       this.proxyUser = this.createField(row, "", SWT.NONE);
       this.proxyPassword = this.createText(row, "hm.password", "", SWT.PASSWORD);
+   }
+
+   private String chooseKey() {
+      FileDialog dialog = new FileDialog(this.getShell(), SWT.OPEN);
+      dialog.setFilterPath(VersionInfo.getSSHDirectory());
+      return dialog.open();
    }
 
    // The same width in all the pages, so that the fields do not move from one tab to the other.
@@ -197,12 +214,9 @@ public abstract class HostFormDialog extends FormDialog {
       this.sshPort.setSelection(host.ssh_port);
       this.sshUser.setText(host.ssh_user);
       this.sshPassword.setText(host.ssh_pass);
-      this.sshRemoteHost.setText(host.ssh_rhost);
-      this.sshRemotePort.setSelection(host.ssh_rport);
-      this.sshLocalPort.setSelection(host.ssh_lport);
+      this.sshKey.setText(host.ssh_key);
       this.forwardPreview.setSelection(host.ssh_fwd_p);
-      this.previewLocalPort.setSelection(host.ssh_plport);
-      this.previewRemotePort.setSelection(host.ssh_prport);
+      this.previewPort.setSelection(host.ssh_prport);
       String[] proxies = {"", host.ssh_http_proxy, host.ssh_socks5_proxy, host.ssh_socks4_proxy};
       int type = 0;
 
@@ -222,6 +236,7 @@ public abstract class HostFormDialog extends FormDialog {
       if (this.shownHost != null && !this.loading) {
          this.readFields(this.shownHost);
          this.updateSshFields();
+         this.endTest();
          this.hostChanged();
       }
 
@@ -231,6 +246,69 @@ public abstract class HostFormDialog extends FormDialog {
    }
 
    protected void hostChanged() {
+   }
+
+   protected void createButtonBarStart(Composite row) {
+      this.testConnectionButton = this.createStartButton(row, "hm.testConnection", () -> this.test(false));
+      this.testTunnelButton = this.createStartButton(row, "hm.testTunnel", () -> this.test(true));
+   }
+
+   // Hidden buttons keep their place, so that the window is always wide enough for them.
+   protected void setTestButtonsShown(boolean shown) {
+      this.testConnectionButton.setVisible(shown);
+      this.testTunnelButton.setVisible(shown);
+   }
+
+   // The result is only for the data that was tried, so any change removes it.
+   private void endTest() {
+      if (this.connectionTest != null) {
+         this.connectionTest.cancel();
+         this.connectionTest = null;
+      }
+
+      this.updateTestButtons();
+   }
+
+   private void updateTestButtons() {
+      boolean ready = this.connectionTest == null && validateHost(this.shownHost) == null;
+      this.testConnectionButton.setEnabled(ready);
+      this.testTunnelButton.setEnabled(ready && this.shownHost.use_ssh);
+   }
+
+   private void test(boolean onlyTunnel) {
+      HostObject host = this.shownHost.copy();
+      if (!onlyTunnel && host.ask_pass) {
+         String heading = format("dlg.password.heading", host.hostname);
+         String subheading = format("dlg.password.header", host.username, String.valueOf(host.port));
+         host.password = new TextDialog(this.getShell(), DialogIcon.KEY, heading, subheading, "hm.password", "", "b.logIn").asSecret().ask();
+         if (host.password == null) {
+            return;
+         }
+      }
+
+      this.connectionTest = new ConnectionTest(host, onlyTunnel);
+      this.updateTestButtons();
+      this.showMessage(SResources.getString("hm.testing"));
+      this.connectionTest.start(this.getShell(), this::showResult);
+   }
+
+   private void showResult(boolean successful, String text) {
+      this.connectionTest = null;
+      this.updateTestButtons();
+      if (successful) {
+         this.showSuccess(text);
+      } else {
+         this.showProblem(text);
+      }
+   }
+
+   public boolean close() {
+      if (this.connectionTest != null) {
+         this.connectionTest.cancel();
+         this.connectionTest = null;
+      }
+
+      return super.close();
    }
 
    private void readFields(HostObject host) {
@@ -246,12 +324,9 @@ public abstract class HostFormDialog extends FormDialog {
       host.ssh_port = this.sshPort.getSelection();
       host.ssh_user = this.sshUser.getText();
       host.ssh_pass = this.sshPassword.getText();
-      host.ssh_rhost = this.sshRemoteHost.getText().trim();
-      host.ssh_rport = this.sshRemotePort.getSelection();
-      host.ssh_lport = this.sshLocalPort.getSelection();
+      host.ssh_key = this.sshKey.getText().trim();
       host.ssh_fwd_p = this.forwardPreview.getSelection();
-      host.ssh_plport = this.previewLocalPort.getSelection();
-      host.ssh_prport = this.previewRemotePort.getSelection();
+      host.ssh_prport = this.previewPort.getSelection();
       int type = this.proxyType.getSelectionIndex();
       String address = this.proxy.getText().trim();
       host.ssh_http_proxy = type == 1 ? address : "";
@@ -265,9 +340,7 @@ public abstract class HostFormDialog extends FormDialog {
       boolean tunnel = this.useSsh.getSelection();
       setFieldsEnabled(this.sshPage, tunnel);
       this.useSsh.setEnabled(true);
-      boolean preview = tunnel && this.forwardPreview.getSelection();
-      this.previewLocalPort.setEnabled(preview);
-      this.previewRemotePort.setEnabled(preview);
+      this.previewPort.setEnabled(tunnel && this.forwardPreview.getSelection());
       boolean hasProxy = tunnel && this.proxyType.getSelectionIndex() > 0;
       this.proxy.setEnabled(hasProxy);
       this.proxyUser.setEnabled(hasProxy);
@@ -301,7 +374,7 @@ public abstract class HostFormDialog extends FormDialog {
          return SResources.getString("hm.problem.host");
       } else if (!host.use_ssh) {
          return null;
-      } else if (host.ssh_host.isEmpty() || host.ssh_user.isEmpty() || host.ssh_rhost.isEmpty()) {
+      } else if (host.ssh_user.isEmpty()) {
          return SResources.getString("hm.problem.ssh");
       } else {
          String address = host.ssh_http_proxy + host.ssh_socks5_proxy + host.ssh_socks4_proxy;
@@ -318,12 +391,9 @@ public abstract class HostFormDialog extends FormDialog {
       return number > 0 && number <= MAX_PORT;
    }
 
-   // The connection to the core goes into the tunnel by this computer.
    protected String getWarning() {
       HostObject host = this.shownHost;
-      boolean local = host == null || host.hostname.equals(LOCAL_HOST) || host.hostname.equalsIgnoreCase("localhost");
-      return host == null || !host.use_ssh || local && host.port == host.ssh_lport
-         ? super.getWarning()
-         : format("hm.warning.tunnel", LOCAL_HOST, String.valueOf(host.ssh_lport));
+      boolean isKeyMissing = host != null && host.use_ssh && !host.ssh_key.isEmpty() && !new File(host.ssh_key).isFile();
+      return isKeyMissing ? SResources.getString("hm.warning.key") : super.getWarning();
    }
 }

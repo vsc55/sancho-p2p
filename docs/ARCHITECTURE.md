@@ -224,11 +224,11 @@ Consolidated from the analysis of all four areas. Many are decompilation artifac
 - **Protocol-version subclass explosion** (`File18…File41`, `Server28…40`, `Client19…35`) — a lot of
   near-duplicated override scaffolding; a data-driven / capability-flag decoder would collapse most.
 - **Copy-pasted `readPreferences`** (~20 repetitions of the same `field = (field != sentinel &&
-  !reload) ? field : PreferenceLoader.load…("hm_"+i+"_…")` idiom) in `CoreFactory`/`SSHCoreFactory`.
+  !reload) ? field : PreferenceLoader.load…("hm_"+i+"_…")` idiom) in `CoreFactory`.
 - **Logic repeated across entities** (`getED2K()`, `readSize()`, `preview()`, `containsFake` regex
   checks) between `File`/`Result`/`SharedFile`. Overlapping enums (`EnumType` vs `EnumTagType`).
 - Duplicated `send(...)` triplet in `Sancho` and `MLDonkeyCore`; near-identical proxy blocks in
-  `SSHCoreFactory.addProxy`.
+  `SSHTunnel.createProxy`.
 
 ### 2.7.2 High complexity
 

@@ -110,6 +110,7 @@ public class SetupWizardDialog extends HostFormDialog {
       this.getButton(IDialogConstants.BACK_ID).setEnabled(index > WELCOME);
       Button nextButton = this.getButton(IDialogConstants.OK_ID);
       nextButton.setText(SResources.getString(index == CONNECTION ? "b.connect" : "b.next"));
+      this.setTestButtonsShown(index == CONNECTION);
       this.fitHeight();
       this.changed();
       if (index == WELCOME) {

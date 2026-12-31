@@ -24,6 +24,7 @@ public class RefusedRequest {
    );
    private static final Pattern PORT_INVALID = Pattern.compile("Can't set (\\S+): the value is not a valid port");
    private static final Pattern MISSING_NETWORK = Pattern.compile("Can't set (\\S+): this core was built without this network");
+   private static final Pattern DOWNLOADED_TORRENT = Pattern.compile("Torrent (.*) is already downloaded, and this core shares it\\.?");
    private int opcode;
    private int reason;
    private int id;
@@ -78,7 +79,13 @@ public class RefusedRequest {
       return Arrays.equals(lines, translated) ? null : Arrays.stream(translated).collect(Collectors.joining(". "));
    }
 
-   private static String translateReason(String line) {
+   // It stays as it is if it is not a known one.
+   public static String translateReason(String line) {
+      Matcher downloaded = DOWNLOADED_TORRENT.matcher(line);
+      if (downloaded.matches()) {
+         return HeaderDialog.format("refused.downloadedTorrent", downloaded.group(1));
+      }
+
       Matcher missing = MISSING_NETWORK.matcher(line);
       if (missing.matches()) {
          return HeaderDialog.format("refused.missingNetwork", missing.group(1));

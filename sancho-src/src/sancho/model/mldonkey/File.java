@@ -721,7 +721,7 @@ public class File extends AObjectO implements MyObserver, IObject_UID, IPreview 
          auth = coreFactory.getUsername() + ":" + coreFactory.getPassword() + "@";
       }
 
-      return "http://" + auth + coreFactory.getHostname() + ":" + coreFactory.getHTTPPort() + "/preview_download?q=" + this.getId();
+      return "http://" + auth + coreFactory.getHTTPAddress() + "/preview_download?q=" + this.getId();
    }
 
    public String preview(String executableOverride, int index) {

@@ -80,8 +80,10 @@ public class AccountsDialog extends HeaderDialog implements MyObserver {
       composite.setLayout(WidgetFactory.createGridLayout(1, 0, 0, 0, 0, false));
       CTabFolder tabFolder = UnderlineTabRenderer.createTabFolder(composite);
       this.userTab = new CTabItem(tabFolder, SWT.NONE);
+      UnderlineTabRenderer.setIcon(this.userTab, DialogIcon.USER);
       this.createUsersTab(this.createPage(this.userTab));
       this.groupTab = new CTabItem(tabFolder, SWT.NONE);
+      UnderlineTabRenderer.setIcon(this.groupTab, DialogIcon.USERS);
       this.createGroupsTab(this.createPage(this.groupTab));
       this.accounts.addObserver(this);
       this.coreFactory.addObserver(this);
