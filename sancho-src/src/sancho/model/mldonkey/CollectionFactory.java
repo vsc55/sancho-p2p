@@ -85,7 +85,7 @@ public class CollectionFactory {
 
    public synchronized ConsoleMessage getConsoleMessage() {
       if (this.consoleMessage == null) {
-         this.consoleMessage = new ConsoleMessage();
+         this.consoleMessage = new ConsoleMessage(this.core);
          this.objectList.add(this.consoleMessage);
       }
 

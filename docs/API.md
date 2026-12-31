@@ -160,6 +160,10 @@ preferences. Sancho translates these texts of field 5, one for each line:
 Also the one of a torrent that the core shares already: `Torrent <name> is already downloaded, and this core shares
 it`. For a torrent of a web site it only comes in the console, after `WARNING: download <n> (<file>): `.
 
+The core repeats its last console texts in each connection. A `WARNING: download <n>` is only shown in the status bar
+if that download has come before (opcode 52), as the core does with a new one, and the ones about trackers also need it to
+be at most 60 seconds old.
+
 Console commands (opcode 29) have no opcode 60: the core answers them only in the console, with the command
 (`Eval command: reshare`) and a text that starts with "You are not allowed to". `ConsoleMessage` recognizes
 it and shows it in the status bar too, translated through the `refused.command*` keys if it knows the command.
