@@ -67,9 +67,9 @@ public abstract class HostFormDialog extends FormDialog {
       GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1);
       gridData.widthHint = this.convertWidthInCharsToPixels(PAGE_WIDTH_IN_CHARS);
       this.tabFolder.setLayoutData(gridData);
-      Composite corePage = this.createPage();
+      Composite corePage = this.createPage(DialogIcon.SERVER);
       this.createCoreFields(corePage);
-      this.sshPage = this.createPage();
+      this.sshPage = this.createPage(DialogIcon.LOCK);
       this.createSshFields(this.sshPage);
       alignLabels(corePage, this.sshPage);
       this.tabFolder.getItem(0).setText(escape(SResources.getString("hm.tab.server")));
@@ -78,10 +78,12 @@ public abstract class HostFormDialog extends FormDialog {
       this.tabFolder.setSelection(0);
    }
 
-   private Composite createPage() {
+   private Composite createPage(DialogIcon icon) {
       Composite page = new Composite(this.tabFolder, SWT.NONE);
       page.setLayout(WidgetFactory.createGridLayout(2, MARGIN, 14, 10, 8, false));
-      new CTabItem(this.tabFolder, SWT.NONE).setControl(page);
+      CTabItem item = new CTabItem(this.tabFolder, SWT.NONE);
+      item.setControl(page);
+      UnderlineTabRenderer.setIcon(item, icon);
       return page;
    }
 
