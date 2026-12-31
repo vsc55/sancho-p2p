@@ -28,9 +28,12 @@ The user `admin` and the members of a group of administrators are administrators
 
 ## Edit your profile
 
-If you are not an administrator, open *Tools → Edit profile*. You can change your mail and, with
-*Change password...*, your password. Your groups, default group, folder and limit of downloads are only
-shown: ask an administrator to change them.
+If you are not an administrator, open *Tools → Edit profile*:
+
+![The window to edit your profile](../img/edit-profile.png)
+
+You can change your mail, and press *Save*, or change your password with *Change password...*. The rest is
+only shown: ask an administrator to change it.
 
 ## Add a user
 

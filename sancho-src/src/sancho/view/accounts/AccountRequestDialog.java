@@ -39,7 +39,7 @@ abstract class AccountRequestDialog extends Dialog implements MyObserver {
 
    protected abstract void createFields(Composite composite);
 
-   // The text of the problem, or null if the request can be sent.
+   // The text of the problem, which can be empty, or null if the request can be sent.
    protected abstract String validate();
 
    // Returns the number of the request.
@@ -63,7 +63,7 @@ abstract class AccountRequestDialog extends Dialog implements MyObserver {
       this.messageLabel = new Label(composite, SWT.WRAP);
       GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, false, 2, 1);
       gridData.widthHint = this.convertWidthInCharsToPixels(60);
-      gridData.heightHint = this.convertHeightInCharsToPixels(3);
+      gridData.heightHint = this.convertHeightInCharsToPixels(this.getMessageLines());
       this.messageLabel.setLayoutData(gridData);
       this.accounts.addObserver(this);
       return composite;
@@ -125,6 +125,11 @@ abstract class AccountRequestDialog extends Dialog implements MyObserver {
    // The core names the user or group of the request, which is not always the one the problem is about.
    protected String getMessage(AccountResult result) {
       return result.getMessage();
+   }
+
+   // The space for the message, which is there from the start so that the window does not change its size.
+   protected int getMessageLines() {
+      return 3;
    }
 
    protected void showMessage(String text) {
