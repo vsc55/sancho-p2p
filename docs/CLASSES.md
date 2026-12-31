@@ -187,6 +187,9 @@ These windows have the common look of `sancho.view.utility.dialogs`, which the r
 
 - `HeaderDialog` — base of the windows: header with icon, title and explanation, content, and a button that
   says what it does. `Tone.DANGER` is for the windows that delete something: red icon, and Enter cancels.
+- `FormDialog` — over it, for the windows with fields: validation, the line that says what is wrong, and the
+  usual fields (text, folder, number, slider). `validate()` returns an empty text for what is only missing.
+- `TextDialog` and `HostDialog` — ask for one text, or for a host and a port, without a class for each case.
 - `DialogIcon` — the icons, drawn as lines so that they are sharp at any size.
 - `UnderlineTabRenderer` — the tabs inside a window.
 

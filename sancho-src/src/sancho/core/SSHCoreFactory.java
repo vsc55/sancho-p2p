@@ -207,7 +207,7 @@ public class SSHCoreFactory extends CoreFactory {
       }
 
       public boolean promptPassphrase(String message) {
-         String entered = SSHCoreFactory.this.askForPassword("/SSH", message);
+         String entered = SSHCoreFactory.this.askForPassword(SResources.getString("dlg.password.ssh"), message);
          SSHCoreFactory.this.sResult = null;
          if (entered == null) {
             return false;
@@ -218,7 +218,7 @@ public class SSHCoreFactory extends CoreFactory {
       }
 
       public boolean promptPassword(String message) {
-         String entered = SSHCoreFactory.this.askForPassword("/SSH", message);
+         String entered = SSHCoreFactory.this.askForPassword(SResources.getString("dlg.password.ssh"), message);
          SSHCoreFactory.this.sResult = null;
          if (entered == null) {
             return false;

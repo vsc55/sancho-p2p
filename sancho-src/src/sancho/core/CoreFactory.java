@@ -3,11 +3,7 @@ package sancho.core;
 import java.io.IOException;
 import java.net.Socket;
 import java.net.UnknownHostException;
-import org.eclipse.jface.dialogs.IInputValidator;
-import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.jface.dialogs.MessageDialog;
-import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import sancho.model.mldonkey.Option;
@@ -17,6 +13,9 @@ import sancho.utility.MyObserver;
 import sancho.utility.SwissArmy;
 import sancho.utility.VersionInfo;
 import sancho.view.preferences.PreferenceLoader;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.HeaderDialog;
+import sancho.view.utility.dialogs.TextDialog;
 import sancho.view.utility.Splash;
 import sancho.view.utility.SResources;
 import sancho.view.utility.setupWizard.SetupWizard;
@@ -440,7 +439,9 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
          }
 
          if (this.ask_pass) {
-            String entered = this.askForPassword("/CORE", SResources.getString("hm.password"));
+            String entered = this.askForPassword(
+               HeaderDialog.format("dlg.password.heading", this.hostname), HeaderDialog.format("dlg.password.header", this.username, String.valueOf(this.port))
+            );
             this.sResult = null;
             if (entered != null) {
                this.password = entered;
@@ -556,28 +557,12 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
       });
    }
 
-   public String askForPassword(final String title, final String message) {
+   // Null if the window is cancelled.
+   public String askForPassword(final String heading, final String subheading) {
       this.display.syncExec(new Runnable() {
          public void run() {
             Splash.setVisible(false);
-            InputDialog dialog = new InputDialog(null, VersionInfo.getName() + title, message, "", (IInputValidator)null) {
-               protected Control createDialogArea(Composite parent) {
-                  Control area = super.createDialogArea(parent);
-                  this.getText().setEchoChar('*');
-                  return area;
-               }
-
-               protected void configureShell(Shell shell) {
-                  super.configureShell(shell);
-                  shell.setImage(VersionInfo.getProgramIcon());
-               }
-            };
-            if (dialog.open() == 0) {
-               CoreFactory.this.sResult = dialog.getValue();
-            } else {
-               CoreFactory.this.sResult = null;
-            }
-
+            CoreFactory.this.sResult = new TextDialog(null, DialogIcon.KEY, heading, subheading, "hm.password", "", "b.logIn").asSecret().ask();
             Splash.setVisible(true);
          }
       });

@@ -1,6 +1,5 @@
 package sancho.view.statusline;
 
-import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.layout.FillLayout;
@@ -10,6 +9,8 @@ import org.eclipse.swt.widgets.ToolBar;
 import org.eclipse.swt.widgets.ToolItem;
 import sancho.core.Sancho;
 import sancho.view.StatusLine;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.TextDialog;
 import sancho.view.utility.LinkRipper;
 import sancho.view.utility.SResources;
 
@@ -38,9 +39,17 @@ public class LinkEntryItem {
       httpAddItem.setToolTipText(SResources.getString("sl.httpAdd"));
       httpAddItem.addSelectionListener(new SelectionAdapter() {
          public void widgetSelected(SelectionEvent event) {
-            InputDialog dialog = new InputDialog(toolBar.getShell(), SResources.getString("sl.http.title"), SResources.getString("sl.http.linkTo"), "", null);
-            dialog.open();
-            String result = dialog.getValue();
+            String result = new TextDialog(
+                  toolBar.getShell(),
+                  DialogIcon.DOWNLOAD,
+                  SResources.getString("dlg.http.heading"),
+                  SResources.getString("dlg.http.header"),
+                  "dlg.address",
+                  "",
+                  "b.download"
+               )
+               .withValidator(TextDialog.startsWith("http://", "https://", "ftp://", "ssh://"))
+               .ask();
             if (result != null) {
                Sancho.send((short)29, "http " + result);
             }

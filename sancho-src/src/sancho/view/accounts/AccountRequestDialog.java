@@ -3,15 +3,8 @@ package sancho.view.accounts;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import org.eclipse.jface.dialogs.IDialogConstants;
-import org.eclipse.swt.SWT;
-import org.eclipse.swt.events.ModifyListener;
-import org.eclipse.swt.graphics.Color;
-import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.widgets.Button;
-import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import sancho.core.Sancho;
@@ -22,21 +15,16 @@ import sancho.model.mldonkey.AccountResult;
 import sancho.utility.MyObservable;
 import sancho.utility.MyObserver;
 import sancho.view.utility.SResources;
-import sancho.view.utility.WidgetFactory;
-import sancho.view.utility.dialogs.DialogIcon;
-import sancho.view.utility.dialogs.HeaderDialog;
+import sancho.view.utility.dialogs.FormDialog;
 
 /**
  * Base of the windows that send one request about users or groups. The window stays open until the
  * core answers, so a refused request can be corrected without typing everything again.
  */
-abstract class AccountRequestDialog extends HeaderDialog implements MyObserver {
+abstract class AccountRequestDialog extends FormDialog implements MyObserver {
    private static final int NONE = -1;
-   private static final int WIDTH_IN_CHARS = 60;
    private static final int WAITING_DELAY = 400;
    protected final AccountCollection accounts;
-   private Canvas messageIcon;
-   private Label messageLabel;
    private int pendingRequest = NONE;
    private AccountResult result;
    private boolean notSaved;
@@ -44,16 +32,6 @@ abstract class AccountRequestDialog extends HeaderDialog implements MyObserver {
    protected AccountRequestDialog(Shell shell, AccountCollection accounts, String title) {
       super(shell, title);
       this.accounts = accounts;
-   }
-
-   protected abstract void createFields(Composite composite);
-
-   // The text of the problem, which can be empty, or null if the request can be sent.
-   protected abstract String validate();
-
-   // What can be done, but has a consequence that is easy to miss.
-   protected String getWarning() {
-      return "";
    }
 
    // Whether the connected user would stop being an administrator with these groups. Only another one can undo it.
@@ -89,42 +67,14 @@ abstract class AccountRequestDialog extends HeaderDialog implements MyObserver {
    }
 
    protected Control createDialogArea(Composite parent) {
-      Composite composite = (Composite)super.createDialogArea(parent);
-      this.createFields(composite);
-      Composite message = new Composite(composite, SWT.NONE);
-      message.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 6, 0, false));
-      message.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, false, 2, 1));
-      this.messageIcon = DialogIcon.WARNING.createCanvas(message, 16, this.getProblemColor(composite));
-      this.messageLabel = new Label(message, SWT.WRAP);
-      GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true);
-      gridData.widthHint = this.convertWidthInCharsToPixels(WIDTH_IN_CHARS);
-      gridData.heightHint = Math.max(16, this.convertHeightInCharsToPixels(1));
-      this.messageLabel.setLayoutData(gridData);
-      this.showMessage("");
+      Control area = super.createDialogArea(parent);
       this.accounts.addObserver(this);
-      return composite;
-   }
-
-   private Color getProblemColor(Control control) {
-      return Tone.DANGER.getColor(control.getBackground());
-   }
-
-   protected void createButtonsForButtonBar(Composite parent) {
-      super.createButtonsForButtonBar(parent);
-      // An empty window is not wrong yet: only disable the button, without a complaint.
-      this.updateAcceptButton();
-   }
-
-   private String updateAcceptButton() {
-      String problem = this.validate();
-      this.getButton(IDialogConstants.OK_ID).setEnabled(problem == null);
-      return problem;
+      return area;
    }
 
    protected void changed() {
-      if (this.getButton(IDialogConstants.OK_ID) != null && this.pendingRequest == NONE) {
-         String problem = this.updateAcceptButton();
-         this.showProblem(problem == null ? this.getWarning() : problem);
+      if (this.pendingRequest == NONE) {
+         super.changed();
       }
    }
 
@@ -134,7 +84,7 @@ abstract class AccountRequestDialog extends HeaderDialog implements MyObserver {
       this.pendingRequest = this.sendRequest();
       // The core almost always answers at once, and then the text would only flash.
       this.getShell().getDisplay().timerExec(WAITING_DELAY, () -> {
-         if (this.pendingRequest != NONE && !this.messageLabel.isDisposed()) {
+         if (this.pendingRequest != NONE && this.getShell() != null) {
             this.showMessage(SResources.getString("ac.waiting"));
          }
       });
@@ -188,48 +138,8 @@ abstract class AccountRequestDialog extends HeaderDialog implements MyObserver {
       return result.getMessage();
    }
 
-   protected void showMessage(String text) {
-      this.showText(text, false);
-   }
-
-   protected void showProblem(String text) {
-      this.showText(text, !text.isEmpty());
-   }
-
-   private void showText(String text, boolean problem) {
-      this.messageIcon.setVisible(problem);
-      ((GridData)this.messageIcon.getLayoutData()).exclude = !problem;
-      this.messageLabel.setForeground(problem ? this.getProblemColor(this.messageLabel) : null);
-      this.messageLabel.setText(escape(text));
-      this.messageLabel.getParent().layout();
-      this.growForMessage();
-   }
-
-   // There is always one line for the message. A longer one makes the window taller, and it stays so.
-   private void growForMessage() {
-      int width = this.messageLabel.getSize().x;
-      GridData gridData = (GridData)this.messageLabel.getLayoutData();
-      int missing = width == 0 ? 0 : this.messageLabel.computeSize(width, SWT.DEFAULT).y - gridData.heightHint;
-      if (missing > 0) {
-         gridData.heightHint += missing;
-         Shell shell = this.getShell();
-         shell.setSize(shell.getSize().x, shell.getSize().y + missing);
-         shell.layout(true, true);
-      }
-   }
-
-   protected Text createText(Composite composite, String labelKey, String value, int style) {
-      this.createLabel(composite, labelKey);
-      Text text = new Text(composite, SWT.BORDER | style);
-      text.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-      text.setText(value);
-      ModifyListener listener = event -> this.changed();
-      text.addModifyListener(listener);
-      return text;
-   }
-
    protected void createWideLabel(Composite composite, String text) {
-      this.createWrappedLabel(composite, text, WIDTH_IN_CHARS, 2);
+      this.createWrappedLabel(composite, text, FormDialog.WIDTH_IN_CHARS, 2);
    }
 
    // For the header: an administrator or a regular user, and their downloads.

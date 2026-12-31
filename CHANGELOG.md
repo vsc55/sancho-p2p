@@ -28,13 +28,18 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   can list or add them, and the uploads (at the bottom of Transfers) only to users who can see them, so for
   the others both were always empty. They are now hidden, and come back if the user gets the permission.
   This needs a core with GUI protocol 44; with older ones they stay.
-- **New look for the windows of users and groups.** They have a header that says what the window is for, and
-  the button says what it does (*Add*, *Save*, *Delete*...) instead of *Ok*. *Save* is only enabled when
-  something changes. In the windows that delete something, the Enter key cancels. The rest of the windows
-  will follow.
+- **New look for the windows of users and groups, and for the ones that ask for a value** (rename, add a
+  server or a friend, share a folder, priority, password of the core...). They have a header that says what
+  the window is for, and the button says what it does (*Add*, *Save*, *Delete*...) instead of *Ok*. *Save* is
+  only enabled when something changes. In the windows that delete something, the Enter key cancels. The rest
+  of the windows will follow.
+- **They check what you type.** The windows for an address say how it has to start, and when a server is not
+  found or the destination folder does not exist, the window stays open to correct it.
 
 ### Fixed
 
+- **Priority of several downloads.** With an amount to add for each file, the priority could go beyond the
+  limit of 255.
 - **Buttons that did nothing without permission.** Some buttons, such as *Reshare directories* in the
   Shares tab, send a console command. If the core refused it, only the console said so. The status bar now
   shows it too.

@@ -122,34 +122,34 @@ verb; red windows (delete, stop) cancel with Enter; a refused request leaves the
 - [x] Rename user
 - [x] Delete user
 - [x] Add group
-- [x] Edit group
+- [x] Edit group, with its members
 - [x] Rename group
 - [x] Delete group
 - [x] Owner and group
 - [x] Edit profile
 
-### Ask for a value (0 of 20)
+### Ask for a value (20 of 20)
 
-- [ ] Core password
-- [ ] Enter link
-- [ ] HTTP/FTP/SSH download
-- [ ] Add `server.met`
-- [ ] Add server by IP
-- [ ] Add friend by IP
-- [ ] Rename download
-- [ ] Rename server
-- [ ] Save as
-- [ ] Add mirror
-- [ ] Priority
-- [ ] Share folder
-- [ ] Unshare folder
-- [ ] Destination folder
-- [ ] Compute torrent
-- [ ] New tab
-- [ ] Minimum column width
-- [ ] Find in console (no header)
-- [ ] Transparency (no header)
-- [ ] `chown`/`chgrp` and custom commands (cores older than protocol 44)
+- [x] Core password
+- [x] Enter link
+- [x] HTTP/FTP/SSH download
+- [x] Add `server.met`
+- [x] Add server by IP
+- [x] Add friend by IP
+- [x] Rename download
+- [x] Rename server
+- [x] Save as
+- [x] Add mirror
+- [x] Priority
+- [x] Share folder
+- [x] Unshare folder
+- [x] Destination folder
+- [x] Compute torrent
+- [x] New tab
+- [x] Minimum column width
+- [x] Find in console (no header)
+- [x] Transparency (no header)
+- [x] `chown`/`chgrp` (cores older than protocol 44)
 
 ### Details (0 of 6)
 

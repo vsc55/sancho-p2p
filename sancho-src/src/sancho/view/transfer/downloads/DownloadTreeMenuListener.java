@@ -5,8 +5,6 @@ import java.util.List;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.Separator;
-import org.eclipse.jface.dialogs.Dialog;
-import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.jface.viewers.CustomTreeViewer;
 import org.eclipse.jface.viewers.DoubleClickEvent;
 import org.eclipse.jface.viewers.IDoubleClickListener;
@@ -21,19 +19,8 @@ import org.eclipse.swt.dnd.DropTargetEvent;
 import org.eclipse.swt.dnd.FileTransfer;
 import org.eclipse.swt.dnd.TextTransfer;
 import org.eclipse.swt.dnd.Transfer;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.program.Program;
-import org.eclipse.swt.widgets.Button;
-import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Event;
-import org.eclipse.swt.widgets.Group;
-import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.MessageBox;
-import org.eclipse.swt.widgets.Scale;
-import org.eclipse.swt.widgets.Shell;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.AccountCollection;
 import sancho.model.mldonkey.Client;
@@ -43,17 +30,16 @@ import sancho.model.mldonkey.enums.EnumFormat;
 import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.model.mldonkey.enums.EnumPriority;
 import sancho.utility.SwissArmy;
-import sancho.utility.VersionInfo;
 import sancho.view.accounts.FileOwnerDialog;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.transfer.ClientDetailDialog;
 import sancho.view.transfer.FileClient;
 import sancho.view.transfer.FileDetailDialog;
 import sancho.view.transfer.UniformResourceLocator;
-import sancho.view.utility.CSpinner;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.TextDialog;
 import sancho.view.utility.MyMenuManager;
 import sancho.view.utility.SResources;
-import sancho.view.utility.WidgetFactory;
 import sancho.view.viewer.GView;
 import sancho.view.viewer.table.GTableMenuListenerClient;
 
@@ -386,15 +372,21 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
    private void renameSelectedFiles() {
       for (int i = 0; i < this.selectedObjects.size(); i++) {
          File file = (File)this.selectedObjects.get(i);
-         InputDialog dialog = new InputDialog(this.gView.getShell(), SResources.getString("m.d.rename"), SResources.getString("m.d.rename"), file.getName(), null);
-         if (dialog.open() != 0) {
+         String newName = new TextDialog(
+               this.gView.getShell(),
+               DialogIcon.PENCIL,
+               SResources.getString("dlg.renameDownload.heading"),
+               file.getName(),
+               "ac.newName",
+               file.getName(),
+               "b.rename"
+            )
+            .ask();
+         if (newName == null) {
             break;
          }
 
-         String newName = dialog.getValue();
-         if (!newName.equals("") && file != null) {
-            file.rename(newName);
-         }
+         file.rename(newName);
       }
    }
 
@@ -421,15 +413,11 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
       }
 
       public void run() {
-         InputDialog dialog = new InputDialog(
-            gView.getShell(),
-            SResources.getString("dd.f.addMirror"),
-            SResources.getString("dd.f.addMirrorInfo"),
-            "",
-            null
-         );
-         dialog.open();
-         String value = dialog.getValue();
+         String value = new TextDialog(
+               gView.getShell(), DialogIcon.MIRROR, SResources.getString("dd.f.addMirror"), SResources.getString("dlg.mirror.header"), "dlg.address", "", "b.add"
+            )
+            .withValidator(TextDialog.startsWith("http://", "https://", "ftp://"))
+            .ask();
          if (value != null) {
             Sancho.send((short)29, "mirror " + this.file.getId() + " " + value);
          }
@@ -448,6 +436,13 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
       }
    }
 
+   // For the cores that do not send the lists of users and groups. Null if it is cancelled.
+   private String askForOwner(String headingKey, String labelKey) {
+      int count = this.selectedObjects.size();
+      String files = count == 1 ? ((File)this.selectedObjects.get(0)).getName() : TextDialog.format("ac.fileOwner.count", String.valueOf(count));
+      return new TextDialog(this.gView.getShell(), DialogIcon.OWNER, SResources.getString(headingKey), files, labelKey, "", "b.change").ask();
+   }
+
    // Menu action: changes the group of each selected file.
    private class ChgrpAction extends Action {
       public ChgrpAction() {
@@ -456,9 +451,7 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
       }
 
       public void run() {
-         InputDialog dialog = new InputDialog(gView.getShell(), "chgrp", "chgrp", "", null);
-         dialog.open();
-         String group = dialog.getValue();
+         String group = askForOwner("dlg.chgrp.heading", "dd.f.group");
          if (group == null) {
             return;
          }
@@ -478,9 +471,7 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
       }
 
       public void run() {
-         InputDialog dialog = new InputDialog(gView.getShell(), "chown", "chown", "", null);
-         dialog.open();
-         String owner = dialog.getValue();
+         String owner = askForOwner("dlg.chown.heading", "ac.fileOwner.owner");
          if (owner == null) {
             return;
          }
@@ -551,18 +542,13 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
                return;
             }
 
-            InputDialog dialog = new InputDialog(
-               gView.getShell(),
-               SResources.getString("m.d.commitAs"),
-               SResources.getString("m.d.commitAs"),
-               selectedFile.getName(),
-               null
-            );
-            if (dialog.open() == 0) {
-               String value = dialog.getValue();
-               if (!value.equals("") && selectedFile != null) {
-                  selectedFile.saveFileAs(value);
-               }
+            File file = selectedFile;
+            String name = new TextDialog(
+                  gView.getShell(), DialogIcon.SAVE, SResources.getString("dlg.saveAs.heading"), file.getName(), "ac.name", file.getName(), "b.save"
+               )
+               .ask();
+            if (name != null) {
+               file.saveFileAs(name);
             }
          } else if (selectedFile != null) {
             selectedFile.saveFileAs(this.commitAs);
@@ -599,26 +585,24 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
       }
 
       public void run() {
-         String title = SResources.getString("m.d.priority")
-            + " ("
-            + (this.relative ? SResources.getString("m.d.priorityRelative") : SResources.getString("m.d.priorityAbsolute"))
-            + ")";
-         PriorityInputDialog dialog = new PriorityInputDialog(
-            gView.getShell(), title, this.relative ? 0 : selectedFile.getPriority()
-         );
-         if (dialog.open() == 0) {
-            int value = dialog.getIntValue();
-            int increment = dialog.getIncIntValue();
+         List<File> files = new ArrayList<>();
+         for (Object selected : selectedObjects) {
+            if (((File)selected).getFileStateEnum() != EnumFileState.DOWNLOADED) {
+               files.add((File)selected);
+            }
+         }
 
-            for (int i = 0; i < selectedObjects.size(); i++) {
-               File file = (File)selectedObjects.get(i);
-               if (file.getFileStateEnum() != EnumFileState.DOWNLOADED) {
-                  file.sendPriority(this.relative, value);
-                  int newValue = value += increment;
-                  if (newValue <= 255 && newValue >= -255) {
-                     value = newValue;
-                  }
-               }
+         if (files.isEmpty()) {
+            return;
+         }
+
+         PriorityDialog dialog = new PriorityDialog(gView.getShell(), files, this.relative);
+         if (dialog.open() == 0) {
+            int value = dialog.getPriority();
+
+            for (File file : files) {
+               file.sendPriority(this.relative, value);
+               value = Math.max(-PriorityDialog.MAX_NEXT, Math.min(PriorityDialog.MAX_NEXT, value + dialog.getStep()));
             }
          }
       }
@@ -707,133 +691,6 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
 
       public boolean isChecked() {
          return selectedFile.getPriorityEnum() == this.enumPriority;
-      }
-   }
-
-   // Dialog: prompts for a custom priority value and optional increment.
-   private static class PriorityInputDialog extends Dialog {
-      int initialValue;
-      int intValue;
-      int incValue;
-      String title;
-      CSpinner spinner;
-      CSpinner spinner2;
-      Button okButton;
-
-      public PriorityInputDialog(Shell shell, String title, int initialValue) {
-         super(shell);
-         this.initialValue = initialValue;
-         this.title = title;
-      }
-
-      protected void configureShell(Shell shell) {
-         super.configureShell(shell);
-         shell.setImage(VersionInfo.getProgramIcon());
-         shell.setText(this.title);
-      }
-
-      protected void createButtonsForButtonBar(Composite parent) {
-         this.okButton = this.createButton(parent, 0, SResources.getString("b.ok"), true);
-         this.createButton(parent, 1, SResources.getString("b.cancel"), false);
-         this.spinner.setFocus();
-      }
-
-      protected Button getOkButton() {
-         return this.okButton;
-      }
-
-      protected Control createDialogArea(Composite parent) {
-         Composite composite = (Composite)super.createDialogArea(parent);
-         composite.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 10, 5, false));
-         Scale scale = new Scale(composite, 256);
-         GridData gridData = new GridData(768);
-         gridData.widthHint = 300;
-         scale.setLayoutData(gridData);
-         scale.setMinimum(0);
-         scale.setMaximum(200);
-         scale.setIncrement(1);
-         scale.setPageIncrement(5);
-         if (this.initialValue < -100) {
-            scale.setSelection(0);
-         } else if (this.initialValue > 100) {
-            scale.setSelection(200);
-         } else {
-            scale.setSelection(this.initialValue + 100);
-         }
-
-         scale.addSelectionListener(new SelectionAdapter() {
-            public void widgetSelected(SelectionEvent event) {
-               int value = scale.getSelection() - 100;
-               spinner.setSelection(value);
-            }
-         });
-         this.spinner = new CSpinner(composite, 2048);
-         this.spinner.setMinimum(-200);
-         this.spinner.setMaximum(200);
-         this.spinner.setSelection(this.initialValue);
-         this.spinner.addListener(31, new Listener() {
-            public void handleEvent(Event event) {
-               if (event.detail != 2 && event.detail == 4) {
-                  onClose();
-                  close();
-               }
-            }
-         });
-         Composite optionsComposite = new Composite(composite, 0);
-         optionsComposite.setLayout(WidgetFactory.createGridLayout(1, 25, 5, 10, 5, false));
-         gridData = new GridData(768);
-         gridData.horizontalSpan = 2;
-         optionsComposite.setLayoutData(gridData);
-         optionsComposite.setLayoutData(gridData);
-         Group group = new Group(optionsComposite, 0);
-         group.setLayout(WidgetFactory.createGridLayout(2, 5, 5, 10, 5, false));
-         gridData = new GridData(768);
-         group.setLayoutData(gridData);
-         group.setText(SResources.getString("m.d.priorityOptInc"));
-         Scale incScale = new Scale(group, 256);
-         incScale.setLayoutData(new GridData(768));
-         incScale.setMinimum(0);
-         incScale.setMaximum(40);
-         incScale.setIncrement(1);
-         incScale.setPageIncrement(5);
-         incScale.setSelection(20);
-         incScale.addSelectionListener(new SelectionAdapter() {
-            public void widgetSelected(SelectionEvent event) {
-               int value = incScale.getSelection() - 20;
-               spinner2.setSelection(value);
-            }
-         });
-         this.spinner2 = new CSpinner(group, 2048);
-         this.spinner2.setMinimum(-20);
-         this.spinner2.setMaximum(20);
-         this.spinner2.setSelection(0);
-         this.spinner2.addListener(31, new Listener() {
-            public void handleEvent(Event event) {
-               if (event.detail != 2 && event.detail == 4) {
-                  onClose();
-                  close();
-               }
-            }
-         });
-         return composite;
-      }
-
-      protected void onClose() {
-         this.intValue = this.spinner.getSelection();
-         this.incValue = this.spinner2.getSelection();
-      }
-
-      protected void buttonPressed(int buttonId) {
-         this.onClose();
-         super.buttonPressed(buttonId);
-      }
-
-      public int getIntValue() {
-         return this.intValue;
-      }
-
-      public int getIncIntValue() {
-         return this.incValue;
       }
    }
 

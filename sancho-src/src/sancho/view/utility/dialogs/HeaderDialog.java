@@ -15,7 +15,9 @@ import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Scale;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Spinner;
 import sancho.utility.VersionInfo;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
@@ -23,7 +25,7 @@ import sancho.view.utility.WidgetFactory;
 /**
  * Base of the windows with the common look: a header with an icon, a title and a line that explains the window, then the
  * content and, below a line, the buttons. The button that accepts says what it does. In a window that deletes something,
- * Enter cancels.
+ * Enter cancels. A small window can do without the header.
  */
 public abstract class HeaderDialog extends Dialog {
    public enum Tone {
@@ -100,8 +102,11 @@ public abstract class HeaderDialog extends Dialog {
 
    // Returns the part for the content, below the header.
    protected Control createDialogArea(Composite parent) {
-      this.createHeader(parent);
-      createLine(parent, 1);
+      if (!this.heading.isEmpty()) {
+         this.createHeader(parent);
+         createLine(parent, 1);
+      }
+
       Composite composite = (Composite)super.createDialogArea(parent);
       composite.setLayout(WidgetFactory.createGridLayout(2, MARGIN, 14, 10, 8, false));
       return composite;
@@ -236,6 +241,47 @@ public abstract class HeaderDialog extends Dialog {
       cell.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false));
       this.createLabel(cell, labelKey).setForeground(mix(panel.getForeground(), panel.getBackground(), 70));
       this.createWrappedLabel(cell, value, 25, 1);
+   }
+
+   protected Spinner createSpinner(Composite composite, int minimum, int maximum, int value, Runnable listener) {
+      Spinner spinner = new Spinner(composite, SWT.BORDER);
+      spinner.setMaximum(maximum);
+      spinner.setMinimum(minimum);
+      spinner.setSelection(value);
+      GridData gridData = new GridData();
+      gridData.widthHint = this.convertWidthInCharsToPixels(8);
+      spinner.setLayoutData(gridData);
+      spinner.addListener(SWT.Modify, event -> listener.run());
+      return spinner;
+   }
+
+   // A slider and a number, which move together. The slider can have a shorter range, for the usual values.
+   protected Spinner createScale(Composite composite, int minimum, int maximum, int scaleMinimum, int scaleMaximum, int value, Runnable listener) {
+      Composite row = this.createRow(composite, 2);
+      Scale scale = new Scale(row, SWT.HORIZONTAL);
+      GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
+      gridData.widthHint = this.convertWidthInCharsToPixels(35);
+      scale.setLayoutData(gridData);
+      // A slider has no negative values.
+      scale.setMaximum(scaleMaximum - scaleMinimum);
+      scale.setPageIncrement(Math.max(1, (scaleMaximum - scaleMinimum) / 20));
+      scale.setSelection(value - scaleMinimum);
+      Spinner spinner = this.createSpinner(row, minimum, maximum, value, listener);
+      scale.addListener(SWT.Selection, event -> spinner.setSelection(scale.getSelection() + scaleMinimum));
+      spinner.addListener(SWT.Modify, event -> {
+         int position = Math.max(0, Math.min(scale.getMaximum(), spinner.getSelection() - scaleMinimum));
+         if (scale.getSelection() != position) {
+            scale.setSelection(position);
+         }
+      });
+      return spinner;
+   }
+
+   protected Composite createRow(Composite composite, int columns) {
+      Composite row = new Composite(composite, SWT.NONE);
+      row.setLayout(WidgetFactory.createGridLayout(columns, 0, 0, 8, 0, false));
+      row.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+      return row;
    }
 
    protected Label createWrappedLabel(Composite composite, String text, int widthInChars, int columns) {
