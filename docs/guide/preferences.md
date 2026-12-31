@@ -4,6 +4,9 @@ Open *Tools → Preferences*.
 
 ![The preferences window](../img/preferences.png)
 
+Some options have an **i** next to their name. Put the pointer over it, or click it, to see more help and
+examples.
+
 | Page | What it changes |
 |---|---|
 | Sancho | How Sancho works: connection, downloads, search, console, servers and so on |

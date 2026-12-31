@@ -68,9 +68,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   do not go through the tunnel. After an error, the window opens with the connection that failed, not with the
   default one.
 - **Preferences.** The options are in groups with a title, with shorter texts. The longest tabs, such as
-  *Downloads*, have a row of buttons below the tabs for their sections. The language is chosen by its name. The pages of the core are together, below *Core*. Only what you
-  change is saved, so an option of the core that another person changed at the same time is not lost. The mouse
-  wheel moves the page and never changes a value.
+  *Downloads*, have a row of buttons below the tabs for their sections. The options that need more explanation
+  have an **i** next to their name, which shows help with examples. The language is chosen by its name. The pages
+  of the core are together, below *Core*. Only what you change is saved, so an option of the core that another
+  person changed at the same time is not lost. The mouse wheel moves the page and never changes a value.
 - **Error report.** Sancho no longer adds the folder of its settings or the SSH server to the text, because the
   report is public. The same button copies it and opens the form.
 

@@ -88,7 +88,7 @@ class DisplayPreferencePage extends CPreferencePage {
          "resultFakeColor", "p.d.search.fake"
       );
       tab.addGroup("p.group.formats");
-      tab.addText("searchFormats", "p.d.search.formats");
+      tab.withHelp("p.help.searchFormats").addText("searchFormats", "p.d.search.formats");
       tab.finish();
    }
 

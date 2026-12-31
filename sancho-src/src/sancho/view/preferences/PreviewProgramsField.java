@@ -27,7 +27,7 @@ class PreviewProgramsField extends PreferenceField.StringField {
 
    PreviewProgramsField(PreferenceTab tab, PreferenceStore store) {
       super(store, "previewExtensions");
-      tab.addInfo("p.previewExtensionsInfo");
+      tab.withHelp("p.help.previewExtensions").addInfo("p.previewExtensionsInfo");
       Composite row = new Composite(tab.getContent(), SWT.NONE);
       row.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 10, 0, false));
       row.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 3, 1));

@@ -160,7 +160,7 @@ Why the injection and the unsigned JFace: see
 - `PreferenceTab` — a tab, or a page without tabs, with fields in groups: `addGroup`, `addCheck`, `addNumber`,
   `addText`, `addProgram`, `addFolder`, `addChoice`, `addColors`, `addFont`. A label with `(*)` adds the note of the
   restart, and a text in parentheses at the end of the label of a number, such as `(seconds)`, goes after the
-  number.
+  number. `withHelp(key)` before one of them adds an `InfoButton` with more help.
 - `PreferenceSections` — a long tab divided in sections, each one a `PreferenceTab`, with the row of buttons of
   `SectionBar` (`sancho.view.utility.dialogs`).
 - `PreferenceField` — the value of a preference in its control. It only saves what the user changed.
@@ -214,6 +214,8 @@ These windows have the common look of `sancho.view.utility.dialogs`, which the r
   bandwidth menu of the tray, the status bar and the drop box.
 - `DialogIcon` — the icons, drawn as lines so that they are sharp at any size.
 - `UnderlineTabRenderer` — the tabs inside a window.
+- `InfoButton` — an "i" next to an option that shows more help about it, such as examples. It works with the
+  pointer, a click or the space key.
 
 #### i18n (`SResources`)
 

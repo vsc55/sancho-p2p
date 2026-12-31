@@ -42,7 +42,7 @@ class RootPreferencePage extends CPreferencePage {
    private void createGeneralTab(PreferenceTab tab) {
       tab.addGroup("hm.ownCore");
       tab.addInfo("hm.ownCoreText");
-      tab.addProgram("coreExecutable", "hm.program");
+      tab.withHelp("p.help.ownCore").addProgram("coreExecutable", "hm.program");
       tab.addNumber("killSpawnedCoreDelay", "p.r.general.killSpawnedCoreDelay", 1, 1000);
       tab.addCheck("killSpawnedCoreOnExit", "p.r.general.killSpawnedCoreOnExit");
       tab.addGroup("hm.step.connection");
@@ -83,7 +83,7 @@ class RootPreferencePage extends CPreferencePage {
          texts.add(name.isEmpty() ? code : code + " - " + name);
       }
 
-      tab.addChoice("locale", "p.r.general.locale", values.toArray(new String[0]), texts.toArray(new String[0]));
+      tab.withHelp("p.help.locale").addChoice("locale", "p.r.general.locale", values.toArray(new String[0]), texts.toArray(new String[0]));
    }
 
    private void createDownloadsTab(PreferenceSections sections) {
@@ -102,7 +102,7 @@ class RootPreferencePage extends CPreferencePage {
       tab.addInfo("p.delayInfo");
       tab.addGroup("p.group.table");
       String preview = SResources.getString("m.d.preview");
-      tab.addChoice(
+      tab.withHelp("p.help.doubleClick").addChoice(
          "dlFileDoubleClick",
          "p.r.downloads.fileDoubleClick",
          new String[]{"0", "1", "2"},
@@ -126,10 +126,10 @@ class RootPreferencePage extends CPreferencePage {
 
    private void createPreview(PreferenceTab tab) {
       tab.addInfo("p.previewInfo");
-      tab.addProgram("previewExecutable", "p.r.downloads.previewExecutable");
-      tab.addFolder("previewWorkingDirectory", "p.r.downloads.previewWorkingDirectory");
-      tab.addFolder("previewDownloadDirectory", "p.r.downloads.previewDownloadDirectory");
-      tab.addCheck("previewUseHttp", "p.r.downloads.previewUseHttp");
+      tab.withHelp("p.help.preview").addProgram("previewExecutable", "p.r.downloads.previewExecutable");
+      tab.withHelp("p.help.previewTemp").addFolder("previewWorkingDirectory", "p.r.downloads.previewWorkingDirectory");
+      tab.withHelp("p.help.previewFolder").addFolder("previewDownloadDirectory", "p.r.downloads.previewDownloadDirectory");
+      tab.withHelp("p.help.previewHttp").addCheck("previewUseHttp", "p.r.downloads.previewUseHttp");
       tab.addInfo("p.previewHttpInfo");
       this.addField(new PreviewProgramsField(tab, this.getStore()));
       tab.finish();
@@ -137,12 +137,14 @@ class RootPreferencePage extends CPreferencePage {
 
    private void createExplorer(PreferenceTab tab) {
       tab.addInfo("p.explorerInfo");
-      tab.addProgram("explorerExecutable", "p.r.downloads.explorerExecutable");
-      tab.addFolder("explorerOpenFolder", "p.r.downloads.explorerOpenFolder");
+      tab.withHelp("p.help.explorer").addProgram("explorerExecutable", "p.r.downloads.explorerExecutable");
+      tab.withHelp("p.help.explorerFolder").addFolder("explorerOpenFolder", "p.r.downloads.explorerOpenFolder");
       tab.finish();
    }
 
    private void createWebServices(PreferenceTab tab) {
+      tab.withHelp("p.help.webServices").addInfo("p.webServicesInfo");
+
       for (int i = 1; i < 6; i++) {
          tab.addPair(String.valueOf(i), "webServiceName" + i, "p.r.downloads.webservice.name", "webServiceURL" + i, "p.r.downloads.webservice.url");
       }
@@ -163,6 +165,7 @@ class RootPreferencePage extends CPreferencePage {
    private void createConsoleTab(PreferenceTab tab) {
       tab.addNumber("consoleMaxLines", "p.r.console.maxLines", 25, 10000);
       tab.addGroup("l.toolItems");
+      tab.withHelp("p.help.consoleButtons");
       this.addToolItems(tab, "consoleToolItem", "p.r.console.toolItems", "p.r.console.toolItem");
       tab.finish();
    }
@@ -199,13 +202,13 @@ class RootPreferencePage extends CPreferencePage {
       if (SWT.getPlatform().equals("gtk")) {
          PreferenceTab program = sections.addSection("p.r.general.defaultBrowser");
          program.addInfo("p.webBrowserInfo");
-         program.addProgram("defaultWebBrowser", "hm.program");
+         program.withHelp("p.help.webBrowser").addProgram("defaultWebBrowser", "hm.program");
          program.finish();
       }
 
       PreferenceTab favorites = sections.addSection("l.favorites");
-      favorites.addFile("bookmarksFile", "p.r.webbrowser.bookmarksFile", "*.html", "*.htm");
-      favorites.addFile("adrFile", "p.r.webbrowser.adrFile", "*.adr");
+      favorites.withHelp("p.help.bookmarks").addFile("bookmarksFile", "p.r.webbrowser.bookmarksFile", "*.html", "*.htm");
+      favorites.withHelp("p.help.adr").addFile("adrFile", "p.r.webbrowser.adrFile", "*.adr");
       favorites.addNumber("maxFavoriteLength", "p.r.webbrowser.maxFavoriteLength", 0, 500);
       favorites.finish();
       PreferenceTab buttons = sections.addSection("l.toolItems");

@@ -25,11 +25,12 @@ import org.eclipse.swt.widgets.Text;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
 import sancho.view.utility.dialogs.HeaderDialog;
+import sancho.view.utility.dialogs.InfoButton;
 
 /**
  * Some of the fields of a page, in groups with a title. The labels of all the groups are aligned. A text with "(*)" is of
  * an option that needs a restart, and one that ends with something in parentheses, such as "(seconds)", has it after the
- * number.
+ * number. A field can have a button with more help: withHelp(key).addText(...).
  */
 class PreferenceTab {
    private static final int COLUMNS = 3;
@@ -43,6 +44,7 @@ class PreferenceTab {
    private final ScrolledComposite scrolledComposite;
    private final Composite content;
    private boolean needsRestart;
+   private String nextHelpKey;
 
    PreferenceTab(CPreferencePage page, Composite parent) {
       this.page = page;
@@ -68,6 +70,25 @@ class PreferenceTab {
       return this.scrolledComposite;
    }
 
+   // For the next field that is added.
+   PreferenceTab withHelp(String key) {
+      this.nextHelpKey = key;
+      return this;
+   }
+
+   // Where to create the text of the next field: with help, it shares the cell with the button.
+   private Composite createHelpCell(int columns) {
+      Composite cell = new Composite(this.content, SWT.NONE);
+      cell.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 5, 0, false));
+      cell.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, columns, 1));
+      return cell;
+   }
+
+   private void createHelpButton(Composite cell) {
+      new InfoButton(cell, SResources.getString(this.nextHelpKey));
+      this.nextHelpKey = null;
+   }
+
    // After the last field.
    void finish() {
       if (this.needsRestart) {
@@ -90,12 +111,18 @@ class PreferenceTab {
    }
 
    Label addInfo(String key) {
-      Label label = new Label(this.content, SWT.WRAP);
+      boolean hasHelp = this.nextHelpKey != null;
+      Composite parent = hasHelp ? this.createHelpCell(COLUMNS) : this.content;
+      Label label = new Label(parent, SWT.WRAP);
       label.setText(HeaderDialog.escape(getInfo(key)));
       label.setForeground(HeaderDialog.mix(this.content.getForeground(), this.content.getBackground(), 70));
-      GridData gridData = this.span(COLUMNS);
-      gridData.widthHint = INFO_WIDTH;
+      GridData gridData = hasHelp ? new GridData() : this.span(COLUMNS);
+      gridData.widthHint = hasHelp ? Math.min(INFO_WIDTH, label.computeSize(SWT.DEFAULT, SWT.DEFAULT).x) : INFO_WIDTH;
       label.setLayoutData(gridData);
+      if (hasHelp) {
+         this.createHelpButton(parent);
+      }
+
       return label;
    }
 
@@ -119,8 +146,14 @@ class PreferenceTab {
    }
 
    Label addLabel(Composite composite, String text) {
-      Label label = new Label(composite, SWT.NONE);
+      boolean hasHelp = this.nextHelpKey != null;
+      Composite parent = hasHelp ? this.createHelpCell(1) : composite;
+      Label label = new Label(parent, SWT.NONE);
       label.setText(HeaderDialog.escape(this.getText(text)));
+      if (hasHelp) {
+         this.createHelpButton(parent);
+      }
+
       return label;
    }
 
@@ -142,10 +175,16 @@ class PreferenceTab {
    }
 
    PreferenceField.Check addCheckText(String name, String text, String toolTip) {
-      Button button = new Button(this.content, SWT.CHECK);
+      boolean hasHelp = this.nextHelpKey != null;
+      Composite parent = hasHelp ? this.createHelpCell(COLUMNS) : this.content;
+      Button button = new Button(parent, SWT.CHECK);
       button.setText(HeaderDialog.escape(this.getText(text)));
       button.setToolTipText(toolTip);
-      button.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, COLUMNS, 1));
+      button.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, hasHelp ? 1 : COLUMNS, 1));
+      if (hasHelp) {
+         this.createHelpButton(parent);
+      }
+
       return this.add(new PreferenceField.Check(this.store, name, button));
    }
 
