@@ -157,6 +157,9 @@ preferences. Sancho translates these texts of field 5, one for each line:
 - `Can't set <option>: the value is not a valid port`
 - `Can't set <option>: this core was built without this network`
 
+Also the one of a torrent that the core shares already: `Torrent <name> is already downloaded, and this core shares
+it`. For a torrent of a web site it only comes in the console, after `WARNING: download <n> (<file>): `.
+
 Console commands (opcode 29) have no opcode 60: the core answers them only in the console, with the command
 (`Eval command: reshare`) and a text that starts with "You are not allowed to". `ConsoleMessage` recognizes
 it and shows it in the status bar too, translated through the `refused.command*` keys if it knows the command.

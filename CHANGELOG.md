@@ -30,6 +30,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Copy in the *Debug* window.** Copies the whole text.
 - **Notice of the torrents without useful trackers.** The core only uses `http` and `udp` trackers. If it says
   that a new torrent has none, the status bar shows it, with the name and if it can still find sources.
+- **Notice of the torrents that you have already.** If the core says that a torrent is downloaded already and that it
+  shares it, the status bar shows it.
 - **`server.met` from an `https://` address.** Sancho downloads the list and sends the servers to the core. It is
   only once: with an `http://` address the core keeps it and updates the list by itself.
 - **Certificates that are not valid.** When an `https://` site has one, for example a server of your own network

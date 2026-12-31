@@ -7,6 +7,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.utility.MessageBuffer;
+import sancho.model.mldonkey.utility.RefusedRequest;
 import sancho.utility.HttpsDownload;
 import sancho.utility.MyObservable;
 import sancho.utility.SwissArmy;
@@ -24,6 +25,8 @@ public class ConsoleMessage extends MyObservable implements IObject {
    private static final Pattern NO_TRACKERS = Pattern.compile(
       "^WARNING: download \\d+ \\((.*)\\): (all its|none of its) trackers [^\\r\\n]*\\. (It is private|It can only|DHT is off)", Pattern.MULTILINE
    );
+   // A torrent of a web site has no request to refuse: the core had already accepted the address.
+   private static final Pattern DOWNLOADED_TORRENT = Pattern.compile("^WARNING: download \\d+ \\(.*\\): (Torrent .* is already downloaded, [^\\r\\n]*)", Pattern.MULTILINE);
    private static final Pattern REDIRECTED = Pattern.compile("^Failure: (http://\\S+) redirects to https: ", Pattern.MULTILINE | Pattern.CASE_INSENSITIVE);
    // The core repeats its last texts in each connection.
    private static final Set<String> SHOWN_NOTICES = Collections.synchronizedSet(new HashSet<>());
@@ -58,6 +61,7 @@ public class ConsoleMessage extends MyObservable implements IObject {
 
       this.showRefusedCommand(chunk);
       this.showNoTrackers(chunk);
+      this.showDownloadedTorrent(chunk);
       Matcher redirected = REDIRECTED.matcher(chunk);
       if (redirected.find()) {
          HttpsDownload.onRedirected(redirected.group(1));
@@ -75,6 +79,15 @@ public class ConsoleMessage extends MyObservable implements IObject {
          String outcome = matcher.group(3);
          String outcomeKey = outcome.startsWith("It is") ? "sl.trackers.private" : outcome.startsWith("It can") ? "sl.trackers.onlyDHT" : "sl.trackers.noDHT";
          Sancho.showNotice(HeaderDialog.format(reasonKey, matcher.group(1)) + ". " + SResources.getString(outcomeKey));
+      }
+   }
+
+   private void showDownloadedTorrent(String chunk) {
+      Matcher matcher = DOWNLOADED_TORRENT.matcher(chunk);
+      while (matcher.find()) {
+         if (SHOWN_NOTICES.add(matcher.group())) {
+            Sancho.showNotice(RefusedRequest.translateReason(matcher.group(1)));
+         }
       }
    }
 
