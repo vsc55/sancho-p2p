@@ -16,6 +16,7 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.swt.widgets.Shell;
+import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.view.MainWindow;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
@@ -113,12 +114,14 @@ public abstract class DetailDialog extends HeaderDialog {
       return valueLabel;
    }
 
-   // A file can have several hashes, one for each network.
-   protected Composite createFilePanel(Composite composite, String... hashes) {
+   // A file can have several hashes. The one of the BitTorrent network is of the torrent, not of the file, although it
+   // also arrives as a SHA-1.
+   protected Composite createFilePanel(Composite composite, EnumNetwork network, String... hashes) {
+      String name = network == EnumNetwork.BT ? SResources.getString("dlg.infohash") : getLabelText("dd.f.hash");
       Composite panel = this.createPanel(composite, DialogIcon.FILE, SResources.getString("l.file"));
 
       for (String hash : hashes) {
-         setFact(this.createFact(panel, getLabelText("dd.f.hash"), 2), hash);
+         setFact(this.createFact(panel, name, 2), hash);
       }
 
       return panel;

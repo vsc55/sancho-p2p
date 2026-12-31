@@ -80,7 +80,7 @@ public class ResultDetailDialog extends DetailDialog {
       }
 
       if (hashes != null && hashes.length > 0) {
-         this.createFilePanel(composite, hashes);
+         this.createFilePanel(composite, this.result.getEnumNetwork(), hashes);
       }
    }
 }

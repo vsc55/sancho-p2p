@@ -83,7 +83,9 @@ public class SharedFileDetailDialog extends AbstractDetailDialog {
       this.clRequests = this.createFact(facts, getLabelText("upload.requests"), 1);
       this.clUploaders = this.createFact(facts, getLabelText("dlg.sharedFile.uploaders"), 1);
       String[] hashes = this.sharedFile.getUIDs();
-      Composite panel = this.createFilePanel(page, hashes == null ? new String[]{this.sharedFile.getMD4().toUpperCase()} : hashes);
+      Composite panel = this.createFilePanel(
+         page, this.sharedFile.getEnumNetwork(), hashes == null ? new String[]{this.sharedFile.getMD4().toUpperCase()} : hashes
+      );
       this.clFormat = this.createFact(panel, getLabelText("dd.f.magic"), 2);
    }
 
