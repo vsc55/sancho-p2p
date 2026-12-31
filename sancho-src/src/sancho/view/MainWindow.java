@@ -5,6 +5,7 @@ import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.Predicate;
 import org.eclipse.jface.preference.PreferenceConverter;
 import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.swt.SWT;
@@ -94,6 +95,7 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    private volatile boolean guiReady;
    private static final int SHARES_TAB_INDEX = 3;
    private boolean sharesTabHidden;
+   private boolean uploadsHidden;
 
    public MainWindow(Display display) {
       Sancho.bHasLoaded = true;
@@ -191,7 +193,7 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
       // The window is fully built and opened now, so the tray icon may act on clicks.
       this.guiReady = true;
       if (this.coolBar != null) {
-         this.updateSharesTab();
+         this.updatePermissions();
       }
 
       try {
@@ -353,7 +355,7 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
 
    private void addTabs() {
       String ids = IDSelector.loadIDs("mainWindowTabs", this.getAllTabIDs());
-      this.sharesTabHidden = this.isSharesTabUseless();
+      this.sharesTabHidden = this.isForbidden(AccountCollection::canUseShares, this.sharesTabHidden);
 
       for (int i = 0; i < ids.length(); i++) {
          int tabIndex = ids.charAt(i) - 'A';
@@ -366,6 +368,7 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
          this.addTab(SHARES_TAB_INDEX);
       }
 
+      this.updateUploads();
       this.setVisible(true);
       AbstractTab tab = (AbstractTab)this.registeredTabs.get(0);
       tab.setActive();
@@ -377,21 +380,36 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
       }
    }
 
-   // The core sends no shared files to users who can neither list nor add them. Cores that do not say what the
-   // user can do keep the tab, and until the answer of a new connection arrives nothing changes.
-   private boolean isSharesTabUseless() {
+   // The core sends nothing for what the user is not allowed to see, so it would always be empty. Cores that do
+   // not say what the user can do keep it, and until the answer of a new connection arrives nothing changes.
+   private boolean isForbidden(Predicate<AccountCollection> permission, boolean current) {
       if (!Sancho.hasCollectionFactory()) {
-         return this.sharesTabHidden;
+         return current;
       } else if (!AccountCollection.isSupported(this.getCore())) {
          return false;
       } else {
          AccountCollection accounts = this.getCore().getAccountCollection();
-         return accounts.isLoaded() ? !accounts.canUseShares() : this.sharesTabHidden;
+         return accounts.isLoaded() ? !permission.test(accounts) : current;
+      }
+   }
+
+   private void updatePermissions() {
+      this.updateSharesTab();
+      this.updateUploads();
+   }
+
+   private void updateUploads() {
+      this.uploadsHidden = this.isForbidden(AccountCollection::canSeeUploads, this.uploadsHidden);
+
+      for (Object tab : this.registeredTabs) {
+         if (tab instanceof TransferTab) {
+            ((TransferTab)tab).setUploadsHidden(this.uploadsHidden);
+         }
       }
    }
 
    private void updateSharesTab() {
-      boolean hidden = this.isSharesTabUseless();
+      boolean hidden = this.isForbidden(AccountCollection::canUseShares, this.sharesTabHidden);
       if (hidden != this.sharesTabHidden) {
          this.sharesTabHidden = hidden;
          if (hidden) {
@@ -537,8 +555,8 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
       if (this.shell != null && !this.shell.isDisposed() && !this.closing) {
          if (observable instanceof AccountCollection && arg == observable) {
             this.shell.getDisplay().asyncExec(() -> {
-               if (!this.shell.isDisposed() && this.guiReady) {
-                  this.updateSharesTab();
+               if (!this.shell.isDisposed() && this.guiReady && this.coolBar != null) {
+                  this.updatePermissions();
                }
             });
          } else if (observable instanceof CoreFactory) {
@@ -568,7 +586,7 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
 
                         if (connected && MainWindow.this.coolBar != null) {
                            MainWindow.this.observeAccounts();
-                           MainWindow.this.updateSharesTab();
+                           MainWindow.this.updatePermissions();
                         }
 
                         if (MainWindow.this.statusLine != null) {

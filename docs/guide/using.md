@@ -5,7 +5,7 @@ Most of the actions are in the menu that opens when you **right-click** a row.
 
 | Section | What it has |
 |---|---|
-| Transfers | Downloads, where they come from, and who is downloading from you |
+| Transfers | Downloads, where they come from, and who is downloading from you. That last part is hidden if the core does not let you see it |
 | Search | Searches and their results |
 | Servers | The servers the core knows, and their users |
 | Shares | The files you share. Hidden if the core does not let you list or add them |

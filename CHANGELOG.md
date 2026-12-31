@@ -12,9 +12,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ### Changed
 
-- **No Shares tab without permission.** The core sends the shared files only to users who can list or add
-  them, so for the others the tab was always empty. It is now hidden for them, and comes back if they get
-  the permission. This needs a core with GUI protocol 44; with older ones the tab stays.
+- **No Shares tab or uploads panel without permission.** The core sends the shared files only to users who
+  can list or add them, and the uploads (at the bottom of Transfers) only to users who can see them, so for
+  the others both were always empty. They are now hidden, and come back if the user gets the permission.
+  This needs a core with GUI protocol 44; with older ones they stay.
 
 ### Fixed
 

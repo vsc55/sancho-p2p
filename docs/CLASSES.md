@@ -89,7 +89,7 @@ Subpackage `sancho.view.mainWindow`: `MenuBar` (File/View/Tools/Help menus, rebu
 
 | Tab | Shows |
 |---|---|
-| `TransferTab` | Downloads as a **tree** (file + per-chunk availability), their sources/clients, uploads, pending, comments, sub-files |
+| `TransferTab` | Downloads as a **tree** (file + per-chunk availability), their sources/clients, uploads, pending, comments, sub-files. `setUploadsHidden` hides uploads and pending if `AccountCollection.canSeeUploads` says that the user cannot see them |
 | `SearchTab` | Query editors (`SearchTab_Simple/_Advanced/_Audio` ← `ASearchTab`) + results per query (`ResultTableView`) |
 | `ServerTab` | Known servers + users of the selected server |
 | `SharesTab` | Shared/uploaded files (`UploadTableView`). `MainWindow.updateSharesTab` removes it if `AccountCollection.canUseShares` says that the user can neither list nor add them |
