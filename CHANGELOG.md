@@ -8,6 +8,16 @@ The upstream project's original changelog (2004–2006) is preserved at
 authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 (`git checkout 0.9.4-23`).
 
+## [0.9.20] — Unreleased
+
+### Fixed
+
+- **Buttons that did nothing without permission.** Some buttons, such as *Reshare directories* in the
+  Shares tab, send a console command. If the core refused it, only the console said so. The status bar now
+  shows it too.
+- **Negative "Remaining".** If the core reports more downloaded data than the size of the file, the
+  Remaining column and the file details show 0 instead of a negative number.
+
 ## [0.9.19] — 2026-12-31
 
 ### Added

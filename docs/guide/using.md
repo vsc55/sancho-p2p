@@ -61,4 +61,5 @@ an error are orange, and its warnings, such as a full disk, are yellow. You can 
 
 If you are not allowed to do something, or an option has an invalid value, the status bar at the bottom
 shows it for a few seconds. This needs a core with GUI protocol 43 or newer. With older ones, look in the
-console.
+console. Buttons that send a console command, such as *Reshare directories* in the Shares tab, show it with
+any core.
