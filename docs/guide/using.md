@@ -329,7 +329,7 @@ friend. With eDonkey and BitTorrent the list is empty.
 `http` addresses of `.torrent` files, go directly to the core.
 
 - Write an address and press Enter.
-- The numbers are your [favorite pages](options.md#buttons). Right-click the title for another tab, and for the favorites that
+- The buttons with a number are your [favorite pages](options.md#buttons): there are none until you write them. Right-click the title for another tab, and for the favorites that
   you have imported from your browser.
 - On Windows it uses Microsoft Edge (WebView2).
 

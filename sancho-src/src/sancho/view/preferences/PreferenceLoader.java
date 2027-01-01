@@ -355,10 +355,6 @@ public class PreferenceLoader {
       store.setDefault("consoleToolItem5", "sysinfo");
       store.setDefault("webBrowserTabsOnTop", false);
       store.setDefault("webBrowserToolItems", 4);
-      store.setDefault("webBrowserToolItem1", "http://btjunkie.org/");
-      store.setDefault("webBrowserToolItem2", "http://mininova.org/");
-      store.setDefault("webBrowserToolItem3", "http://eztv.it/");
-      store.setDefault("webBrowserToolItem4", "http://isohunt.com/");
       store.setDefault("maxFavoriteLength", 50);
       store.setDefault("hm_0_hostname", "127.0.0.1");
       store.setDefault("hm_0_username", "admin");
