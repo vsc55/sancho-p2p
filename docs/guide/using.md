@@ -1,20 +1,26 @@
 # Everyday use
 
+If you are new to MLDonkey, read [How it works](how-it-works.md) first: it explains what the core does and what Sancho does.
+There are complete tasks in [Examples](examples.md), and the tabs, columns, filters and keys are in
+[Customize the window](views.md).
+
+## The tabs
+
 The buttons at the top change between the sections of Sancho. You can also press `Ctrl+1` to `Ctrl+9`.
 Most of the actions are in the menu that opens when you **right-click** a row.
 
 | Section | What it has |
 |---|---|
-| Transfers | Downloads, where they come from, and who is downloading from you. That last part is hidden if the core does not let you see it |
-| Search | Searches and their results |
-| Servers | The servers the core knows, and their users |
-| Shares | The files you share, with their details in the right-click menu. Hidden if the core does not let you list or add them |
-| Console | The text console of the core. With a core of GUI protocol 44 or newer, only for administrators |
-| Statistics | Speed graphs and numbers for each network |
-| Friends | Your friends, their files and private messages |
-| Rooms | Chat rooms |
-| WebBrowser | A web browser inside Sancho |
-| Status | How the core is: version, speeds, networks, disks and ports, and the last notices. With a core of GUI protocol 44 or newer, only for administrators |
+| [Transfers](#downloads) | Downloads, where they come from, and who is downloading from you. That last part is hidden if the core does not let you see it |
+| [Search](#search) | Searches and their results |
+| [Servers](#servers) | The servers the core knows, and their users |
+| [Shares](#shared-files) | The files you share, with their details in the right-click menu. Hidden if the core does not let you list or add them |
+| [Console](#console) | The text console of the core. With a core of GUI protocol 44 or newer, only for administrators |
+| [Statistics](#statistics) | Speed graphs and numbers for each network |
+| [Friends](#friends) | Your friends, their files and private messages |
+| [Rooms](#rooms) | Chat rooms |
+| [WebBrowser](#web-browser) | A web browser inside Sancho |
+| [Status](#status) | How the core is: version, speeds, networks, disks and ports, and the last notices. With a core of GUI protocol 44 or newer, only for administrators |
 
 ## Downloads
 
@@ -37,6 +43,45 @@ preferences.
 
 To choose the columns, right-click the title of the list (*Downloads*) and open *Choose columns...*.
 
+### The menu of a download
+
+| Entry | What it does |
+|---|---|
+| *Commit selected*, *Commit as* | Moves a complete download to its final folder, with its name or with another one |
+| *File details*, *Comments* | The windows with its data, and what other users say about it |
+| *Add mirror* | Another address with the same file, for the `http`, `ftp` and `ssh` downloads |
+| *Pause*, *Resume*, *Cancel* | *Cancel* deletes what was already downloaded, and asks first |
+| *Priority* | From *very high* to *very low*. The core gives more to the ones with a higher one. *absolute* and *relative* are for a number |
+| *Preview* | Opens it before it is complete. See [Preview](options.md#preview) |
+| *Rename* | One of the names that the sources give to the file, or another one |
+| *Edit MP3 tags* | Only for MP3 files |
+| *Connect all* | Tries to connect to all its sources now |
+| *Verify chunks* | Checks again what is downloaded. Use it if the disk has had a problem |
+| *Update fileInfo* | Asks the core for its data now |
+| *Search similar* | Searches its name |
+| *Copy to clipboard* | Its link as `ed2k`, `sig2dat` or `magnet`, alone or ready for a web page (HTML) or a forum (BBCode) |
+| *Owner and group...* | Of which user it is. See [Users and groups](users.md#owner-and-group-of-a-download) |
+| *Web services* | Web pages to look it up |
+
+![The question before a download is cancelled](../img/cancel-download.png)
+
+### The buttons of the list
+
+In the title of the downloads, from left to right: open the [folder of the downloads](options.md#file-explorer), commit all
+the complete ones, show the clients, and close or open all the branches.
+
+### Who you are connected to
+
+![The downloads with their clients, and the uploaders](../img/transfers-clients.png)
+
+*Toggle clients table* shows at the right the clients of the download that you choose. Each one has its program, what it has
+sent you and the parts that it has. Double-click a download to see them below it, in the same list.
+
+Below are the **Uploaders**, the ones who download from you. The red button stops updating that list, for a slow connection.
+
+Right-click a client for *Client details*, *Add as friend*, or to ask for the list of its files. Many clients do not let
+others see it.
+
 ### Add a download
 
 - **From a link:** *File → Input link*, and paste an `ed2k`, `magnet` or `sig2dat` link, or the address of
@@ -47,6 +92,12 @@ To choose the columns, right-click the title of the list (*Downloads*) and open 
 - **From a file:** *File → Load .torrent files*, or `Ctrl+T`.
 - **From the web browser:** see [Links and .torrent files](links.md).
 - **From a search:** double-click a result.
+- **From an address of `http`, `ftp` or `ssh`:** the **+** button of the status bar, for a file that is not a torrent. It needs
+  the network FileTP:
+
+    ![The window to download from an address](../img/add-http.png)
+
+- **By dropping it** on the list. See [Drag and drop](views.md#drag-and-drop).
 
 If the status bar says that the core cannot use the trackers of a new torrent, it will have few sources or none:
 the core only uses `http` and `udp` trackers.
@@ -63,7 +114,41 @@ files are not touched.
 
 ## Shared files
 
-In the Shares tab, right-click a file and open *File details*:
+![The shared files](../img/shares.png)
+
+The list has what you have uploaded of each file, and how many times it has been asked for. What you download is shared when it
+is complete. To share other files:
+
+1. Press the **+** button, *Share a new directory*:
+
+    ![The window to share a folder](../img/share-folder.png)
+
+2. Write a folder **of the computer of the core**. *Browse...* looks in yours, so use it only if they are the same.
+3. Choose *What is shared*:
+
+    | Value | What it shares |
+    |---|---|
+    | `only_directory` | The files of that folder, without the ones inside it |
+    | `all_files` | Also the ones of the folders inside it |
+    | `directories` | Each folder inside it as one thing, as a torrent with several files |
+    | `mp3s` | The `.mp3` files of less than 10 MB, also in the folders inside it |
+    | `avis` | The `.avi` files of more than 500 MB, also in the folders inside it |
+    | `incoming_files` | Like `all_files`, and the finished downloads of one file are saved there |
+    | `incoming_directories` | Like `directories`, and the finished downloads of several files are saved there |
+
+4. With *Priority*, the files of a folder go before the others.
+
+The red button stops sharing a folder. It does not delete the files. The last one, *Reshare directories*, looks for new files
+now: the core does it by itself every 30 minutes.
+
+*Compute torrent*, in the menu of a file, makes a `.torrent` of it, with the address of its tracker and a comment. It needs
+BitTorrent:
+
+![The window to create a torrent](../img/compute-torrent.png)
+
+### The details of a shared file
+
+Right-click a file and open *File details*:
 
 - **Information:** size, format and hashes, how much has been uploaded and how many requests it has had.
 - **Downloading now:** the users who are downloading it. The core only says the name of the file, so with two
@@ -88,13 +173,45 @@ any of them, all the words are searched.
 
 What you type goes with you when you change the tab. *Clear* empties all the fields.
 
+*Search type* is where to search: *Remote*, in the networks; *Local*, in what the core has already seen; *Subscribe* keeps the
+search open for the new results.
+
+### The results
+
+![The results of a search](../img/search-results.png)
+
+Each search has its tab. Double-click a result to download it. The ones in green are files that you already have. Hold the
+pointer over one to see its data, or open *Result details* in its menu:
+
+![The details of a result](../img/result-details.png)
+
+- *Avail* is how many users have the file. With more, it is faster and more likely to be what it says.
+- The **Delete** key takes results out of the list.
+- The buttons of the title close all the tabs, ask more servers (*Extend searches*) and stop receiving results.
+- The box at the right filters the results. See [Filter a list](views.md#filter-a-list).
+
 ## Servers
 
-Right-click a server to connect to it, disconnect, remove it or mark it as preferred.
+![The list of servers](../img/servers.png)
+
+Only some networks have servers, such as eDonkey. The core connects to them by itself. The tabs at the bottom are for the
+connected ones and for all.
+
+Right-click a server to connect to it, disconnect, remove it or mark it as preferred. *Blacklist server* removes it, and it is
+not added again. *Get server users* fills the list below, if the server answers.
+
+The column *Id* says if the others can connect to you: with *high*, yes. With *low*, [open the
+ports](core-options.md#open-the-ports).
+
+The buttons of the title remove the old servers, and add one or a list of them:
+
+![The window to add a server](../img/add-server.png)
 
 *Add server.met* gets a list of servers from an address. There is no address by default: type one you trust, and
 Sancho remembers it. With an `http://` address, the core keeps it and updates the list by itself. With `https://`,
 Sancho downloads it only once.
+
+![The window to add a list of servers](../img/add-server-met.png)
 
 ## Console
 
@@ -170,10 +287,62 @@ The globe of the status bar opens a window that looks for links in a web page:
 Type the address and press *Search*. It finds the links that Sancho can download and the `.torrent` files. Choose some of
 them and press *Download selected*, or *Download all*.
 
-## Graph history
+## Statistics
+
+![The speed graphs and the networks](../img/statistics.png)
+
+At the left, what each network has downloaded and uploaded. At the right, the speed of the last minutes, with the one of now in
+the white box. The networks that send more numbers have their own tab at the top, for example with the clients of eDonkey by
+program.
+
+The graphs only have what has happened since Sancho was opened. Double-click one to change how it is drawn: with
+shades, with bars or with a line.
+
+### Graph history
 
 In *Statistics*, right-click the title of a graph and open *Graph by hours*. Each hour has two bars, the average and the
 maximum. *Delete graph history...* empties it, and asks first.
+
+## Friends
+
+![The list of friends](../img/friends.png)
+
+A friend is a user of eDonkey that you want to keep: the core connects to them, keeps a place for them to download from you, and
+you can send them messages.
+
+- **Add one:** *Add as friend*, in the menu of a client, or *Add friend by IP*, with the address and the port (usually 4662).
+- **Talk:** double-click the friend. When somebody writes to you, the status bar says *New message!*. Click it to read it.
+- **See their files:** *Request client files*. If the friend allows it, their folders and files appear at the right, and you
+  can download them.
+
+The messages are not encrypted.
+
+## Rooms
+
+Some networks have chat rooms. If one of yours has them, they are in the list. Right-click a room and choose *Set: Open* to
+go in, or *Set: Closed* to leave. Its tab has the conversation and the users who are there, and you can add any of them as a
+friend. With eDonkey and BitTorrent the list is empty.
+
+## Web browser
+
+*WebBrowser* opens web pages inside Sancho. The difference with yours is that the `ed2k`, `magnet` and `sig2dat` links, and the
+`http` addresses of `.torrent` files, go directly to the core.
+
+- Write an address and press Enter.
+- The numbers are your [favorite pages](options.md#buttons). Right-click the title for another tab, and for the favorites that
+  you have imported from your browser.
+- On Windows it uses Microsoft Edge (WebView2).
+
+## The menus
+
+| Menu | What it has |
+|---|---|
+| *File* | Add links and `.torrent` files, connect and disconnect, *Kill core* and exit |
+| *View* | The tabs, and which ones you see |
+| *Tools* | *Download history*, *Users and groups* or *Edit profile*, *Host manager*, *Preferences*, and [others](views.md#other-entries-of-the-tools-menu) |
+| *Help* | This guide, tell us about a problem, look for a new version, and *About* |
+
+> *Kill core* closes MLDonkey for everyone. You cannot start it again from Sancho, unless Sancho has its program.
 
 ## When the core refuses something
 

@@ -1,5 +1,7 @@
 # Troubleshooting
 
+If the downloads work but are slow, see [The downloads are slow](examples.md#the-downloads-are-slow).
+
 ## Sancho does not connect
 
 ![The notice when the core is not found](../img/core-not-found.png)

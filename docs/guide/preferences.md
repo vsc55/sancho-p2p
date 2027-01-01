@@ -4,16 +4,19 @@ Open *Tools → Preferences*.
 
 ![The preferences window](../img/preferences.png)
 
+[All the options of Sancho](options.md) has every one of them, with pictures, and
+[Options of the core](core-options.md), the most useful ones of MLDonkey. This page has what is common to all.
+
 Some options have an **i** next to their name. Put the pointer over it, or click it, to see more help and
 examples.
 
 | Page | What it changes |
 |---|---|
-| Sancho | How Sancho works: connection, downloads, search, console, servers and so on |
-| Appearance | Colors, fonts and how the tables look |
+| [Sancho](options.md#sancho-general) | How Sancho works: connection, downloads, search, console, servers and so on |
+| [Appearance](options.md#appearance-general) | Colors, fonts and how the tables look |
 | https certificates | [The sites that are allowed with a certificate that is not valid](#https-certificates) |
 | Windows registry | [Links and .torrent files](links.md) (only on Windows) |
-| Core, and the ones below it | The options of **MLDonkey itself** |
+| [Core](core-options.md), and the ones below it | The options of **MLDonkey itself** |
 
 > **The *Core* pages change the core, not Sancho.** The changes affect everyone who uses that core. They
 > only appear when you are connected, and the core can refuse them if you are not an administrator.

@@ -82,6 +82,9 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   have a header that says what the window is for, and the button says what it does (*Add*, *Save*,
   *Delete*...) instead of *Ok*. In most of them, *Save* is only enabled when something changes. In the windows
   that delete something, the Enter key cancels.
+- **Complete guide.** It has every option of Sancho, with its value when it is new and a picture of each page; the most
+  useful options of the core; how Sancho and the core work, with diagrams; how to customize the window; and examples step by
+  step. The tabs that were missing are there too. All the pictures are new.
 - **New icon of Sancho.** The two arrows are still there, now with simple lines like the other icons. It is sharp at
   any size: in the title of the windows, the task bar, the tray, the installers and the documentation.
 - **New icons.** The menus, the tool bars, the tabs, the tables and the status bar have the same style of icons as the

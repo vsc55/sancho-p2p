@@ -85,7 +85,7 @@ Read it on the **[website](https://vsc55.github.io/sancho-p2p/)**, which has a s
 
 | Document | Contents |
 | --- | --- |
-| [User guide](docs/README.md) | Install, connect, everyday use, users and groups, links, preferences, command line, troubleshooting |
+| [User guide](docs/README.md) | Install, connect, how it works, everyday use, every option, users and groups, links, examples, command line, troubleshooting |
 | [docs/OVERVIEW.md](docs/OVERVIEW.md) | Overview for developers: goal, functionality, technologies, requirements |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Package structure, design patterns, general & execution flow, improvement areas |
 | [docs/CLASSES.md](docs/CLASSES.md) | Components by package/class and the data model |
