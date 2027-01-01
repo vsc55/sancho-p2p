@@ -31,7 +31,7 @@ public class PreferenceLoader {
    private static Map colorMap = new Hashtable();
    private static List fontArray = new ArrayList();
    private static Map fontMap = new Hashtable();
-   private static PreferenceStore preferenceStore = null;
+   private static SettingsStore preferenceStore = null;
    public static boolean customPrefFile;
    public static boolean customHomeDir;
    public static String jvm;
@@ -79,7 +79,7 @@ public class PreferenceLoader {
       if (preferenceStore == null) {
          prefFileName = VersionInfo.getName() + ".pref";
          if (new File(prefFileName).exists()) {
-            preferenceStore = new PreferenceStore(prefFileName);
+            preferenceStore = new SettingsStore(prefFileName);
          } else {
             prefFileName = VersionInfo.getHomeDirectory() + prefFileName;
             File file = new File(prefFileName);
@@ -88,19 +88,20 @@ public class PreferenceLoader {
                parentDir.mkdirs();
             }
 
-            preferenceStore = new PreferenceStore(prefFileName);
+            preferenceStore = new SettingsStore(prefFileName);
          }
       }
 
-      try {
-         preferenceStore.load();
-      } catch (IOException ioException) {
-         preferenceStore.save();
-      }
+      preferenceStore.open(VersionInfo.getVersion());
+   }
+
+   // Tells if the settings could not be read, or could not be copied before changing the version.
+   public static void showProblem() {
+      preferenceStore.showProblem(null);
    }
 
    public static void initialize2() {
-      preferenceStore = (PreferenceStore)setDefaults(preferenceStore);
+      setDefaults(preferenceStore);
       HostObject.convertOldTunnels();
    }
 
@@ -563,6 +564,6 @@ public class PreferenceLoader {
    public static void setPrefFile(String fileName) {
       customPrefFile = true;
       prefFileName = fileName;
-      preferenceStore = new PreferenceStore(fileName);
+      preferenceStore = new SettingsStore(fileName);
    }
 }

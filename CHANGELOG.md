@@ -28,6 +28,9 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Rename and delete bandwidth options.** The window of the bandwidth has the buttons for it. The three that
   come with Sancho cannot be deleted.
 - **Copy in the *Debug* window.** Copies the whole text.
+- **Copy of the settings when you change the version.** The first time that Sancho opens the settings of another version, it
+  keeps a copy of them as they are, in the `backup` folder beside `sancho.pref`, before it changes anything. The last 5 are kept.
+  The guide says how to go back to the version before.
 - **Notice of the torrents without useful trackers.** The core only uses `http` and `udp` trackers. If it says
   that a new torrent has none, the status bar shows it, with the name and if it can still find sources.
 - **Notice of the torrents that you have already.** If the core says that a torrent is downloaded already and that it
@@ -173,6 +176,9 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ### Fixed
 
+- **Settings that could be lost.** If the computer stopped while Sancho saved them, or the disk was full, the file could be left
+  incomplete. The old one is now kept until the new one is complete. If the file cannot be read, Sancho says so and
+  does not write over it, and a damaged file no longer stops Sancho from starting.
 - **Connecting again.** If you disconnected and connected at once, Sancho could go on with the data of the old connection,
   and what you did then, such as pausing a download, did not reach the core.
 - **Error when the connection is lost.** If it happened just when Sancho was updating the networks of the search, the window of
