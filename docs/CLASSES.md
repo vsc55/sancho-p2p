@@ -149,7 +149,7 @@ on the virtual table.
 - `ICustomViewer` — common interface (`get/setColumnIDs`, `setInput`, `updateDisplay`, `clearAll`).
 - `CustomTableViewer extends TableViewer implements ICustomViewer` — **virtual/lazy** table with its own
   `parentToItemMap`, selection marshalling, and `myClear`/`replace` fixes for stale/duplicate rows.
-- `CustomTreeViewer extends TreeViewer` — analogous tree with expansion tracking, a chunk-image cache
+- `CustomTreeViewer extends TreeViewer` — analogous tree with expansion tracking
   and cell editors.
 
 Why the injection and the unsigned JFace: see
@@ -212,7 +212,7 @@ These windows have the common look of `sancho.view.utility.dialogs`, which all o
   usual fields (text, folder, number, slider). `validate()` returns an empty text for what is only missing.
 - `DetailDialog` — over `HeaderDialog` too, for the windows that show details: facts that can be copied, titles,
   tables, and only *Close*. `AbstractDetailDialog` (`sancho.view.transfer`) adds the bars of chunks and the live
-  update.
+  update. `ChunkBar` paints those bars and the ones of the table with the real pixels of the screen.
 - `TextDialog` and `HostDialog` — ask for one text, or for a host and a port, without a class for each case.
 - `QuestionDialog` — a question with buttons that say what they do. It can have a text, a list of names, a check and a
   third button. `ConfirmDialog` is the red one, before something that cannot be undone, and `NoticeDialog` only

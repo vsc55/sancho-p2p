@@ -118,6 +118,9 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 - **Ed25519 keys in the SSH tunnel.** The installers and the self-contained jar could not use them, neither yours nor the
   one of the server.
+- **Bar of chunks.** It was blurred with a display scaling over 100 %, and could skip some chunks. With more
+  than 200 chunks, the one of the table could show only the first ones, about half of the file in the worst case. The
+  one of the details did not change when a chunk was completed until the availability changed too.
 - **Ports that changed by chance.** *Restore defaults* put another port in some options of the core, because their
   default value is a random one each time that it starts. It no longer touches them: the ports of Donkey, Overnet
   and Kademlia, and the one of the DHT of BitTorrent.

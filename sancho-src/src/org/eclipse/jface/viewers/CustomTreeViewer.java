@@ -24,12 +24,10 @@ import org.eclipse.swt.widgets.Tree;
 import org.eclipse.swt.widgets.TreeItem;
 import sancho.utility.SwissArmy;
 import sancho.view.preferences.PreferenceLoader;
-import sancho.view.transfer.downloads.DownloadTreeLabelProvider;
 import sancho.view.viewer.table.GTableLabelProvider;
 import sancho.view.viewer.tree.GTreeContentProvider;
 
 public class CustomTreeViewer extends TreeViewer implements ICustomViewer {
-   private Hashtable chunkImageDataCache = new Hashtable();
    private Hashtable parentToItemMap = new Hashtable();
    private Hashtable parentToChildrenMap = new Hashtable();
    private TIntArrayList expandedIndex = new TIntArrayList();
@@ -270,7 +268,6 @@ public class CustomTreeViewer extends TreeViewer implements ICustomViewer {
    }
 
    public void remove(Object[] elements) {
-      this.removeFromCache(elements);
       this.preservingSelection(new Runnable() {
          public void run() {
             myInternalVirtualRefreshSome();
@@ -451,26 +448,9 @@ public class CustomTreeViewer extends TreeViewer implements ICustomViewer {
       super.preservingSelection(updateCode);
    }
 
-   public synchronized void removeFromCache(Object[] elements) {
-      for (int i = 0; i < elements.length; i++) {
-         this.removeFromCache(elements[i]);
-      }
-   }
-
-   public synchronized void removeFromCache(Object element) {
-      this.chunkImageDataCache.remove(element);
-      // The download tree caches its chunk images in the label provider, not here;
-      // prune that (the real) map too so it doesn't grow without bound.
-      IBaseLabelProvider labelProvider = this.getLabelProvider();
-      if (labelProvider instanceof DownloadTreeLabelProvider) {
-         ((DownloadTreeLabelProvider)labelProvider).removeFromCache(element);
-      }
-   }
-
    public void replace(Object element, TreeItem item) {
       TreeItem staleItem = (TreeItem)this.parentToItemMap.get(element);
       if (staleItem != null && staleItem != item) {
-         this.removeFromCache(element);
          if (!staleItem.isDisposed()) {
             staleItem.setData(null);
             staleItem.setItemCount(0);
@@ -563,7 +543,6 @@ public class CustomTreeViewer extends TreeViewer implements ICustomViewer {
                this.parentToChildrenMap.remove(parent);
             }
 
-            this.removeFromCache(childElement);
             if (!item.isDisposed()) {
                item.setData(null);
                item.dispose();
@@ -656,12 +635,10 @@ public class CustomTreeViewer extends TreeViewer implements ICustomViewer {
          // other reader of these maps (replace, replaceChild, removeChild) guards the
          // same way.
          if (item != null && item.isDisposed()) {
-            this.removeFromCache(element);
             item = null;
          }
 
          if (item != null) {
-            this.removeFromCache(element);
             clearedIndices.add(indices[i]);
             clearedItems.add(item);
             item.setData(null);
@@ -674,7 +651,6 @@ public class CustomTreeViewer extends TreeViewer implements ICustomViewer {
             Object[] childKeys = SwissArmy.toArray(childMap.keySet());
 
             for (int k = 0; k < childKeys.length; k++) {
-               this.removeFromCache(childKeys[k]);
                TreeItem childItem = (TreeItem)childMap.get(childKeys[k]);
                if (childItem != null && !childItem.isDisposed()) {
                   childItem.setData(null);
