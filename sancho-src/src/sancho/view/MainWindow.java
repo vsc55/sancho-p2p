@@ -124,7 +124,7 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
       } else {
          clipboard = new Clipboard(display);
          this.shell = new Shell(display);
-         this.shell.setImage(VersionInfo.getProgramIcon());
+         this.shell.setImages(VersionInfo.getProgramIcons());
          this.shell.setLayout(new FillLayout());
          this.shell.addShellListener(this);
          boolean useTray = VersionInfo.hasTray()

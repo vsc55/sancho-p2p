@@ -188,6 +188,16 @@ does). Then update the expected-LCID list in the release.yml verification step.
 `appimage/` AppDir — `./appimagetool-x86_64.AppImage Sancho.AppDir/` → `Sancho-x86_64.AppImage`. Kept
 for preservation only; the maintained Linux artifacts are the `.deb`/`.rpm`/app-image above.
 
+#### The icon of Sancho
+
+`ProgramIcon` draws it. The files that the installers and the documentation need (`packaging/windows/sancho.ico`,
+`packaging/macos/sancho.icns`, `packaging/linux/sancho.png`, `docs/img/logo.png` and the ones in `appimage/`) are made
+with that drawing. After changing it, build the jar and run:
+
+```bash
+java -cp target/sancho-<version>-all.jar tools/MakeIcons.java
+```
+
 ### 5.3.4 How to run tests
 
 - **There are no unit tests in the tree.** No `src/test`, no test dependencies (JUnit/TestNG) in

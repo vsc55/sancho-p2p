@@ -156,7 +156,7 @@ public abstract class HeaderDialog extends Dialog {
 
    protected void configureShell(Shell shell) {
       super.configureShell(shell);
-      shell.setImage(VersionInfo.getProgramIcon());
+      shell.setImages(VersionInfo.getProgramIcons());
       shell.setText(this.title);
    }
 
