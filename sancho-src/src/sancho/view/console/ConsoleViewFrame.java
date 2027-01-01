@@ -45,13 +45,7 @@ public class ConsoleViewFrame extends ViewFrame {
    public void updateDisplay() {
       super.updateDisplay();
       if (this.numToolItems != PreferenceLoader.loadInt("consoleToolItems") && this.toolBar != null) {
-         for (int i = this.toolBar.getItemCount() - 1; i >= 0; i--) {
-            this.toolBar.getItems()[i].dispose();
-         }
-
-         this.toolBar.dispose();
-         this.createViewToolBar();
-         this.toolBar.getParent().layout();
+         this.recreateViewToolBar();
       } else if (this.toolBar != null) {
          for (int i = 1; i <= this.toolBar.getItemCount(); i++) {
             this.toolBar.getItems()[i - 1].setToolTipText(PreferenceLoader.loadString("consoleToolItem" + i));

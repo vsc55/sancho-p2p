@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.IMenuManager;
@@ -578,7 +579,8 @@ public class WebBrowserTab extends AbstractTab {
    // back/forward) plus the favorites menu wiring. Non-static inner class so its tool
    // buttons can reach the enclosing WebBrowserTab directly.
    public class WebBrowserViewFrame extends ViewFrame {
-      private int numToolItems;
+      // The address of each button. The ones without an address do not have a button.
+      private String[] links;
 
       public WebBrowserViewFrame(Composite parent, String label, String icon, AbstractTab tab) {
          super(parent, label, icon, tab);
@@ -588,15 +590,17 @@ public class WebBrowserTab extends AbstractTab {
 
       public void createViewToolBar() {
          super.createViewToolBar();
-         this.numToolItems = PreferenceLoader.loadInt("webBrowserToolItems");
+         this.links = loadLinks();
 
-         for (int i = 1; i < this.numToolItems + 1; i++) {
-            final int toolIndex = i;
-            this.addToolItem(PreferenceLoader.loadString("webBrowserToolItem" + i), String.valueOf(i), new SelectionAdapter() {
-               public void widgetSelected(SelectionEvent event) {
-                  WebBrowserTab.this.navigate(PreferenceLoader.loadString("webBrowserToolItem" + toolIndex));
-               }
-            });
+         for (int i = 0; i < this.links.length; i++) {
+            String link = this.links[i];
+            if (!link.isEmpty()) {
+               this.addToolItem(link, String.valueOf(i + 1), new SelectionAdapter() {
+                  public void widgetSelected(SelectionEvent event) {
+                     WebBrowserTab.this.navigate(link);
+                  }
+               });
+            }
          }
 
          this.addToolItem("ti.web.sancho", "home", new SelectionAdapter() {
@@ -630,19 +634,15 @@ public class WebBrowserTab extends AbstractTab {
 
       public void updateDisplay() {
          super.updateDisplay();
-         if (this.numToolItems != PreferenceLoader.loadInt("webBrowserToolItems") && this.toolBar != null) {
-            for (int i = this.toolBar.getItemCount() - 1; i >= 0; i--) {
-               this.toolBar.getItems()[i].dispose();
-            }
-
-            this.toolBar.dispose();
-            this.createViewToolBar();
-            this.toolBar.getParent().layout();
-         } else if (this.toolBar != null) {
-            for (int i = 1; i <= this.numToolItems; i++) {
-               this.toolBar.getItems()[i - 1].setToolTipText(PreferenceLoader.loadString("webBrowserToolItem" + i));
-            }
+         if (this.toolBar != null && !Arrays.equals(this.links, loadLinks())) {
+            this.recreateViewToolBar();
          }
+      }
+
+      private static String[] loadLinks() {
+         String[] links = new String[PreferenceLoader.loadInt("webBrowserToolItems")];
+         Arrays.setAll(links, i -> PreferenceLoader.loadString("webBrowserToolItem" + (i + 1)).trim());
+         return links;
       }
    }
 

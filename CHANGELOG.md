@@ -163,12 +163,20 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Options that did nothing.** The folder of the Internet Explorer favorites never had an effect. The program of
   the web browser is now only shown on Linux, because Windows and macOS always use the one of the system.
 
+- **No old pages in the web browser.** The buttons 1 to 4 of the *WebBrowser* tab went to four torrent sites of the time of
+  the first Sancho. They closed years ago, and one of the addresses was taken by others. The buttons are now empty: write
+  your own pages in *Preferences → Sancho → Browser*. If you had already changed them, yours are kept.
+- **Clearer option for the priority and availability.** *Write the priority and availability as numbers* did not say what it
+  does, which is to add the word. It is now *Write the priority and availability in words too*, and works the same.
+
 ### Fixed
 
 - **Connecting again.** If you disconnected and connected at once, Sancho could go on with the data of the old connection,
   and what you did then, such as pausing a download, did not reach the core.
 - **Error when the connection is lost.** If it happened just when Sancho was updating the networks of the search, the window of
   the errors appeared.
+- **Buttons of the console and of the web browser.** After you changed how many there are in the preferences, they were cut
+  until you opened Sancho again.
 - **Servers without a name.** With some networks the table said `<unknown>` in English, in any language.
 - **Number of uploaders.** The header of *Uploaders*, in Transfers, could keep the old number when somebody stopped
   downloading, and so could the ones of the clients, the friends and the users of a room.

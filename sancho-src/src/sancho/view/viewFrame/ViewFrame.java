@@ -209,6 +209,15 @@ public class ViewFrame {
       this.viewForm.setTopRight(composite);
    }
 
+   /** Makes the tool bar again, when its buttons have changed. */
+   protected void recreateViewToolBar() {
+      Composite oldComposite = this.toolBar.getParent();
+      this.createViewToolBar();
+      oldComposite.dispose();
+      // The place of the tool bar depends on its width, which has changed.
+      this.viewForm.layout(true);
+   }
+
    public Composite getChildComposite() {
       return this.childComposite;
    }

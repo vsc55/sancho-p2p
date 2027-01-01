@@ -253,10 +253,9 @@ outside Sancho, such as `/usr/bin/firefox`. Empty: the one of the system.
 | Option | Default | What it does |
 |---|---|---|
 | *Visible buttons* | 4 | From 0 to 9, with a number |
-| *Address 1* to *Address 9* | four old sites, and five empty | The page that each button opens |
+| *Address 1* to *Address 9* | empty | The page that each button opens. Without an address there is no button |
 
-The addresses that come with Sancho are from its first version, and some of those sites have closed or belong to others now.
-Change them for the ones that you use, as in the picture.
+Write the pages that you use, as in the picture.
 
 ## Appearance: General
 
@@ -281,7 +280,7 @@ Change them for the ones that you use, as in the picture.
 |---|---|---|
 | *Use readable units* | on | `2.27 GB`. Off: `2,435,973,837` |
 | *Do not go above megabytes* | off | `2320.0 MB` instead of `2.27 GB` |
-| *Write the priority and availability as numbers* | on | The number goes after the word, as in `very high(90)`. Off: only the number |
+| *Write the priority and availability in words too* | on | The word goes before the number, as in `very high(90)`. Off: only the number, `90` |
 | *Decimals* | -1 | The ones of the sizes. `-1`: two for the gigabytes, and one for the smaller units |
 
 **Window.**
