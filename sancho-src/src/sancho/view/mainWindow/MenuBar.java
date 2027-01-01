@@ -355,10 +355,10 @@ public class MenuBar implements Runnable {
       this.menuItem.setText("&" + SResources.getString("menu.help"));
       this.subMenu = new Menu(this.shell, 4);
       this.menuItem.setMenu(this.subMenu);
-      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.help.homepage"), "earth", new URLListener(VersionInfo.getHomePage()));
-      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.help.feedback"), "earth", new URLListener(VersionInfo.getBugPage()));
+      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.help.homepage"), "home", new URLListener(VersionInfo.getHomePage()));
+      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.help.feedback"), "comments", new URLListener(VersionInfo.getBugPage()));
       this.menuItem = new MenuItem(this.subMenu, 2);
-      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.help.checkVersion"), "ProgramIcon", new Listener() {
+      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.help.checkVersion"), "update", new Listener() {
          public void handleEvent(Event event) {
             new VersionChecker(MenuBar.this.shell, MenuBar.this.mainWindow.getStatusline(), 0, true);
          }

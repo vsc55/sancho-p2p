@@ -140,6 +140,8 @@ final class InterfaceIcons {
       this.put("menu-connect", DialogIcon.PLUG, GREEN);
       this.put("menu-disconnect", new LineIcon(SIZE).draw(DialogIcon.PLUG, this.neutral).mark(DialogIcon.CROSS, RED));
       this.put("nuke", DialogIcon.POWER, RED);
+      this.put("home", DialogIcon.HOME, this.neutral);
+      this.put("update", DialogIcon.UPDATE, GREEN);
       this.put("earth", DialogIcon.GLOBE, this.neutral);
       this.put("web-link", DialogIcon.GLOBE, BLUE);
       this.put("bookmark", DialogIcon.STAR, AMBER);
@@ -161,6 +163,7 @@ final class InterfaceIcons {
       this.putSmall("clear-12", DialogIcon.CROSS, RED);
       this.putSmall("folder-12", DialogIcon.FOLDER, this.neutral);
       this.putSmall("console-12", DialogIcon.TERMINAL, this.neutral);
+      this.putSmall("server-12", DialogIcon.SERVER, this.neutral);
       this.putSmall("web-link-12", DialogIcon.GLOBE, this.neutral);
       this.putSmall("http-add", DialogIcon.PLUS, GREEN);
       this.putSmall("new-message", DialogIcon.MAIL, AMBER);

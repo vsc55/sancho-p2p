@@ -25,7 +25,7 @@ public class CoreConsoleItem {
       composite.setLayout(new FillLayout());
       ToolBar toolBar = new ToolBar(composite, 8388608);
       ToolItem toolItem = new ToolItem(toolBar, 0);
-      toolItem.setImage(SResources.getImage("ProgramIcon-12"));
+      toolItem.setImage(SResources.getImage("server-12"));
       toolItem.setToolTipText(SResources.getString("sl.coreConsole"));
       toolItem.addSelectionListener(new SelectionAdapter() {
          public void widgetSelected(SelectionEvent event) {
