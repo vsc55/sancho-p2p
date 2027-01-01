@@ -83,6 +83,11 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   for, instead of `enable_donkey`, `enable_servers`... Servers, Kademlia and Overnet are below Donkey, because they do nothing
   without it: while it is off they cannot be changed, and they keep their values. The networks that the core does not include are
   together at the end. *All the options* still has the names of the core.
+- **Only the pages of the networks that are on.** In the preferences, the page of a network goes when you turn it off in *Core →
+  Networks* and comes back when you turn it on, with Kademlia and Overnet below Donkey. Its options keep their values, and are
+  still in *All the options*. The pages have the same names as the list: Gnutella2 and DirectConnect.
+- ***Save* and *Apply* only when there is something to save.** In the preferences they are disabled until you change something in any
+  page, and again if you undo it or after you apply it.
 - **Clients table below the downloads.** It was at their right, where neither of the two tables had room for its columns. If you have
   moved it, it stays where you put it.
 - **Icon of the connected clients.** It was a question mark. It is now a user with a check mark.

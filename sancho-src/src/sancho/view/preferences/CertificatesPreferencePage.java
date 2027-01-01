@@ -19,6 +19,7 @@ import sancho.view.utility.dialogs.TextDialog;
 class CertificatesPreferencePage extends CPreferencePage {
    private static final int WIDTH = 420;
    private Map<String, String> sites = new TreeMap<>();
+   private Map<String, String> savedSites = new TreeMap<>();
    private Table table;
    private Button removeButton;
 
@@ -48,6 +49,7 @@ class CertificatesPreferencePage extends CPreferencePage {
       this.createButton(row, "p.certificates.add", this::addSite);
       this.removeButton = this.createButton(row, "b.remove", this::removeSites);
       this.sites = TrustedSites.load();
+      this.savedSites = new TreeMap<>(this.sites);
       this.showSites();
       tab.addGroup("p.group.anySite");
       tab.addCheck("httpsTrustAll", "p.certificates.trustAll");
@@ -92,6 +94,7 @@ class CertificatesPreferencePage extends CPreferencePage {
       if (address != null) {
          this.sites.put(TrustedSites.getSite(address), TrustedSites.ANY_CERTIFICATE);
          this.showSites();
+         this.changed();
       }
    }
 
@@ -101,10 +104,19 @@ class CertificatesPreferencePage extends CPreferencePage {
       }
 
       this.showSites();
+      this.changed();
+   }
+
+   boolean hasChanges() {
+      return !this.sites.equals(this.savedSites) || super.hasChanges();
    }
 
    protected void save() {
-      TrustedSites.save(this.sites);
+      if (!this.sites.equals(this.savedSites)) {
+         TrustedSites.save(this.sites);
+         this.savedSites = new TreeMap<>(this.sites);
+      }
+
       super.save();
    }
 }

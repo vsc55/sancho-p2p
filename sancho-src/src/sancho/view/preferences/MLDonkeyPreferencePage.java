@@ -68,6 +68,9 @@ class MLDonkeyPreferencePage extends CPreferencePage {
    private final boolean canFilter;
    // It has the ones that turn on the networks.
    private boolean hasNetworks;
+   // For a page of a network, the options that have to be on to use it.
+   private List<String> enableOptions = List.of();
+   private MLDonkeyPreferencePage corePage;
    private Composite area;
    private Text filterText;
    private Button changedButton;
@@ -101,8 +104,8 @@ class MLDonkeyPreferencePage extends CPreferencePage {
          } else if (section == null && plugin != null) {
             String part = getDonkeyPart(option.getName());
             page = part != null
-               ? donkeyParts.computeIfAbsent(part, key -> createNetwork(key, store))
-               : networks.computeIfAbsent(plugin, key -> createNetwork(key, store));
+               ? donkeyParts.computeIfAbsent(part, key -> createNetwork(key, store, corePage))
+               : networks.computeIfAbsent(plugin, key -> createNetwork(key, store, corePage));
          } else {
             page = advancedPage;
          }
@@ -112,13 +115,13 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       }
 
       if (!donkeyParts.isEmpty()) {
-         MLDonkeyPreferencePage donkeyPage = networks.computeIfAbsent("Donkey", key -> createNetwork(key, store));
+         MLDonkeyPreferencePage donkeyPage = networks.computeIfAbsent("Donkey", key -> createNetwork(key, store, corePage));
          donkeyParts.values().forEach(donkeyPage::addChild);
       }
 
       if (!networks.isEmpty()) {
          MLDonkeyPreferencePage networksPage = sections.computeIfAbsent(NETWORKS_SECTION, key -> createSection(key, store));
-         networks.values().forEach(networksPage::addChild);
+         networks.values().stream().sorted(Comparator.comparing(CPreferencePage::getTitle, String.CASE_INSENSITIVE_ORDER)).forEach(networksPage::addChild);
       }
 
       sections.values().forEach(corePage::addChild);
@@ -142,10 +145,52 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       return page;
    }
 
-   private static MLDonkeyPreferencePage createNetwork(String network, MLDonkeyPreferenceStore store) {
+   private static MLDonkeyPreferencePage createNetwork(String network, MLDonkeyPreferenceStore store, MLDonkeyPreferencePage corePage) {
+      NetworkOption networkOption = NetworkOption.findNetwork(network);
       EnumNetwork enumNetwork = EnumNetwork.stringToEnum(network);
       DialogIcon icon = enumNetwork != EnumNetwork.UNKNOWN ? enumNetwork.getIcon() : network.equalsIgnoreCase("Kademlia") ? DialogIcon.TRIANGLE_NODES : DialogIcon.GLOBE;
-      return new MLDonkeyPreferencePage(icon, getSectionTitle(network), store, false);
+      String optionName = NetworkOption.getOptionName(networkOption == null ? network : networkOption.name());
+      String title = networkOption == null ? getSectionTitle(network) : NetworkOption.getTitle(optionName);
+      MLDonkeyPreferencePage page = new MLDonkeyPreferencePage(icon, title, store, false);
+      page.corePage = corePage;
+      page.enableOptions = networkOption != null && networkOption.isPartOfDonkey() ? List.of("enable_donkey", optionName) : List.of(optionName);
+      return page;
+   }
+
+   // The pages of the networks that are off are not shown.
+   boolean isVisible() {
+      return this.enableOptions.stream().allMatch(optionName -> this.corePage.isOn(optionName));
+   }
+
+   // With the changes that are not saved yet. A core without the option always uses the network.
+   private boolean isOn(String optionName) {
+      for (Object name : new ArrayList<Object>(this.optionCollection.keySet())) {
+         if (optionName.equalsIgnoreCase((String)name)) {
+            Option option = (Option)this.optionCollection.get(name);
+            Object change = this.findChange(option.getName());
+            return change != null ? Boolean.TRUE.equals(change) : this.getUnavailableKey(option) == null && Boolean.parseBoolean(option.getValue());
+         }
+      }
+
+      return true;
+   }
+
+   // The value that an option has in this page or in the ones below it, or null if it was not changed.
+   private Object findChange(String name) {
+      for (PreferenceField field : this.getFields()) {
+         if (field.getName().equals(name) && field.isChanged()) {
+            return field.getValue();
+         }
+      }
+
+      Object change = this.hiddenChanges.get(name);
+      for (CPreferencePage child : this.getChildren()) {
+         if (change == null) {
+            change = ((MLDonkeyPreferencePage)child).findChange(name);
+         }
+      }
+
+      return change;
    }
 
    // The name that the core gives, if there is no translation.
@@ -348,6 +393,10 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       Point origin = this.tab.getControl().getOrigin();
       this.createFields();
       this.tab.getControl().setOrigin(origin);
+   }
+
+   boolean hasChanges() {
+      return !this.hiddenChanges.isEmpty() || super.hasChanges();
    }
 
    private void keepChanges() {

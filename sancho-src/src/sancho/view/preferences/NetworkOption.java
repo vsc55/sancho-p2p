@@ -54,6 +54,25 @@ enum NetworkOption {
       return null;
    }
 
+   // By the name that the core gives to the network, such as "G2". Null for one that Sancho does not know.
+   static NetworkOption findNetwork(String name) {
+      NetworkOption networkOption = find(getOptionName(name));
+      EnumNetwork enumNetwork = EnumNetwork.stringToEnum(name);
+      if (networkOption == null && enumNetwork != EnumNetwork.UNKNOWN) {
+         for (NetworkOption knownOption : values()) {
+            if (knownOption.network == enumNetwork) {
+               return knownOption;
+            }
+         }
+      }
+
+      return networkOption;
+   }
+
+   static String getOptionName(String networkName) {
+      return PREFIX + networkName;
+   }
+
    // For the networks that Sancho does not know too.
    static String getTitle(String optionName) {
       NetworkOption networkOption = find(optionName);

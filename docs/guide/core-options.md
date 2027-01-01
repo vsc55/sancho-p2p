@@ -143,7 +143,7 @@ After you change `gui_port` and restart the core, write the new port in the [hos
 
 Your core may not include all of them. The three parts of Donkey do nothing while it is off.
 
-Each network has its own page. The most useful options are these:
+Each network that is on has its own page. The most useful options are these:
 
 ![The options of BitTorrent](../img/core-bittorrent.png)
 

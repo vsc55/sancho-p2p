@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
@@ -22,17 +23,17 @@ class SavedOptions {
    private final Shell shell;
    private final OptionCollection optionCollection;
    private final Map<String, String> previousValues;
-   private final Runnable refresh;
+   private final Consumer<Boolean> refresh;
 
-   private SavedOptions(Shell shell, OptionCollection optionCollection, Map<String, String> previousValues, Runnable refresh) {
+   private SavedOptions(Shell shell, OptionCollection optionCollection, Map<String, String> previousValues, Consumer<Boolean> refresh) {
       this.shell = shell;
       this.optionCollection = optionCollection;
       this.previousValues = new TreeMap<>(previousValues);
       this.refresh = refresh;
    }
 
-   // The values are the ones before saving.
-   static void tellResult(Shell shell, OptionCollection optionCollection, Map<String, String> previousValues, Runnable refresh) {
+   // The values are the ones before saving. The refresh is told if the notes of the options have changed too.
+   static void tellResult(Shell shell, OptionCollection optionCollection, Map<String, String> previousValues, Consumer<Boolean> refresh) {
       if (!previousValues.isEmpty()) {
          new SavedOptions(shell, optionCollection, previousValues, refresh).check(MAX_CHECKS);
       }
@@ -70,9 +71,7 @@ class SavedOptions {
       }
 
       boolean restartOption = this.previousValues.keySet().stream().anyMatch(this.optionCollection::needsRestart);
-      if (restartOption || !refusals.isEmpty()) {
-         this.refresh.run();
-      }
+      this.refresh.accept(restartOption || !refusals.isEmpty());
 
       if (!refusals.isEmpty()) {
          String heading = refusals.size() == 1

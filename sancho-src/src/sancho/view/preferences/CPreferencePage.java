@@ -22,6 +22,8 @@ abstract class CPreferencePage {
    private final List<CPreferencePage> children = new ArrayList<>();
    private final List<PreferenceField> fields = new ArrayList<>();
    private Composite control;
+   private Runnable changeListener = () -> {
+   };
 
    protected CPreferencePage(DialogIcon icon, String title, String info, PreferenceStore store) {
       this.icon = icon;
@@ -71,8 +73,33 @@ abstract class CPreferencePage {
       return this.children;
    }
 
+   // False for one of something that is off. It is not in the tree.
+   boolean isVisible() {
+      return true;
+   }
+
+   // Told when a value of this page may be another one.
+   void setChangeListener(Runnable listener) {
+      this.changeListener = listener;
+   }
+
+   protected void changed() {
+      this.changeListener.run();
+   }
+
+   // Something that is not saved yet.
+   boolean hasChanges() {
+      return this.fields.stream().anyMatch(PreferenceField::isChanged);
+   }
+
+   // The saved value of one of its fields is now another one.
+   boolean isOutdated() {
+      return this.fields.stream().anyMatch(PreferenceField::isOutdated);
+   }
+
    void addField(PreferenceField field) {
       this.fields.add(field);
+      field.whenEdited(this::changed);
    }
 
    protected List<PreferenceField> getFields() {

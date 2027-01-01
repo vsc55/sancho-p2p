@@ -162,7 +162,9 @@ Why the injection and the unsigned JFace: see
 #### Preferences (`sancho.view.preferences`)
 
 - `PreferencesDialog extends HeaderDialog` — the window: the list of pages, the header of the selected one and
-  the buttons. A page is created the first time that it is shown, and only the created ones are saved.
+  the buttons. A page is created the first time that it is shown, and only the created ones are saved. The list only has the
+  pages that are visible (`isVisible`, false for a network that is off), and *Save* and *Apply* need a page with changes
+  (`hasChanges`). Both are checked again each time that a field tells that it was edited.
 - `SettingsStore extends PreferenceStore` — the file `sancho.pref`: the version that wrote it, its copies in `backup/` and
   how it is saved without losing the old one.
 - `SettingsCopies` — the copies of that file: their names, which ones there are, and the rules to keep the scheduled ones.
