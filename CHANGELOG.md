@@ -79,6 +79,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ### Changed
 
+- **List of networks in the preferences of the core.** *Core → Networks* has the name of each network, with its icon and what it is
+  for, instead of `enable_donkey`, `enable_servers`... Servers, Kademlia and Overnet are below Donkey, because they do nothing
+  without it: while it is off they cannot be changed, and they keep their values. The networks that the core does not include are
+  together at the end. *All the options* still has the names of the core.
 - **Clients table below the downloads.** It was at their right, where neither of the two tables had room for its columns. If you have
   moved it, it stays where you put it.
 - **Icon of the connected clients.** It was a question mark. It is now a user with a check mark.

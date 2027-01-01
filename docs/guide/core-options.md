@@ -129,14 +129,19 @@ After you change `gui_port` and restart the core, write the new port in the [hos
 
 ![The networks of the core](../img/core-networks.png)
 
-| Option | Network |
-|---|---|
-| `enable_donkey` | eDonkey2000, for `ed2k` links |
-| `enable_servers` | The servers of eDonkey. It is for using them, not for being one |
-| `enable_kademlia`, `enable_overnet` | Parts of Donkey that do not need servers |
-| `enable_bittorrent` | BitTorrent, for `.torrent` files and `magnet` links |
-| `enable_fileTP` | `http`, `ftp` and `ssh` downloads |
-| `enable_gnutella`, `enable_gnutella2`, `enable_fasttrack`, `enable_directconnect`... | Other networks. Your core may not include all of them |
+| Name in the list | Option | Network |
+|---|---|---|
+| *BitTorrent* | `enable_bittorrent` | `.torrent` files and `magnet` links |
+| *DirectConnect* | `enable_directconnect` | Hubs of users who share their files |
+| *Donkey* | `enable_donkey` | `ed2k` links. It is the network of eDonkey and eMule |
+| *Servers*, in Donkey | `enable_servers` | The servers of eDonkey. It is for using them, not for being one |
+| *Kademlia*, in Donkey | `enable_kademlia` | Finds files and sources without servers, in a part of the Kad network |
+| *Overnet*, in Donkey | `enable_overnet` | The same in another network, closed in 2006: it no longer finds anybody |
+| *FileTP* | `enable_fileTP` | `http`, `ftp` and `ssh` downloads |
+| *Gnutella*, *Gnutella2* | `enable_gnutella`, `enable_gnutella2` | Two different networks. The second one is also called G2 |
+| *FastTrack*, *OpenNap*, *Soulseek* | `enable_fasttrack`, `enable_opennap`, `enable_soulseek` | Other networks |
+
+Your core may not include all of them. The three parts of Donkey do nothing while it is off.
 
 Each network has its own page. The most useful options are these:
 

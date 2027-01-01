@@ -37,7 +37,7 @@ import sancho.view.utility.dialogs.InfoButton;
  * It can have a note after the value too, with withNote(...), except the ones of a path, a color or a font.
  */
 class PreferenceTab {
-   private static final int COLUMNS = 3;
+   static final int COLUMNS = 3;
    private static final int MARGIN = 16;
    private static final int INFO_WIDTH = 600;
    private static final int SCROLL_STEP = 20;
@@ -68,6 +68,10 @@ class PreferenceTab {
       this.content = new Composite(this.scrolledComposite, SWT.NONE);
       this.content.setLayout(WidgetFactory.createGridLayout(COLUMNS, MARGIN, 14, 10, 8, false));
       this.scrolledComposite.setContent(this.content);
+   }
+
+   PreferenceStore getStore() {
+      return this.store;
    }
 
    Composite getContent() {
@@ -133,12 +137,21 @@ class PreferenceTab {
          this.addInfo(this.restartKey);
       }
 
+      this.updateSize();
+   }
+
+   // After something was shown or hidden.
+   void updateSize() {
+      this.content.layout(true, true);
       this.scrolledComposite.setMinSize(this.content.computeSize(SWT.DEFAULT, SWT.DEFAULT));
-      this.content.layout();
    }
 
    void addGroup(String titleKey) {
-      if (this.content.getChildren().length > 0) {
+      this.addGroup(titleKey, true);
+   }
+
+   void addGroup(String titleKey, boolean withLine) {
+      if (withLine && this.content.getChildren().length > 0) {
          new Label(this.content, SWT.SEPARATOR | SWT.HORIZONTAL).setLayoutData(this.span(COLUMNS));
       }
 
@@ -268,7 +281,7 @@ class PreferenceTab {
       return spinner;
    }
 
-   private <T extends PreferenceField> T add(T field) {
+   <T extends PreferenceField> T add(T field) {
       field.load();
       this.page.addField(field);
       return field;

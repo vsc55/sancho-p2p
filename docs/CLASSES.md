@@ -183,6 +183,8 @@ Why the injection and the unsigned JFace: see
   `DisplayPreferencePage` — colors and fonts.
 - `MLDonkeyPreferencePage` — the pages of the core, made from its options and grouped by section or network, and
   the one with all the options and a filter. The icons of the sections and the networks are here.
+- `NetworkList` — the list of the page *Networks* of the core: a row for each network, with the parts of Donkey below it and the ones
+  that the core does not include at the end. `NetworkOption` has the option, the name, the icon and the text of each one.
 - `CertificatesPreferencePage` — the `https` sites allowed with a certificate that is not valid (`TrustedSites`).
 - `WinRegPreferencePage` (only on Windows, or with `-d`) — Windows associations (protocols and
   `.torrent`), per-association status and a startup check; backed by `WinRegAssociations` (SWT-free registry logic)

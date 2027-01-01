@@ -51,18 +51,6 @@ class MLDonkeyPreferencePage extends CPreferencePage {
    );
    // The parts of Donkey with their own page. The core sends their options with the ones of Donkey.
    private static final Map<String, String> DONKEY_PARTS = Map.of("ED2K-Kademlia-", "Kademlia", "ED2K-Overnet-", "Overnet");
-   // The options that turn on a network.
-   private static final Map<String, EnumNetwork> ENABLE_OPTIONS = Map.of(
-      "enable_bittorrent", EnumNetwork.BT,
-      "enable_directconnect", EnumNetwork.DC,
-      "enable_donkey", EnumNetwork.DONKEY,
-      "enable_fasttrack", EnumNetwork.FT,
-      "enable_filetp", EnumNetwork.FILETP,
-      "enable_gnutella", EnumNetwork.GNUT,
-      "enable_gnutella2", EnumNetwork.GNUT2,
-      "enable_opennap", EnumNetwork.OPENNP,
-      "enable_soulseek", EnumNetwork.SOULSEEK
-   );
    // The ones that look like a network, but are a part of Donkey.
    private static final Map<String, String> DONKEY_NOTES = Map.of(
       "enable_kademlia", "p.partOfDonkey",
@@ -78,6 +66,8 @@ class MLDonkeyPreferencePage extends CPreferencePage {
    // The changes of the options that the filter hides.
    private final Map<String, Object> hiddenChanges = new HashMap<>();
    private final boolean canFilter;
+   // It has the ones that turn on the networks.
+   private boolean hasNetworks;
    private Composite area;
    private Text filterText;
    private Button changedButton;
@@ -147,7 +137,9 @@ class MLDonkeyPreferencePage extends CPreferencePage {
 
    private static MLDonkeyPreferencePage createSection(String section, MLDonkeyPreferenceStore store) {
       DialogIcon icon = SECTION_ICONS.getOrDefault(section.toLowerCase(), DialogIcon.GEAR);
-      return new MLDonkeyPreferencePage(icon, getSectionTitle(section), store, false);
+      MLDonkeyPreferencePage page = new MLDonkeyPreferencePage(icon, getSectionTitle(section), store, false);
+      page.hasNetworks = section.equalsIgnoreCase(NETWORKS_SECTION);
+      return page;
    }
 
    private static MLDonkeyPreferencePage createNetwork(String network, MLDonkeyPreferenceStore store) {
@@ -180,7 +172,7 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       }
 
       Label label = new Label(top, SWT.WRAP);
-      label.setText(PreferenceTab.getInfo(this.options.isEmpty() ? "p.empty" : "p.mouseOverHelp"));
+      label.setText(PreferenceTab.getInfo(this.options.isEmpty() ? "p.empty" : this.hasNetworks ? "p.network.help" : "p.mouseOverHelp"));
       label.setForeground(HeaderDialog.mix(top.getForeground(), top.getBackground(), 70));
       label.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 3, 1));
       this.area = new Composite(parent, SWT.NONE);
@@ -213,7 +205,15 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       this.tab = new PreferenceTab(this, this.area);
       this.tab.setRestartKey("p.restartCore");
 
+      if (this.hasNetworks) {
+         new NetworkList(this, this.tab).create(this.options.stream().filter(MLDonkeyPreferencePage::isInNetworkList).toList());
+      }
+
       for (Option option : this.options) {
+         if (this.hasNetworks && isInNetworkList(option)) {
+            continue;
+         }
+
          if (pattern.matcher(option.getName()).find() && !(onlyChanged && !this.isChanged(option))) {
             this.createField(option);
          }
@@ -222,6 +222,10 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       this.tab.finish();
       this.area.layout();
       this.area.setRedraw(true);
+   }
+
+   private static boolean isInNetworkList(Option option) {
+      return NetworkOption.isNetworkOption(option.getName()) && isBoolean(option.getValue());
    }
 
    private boolean isChanged(Option option) {
@@ -261,24 +265,42 @@ class MLDonkeyPreferencePage extends CPreferencePage {
          field = this.tab.addText(name, text, toolTip);
       }
 
-      if (unavailableKey != null) {
+      this.prepareField(option, field);
+   }
+
+   // After its control was created.
+   void prepareField(Option option, PreferenceField field) {
+      if (this.getUnavailableKey(option) != null) {
          field.setUnavailable();
       }
 
-      Object change = this.hiddenChanges.remove(name);
+      Object change = this.hiddenChanges.remove(option.getName());
       if (change != null && field.isAvailable()) {
          field.show(change);
       }
    }
 
    // The text that says why the option cannot be changed, or null if it can.
-   private String getUnavailableKey(Option option) {
+   String getUnavailableKey(Option option) {
+      NetworkOption networkOption = NetworkOption.find(option.getName());
+      if (networkOption != null && networkOption.isPartOfDonkey()) {
+         Option donkeyOption = (Option)this.optionCollection.get("enable_donkey");
+         String donkeyKey = donkeyOption == null ? null : this.getUnavailableKey(donkeyOption);
+         if (donkeyKey != null) {
+            return donkeyKey;
+         }
+      }
+
       return switch (option.getAvailability()) {
          case AVAILABLE -> null;
          case MISSING_NETWORK -> "p.missingNetwork";
          case UNAVAILABLE -> "p.unavailable";
          case UNKNOWN -> this.isMissingNetwork(option.getName()) ? "p.missingNetwork" : null;
       };
+   }
+
+   boolean isMissingNetwork(Option option) {
+      return "p.missingNetwork".equals(this.getUnavailableKey(option));
    }
 
    // For the cores that do not say it: they have these options also for the networks that they were built without, and
@@ -290,8 +312,15 @@ class MLDonkeyPreferencePage extends CPreferencePage {
             && Arrays.stream(this.networkCollection.getNetworks()).noneMatch(network -> network.getName().equalsIgnoreCase("OpenFT"));
       }
 
-      EnumNetwork network = ENABLE_OPTIONS.get(name.toLowerCase());
+      NetworkOption networkOption = NetworkOption.find(name);
+      EnumNetwork network = networkOption == null ? null : networkOption.getNetwork();
       return network != null && this.networkCollection.size() > 0 && this.networkCollection.getByEnum(network) == null;
+   }
+
+   // The list of networks does not have the names of the options.
+   static String getNetworkToolTip(Option option) {
+      String toolTip = getToolTip(option);
+      return toolTip.startsWith(option.getName()) ? toolTip : option.getName() + "\n" + toolTip;
    }
 
    private static String getToolTip(Option option) {
