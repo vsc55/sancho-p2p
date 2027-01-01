@@ -58,8 +58,14 @@ In the Shares tab, right-click a file and open *File details*:
 
 ![The search section](../img/search.png)
 
-Type the words, choose the network and press *Search!*. Words can be combined with `AND`, `OR` and
-`ANDNOT`. The *Advanced* and *Audio* tabs have more filters.
+Type the words and press *Search* or the Enter key. Words can be combined with `AND`, `OR` and `ANDNOT`; without
+any of them, all the words are searched.
+
+- **Simple:** the type of file, the network and the type of search.
+- **Advanced:** also the format, the size, the minimum sources and the maximum results.
+- **Audio:** the title, the artist, the album, the bitrate and the format, with the same limits.
+
+What you type goes with you when you change the tab. *Clear* empties all the fields.
 
 ## Servers
 

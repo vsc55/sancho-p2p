@@ -1,47 +1,32 @@
 package sancho.view.search;
 
 import org.eclipse.swt.custom.CTabFolder;
-import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Group;
-import org.eclipse.swt.widgets.Label;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.utility.SearchQuery;
 import sancho.view.SearchTab;
 import sancho.view.search.result.ResultTab;
 import sancho.view.search.result.ResultViewFrame;
 import sancho.view.utility.SResources;
-import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.dialogs.DialogIcon;
 
 public class SearchTab_Simple extends ASearchTab {
-   Combo fileTypeCombo;
-
    public SearchTab_Simple(ResultViewFrame viewFrame, SearchTab searchTab) {
       super(viewFrame, searchTab);
    }
 
-   protected void createSearchTip(Composite composite) {
-      Group group = new Group(composite, 72);
-      group.setText(SResources.getString("s.searchTip"));
-      GridData gridData = new GridData(4, 128, true, false, 2, 1);
-      group.setLayoutData(gridData);
-      group.setLayout(WidgetFactory.createGridLayout(1, 5, 5, 0, 0, false));
-      Label label = new Label(group, 64);
-      label.setText(SResources.getString("s.searchTipText"));
-      gridData = new GridData(4, 128, true, false, 1, 1);
-      label.setLayoutData(gridData);
-   }
-
    public Control createTab(CTabFolder tabFolder) {
       Composite composite = this.createMainComposite(tabFolder);
-      this.searchCombo = this.createSavedSearchCombo(composite, "s.searchFor", "simpleSearchFor");
+      this.createMainSearchCombo(composite, "s.searchFor", "simpleSearchFor");
+      this.createFileType(composite, 2);
       this.createNetworkCombo(composite);
-      this.fileTypeCombo = this.createFileType(composite);
-      this.searchTypeCombo = this.createSearchTypeCombo(composite);
-      this.createSearchTip(composite);
+      this.createSearchTypeCombo(composite);
       return composite;
+   }
+
+   public DialogIcon getIcon() {
+      return DialogIcon.SEARCH;
    }
 
    public String getText() {

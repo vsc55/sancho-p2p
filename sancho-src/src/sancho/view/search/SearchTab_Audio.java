@@ -1,5 +1,6 @@
 package sancho.view.search;
 
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
@@ -10,6 +11,7 @@ import sancho.view.SearchTab;
 import sancho.view.search.result.ResultTab;
 import sancho.view.search.result.ResultViewFrame;
 import sancho.view.utility.SResources;
+import sancho.view.utility.dialogs.DialogIcon;
 
 public class SearchTab_Audio extends ASearchTab2 {
    private Combo albumCombo;
@@ -22,25 +24,22 @@ public class SearchTab_Audio extends ASearchTab2 {
 
    public Control createTab(CTabFolder tabFolder) {
       Composite composite = this.createMainComposite(tabFolder);
-      this.searchCombo = this.createSavedSearchCombo(composite, "s.a.title", "audioTitleSearchFor");
+      this.createMainSearchCombo(composite, "s.a.title", "audioTitleSearchFor");
       this.artistCombo = this.createSavedSearchCombo(composite, "s.a.artist", "audioArtistSearchFor");
       this.albumCombo = this.createSavedSearchCombo(composite, "s.a.album", "audioAlbumSearchFor");
-      this.createSeparator(composite);
-      String[] values = new String[]{"", "32kb", "64kb", "96kb", "128kb", "160kb", "192kb", "256kb", "320kb"};
-      this.bitrateCombo = this.createCombo(composite, 8, "s.a.bitrate", values);
+      this.bitrateCombo = this.createOptionalCombo(
+         composite, SWT.READ_ONLY, "s.a.bitrate", "s.any", "32kb", "64kb", "96kb", "128kb", "160kb", "192kb", "256kb", "320kb"
+      );
+      this.formatCombo = this.createOptionalCombo(composite, SWT.NONE, "s.format", "s.any", "mp3", "ogg", "wav", "midi");
       this.createNetworkCombo(composite);
-      values = new String[]{"", "mp3", "ogg", "wav", "midi"};
-      this.formatCombo = this.createCombo(composite, 0, "s.format", values);
-      this.searchTypeCombo = this.createSearchTypeCombo(composite);
-      this.createSeparator(composite);
-      values = new String[]{"", "3", "5", "10", "25", "50"};
-      this.minAvailCombo = this.createCombo(composite, 0, "s.minAvail", values);
-      this.minCombo = this.createMinMaxCombo(composite, 0, "s.minSize");
-      this.maxCombo = this.createMinMaxCombo(composite, 0, "s.maxSize");
-      values = new String[]{"", "50", "100", "200", "400"};
-      this.resultCombo = this.createIntegerCombo(composite, 0, "s.maxResults", values);
+      this.createSearchTypeCombo(composite);
+      this.createLimits(composite);
       composite.setData(this);
       return composite;
+   }
+
+   public DialogIcon getIcon() {
+      return DialogIcon.MUSIC;
    }
 
    public String getText() {
@@ -84,7 +83,7 @@ public class SearchTab_Audio extends ASearchTab2 {
             this.artistCombo.setText("");
             this.albumCombo.setText("");
             this.searchCombo.setText("");
-            String bitrateText = this.bitrateCombo.getText();
+            String bitrateText = getValue(this.bitrateCombo);
             if (!bitrateText.equals("")) {
                int bitrate;
                try {
@@ -97,27 +96,12 @@ public class SearchTab_Audio extends ASearchTab2 {
             }
 
             this.parseSearchType(this.searchTypeCombo, query);
-            this.addMinSizeToQuery(query, this.minCombo);
-            this.addMaxSizeToQuery(query, this.maxCombo);
-            if (!this.resultCombo.getText().equals("")) {
-               int maxResults = 0;
-
-               try {
-                  maxResults = Integer.parseInt(this.resultCombo.getText());
-               } catch (NumberFormatException notANumber) {
-                  maxResults = 100;
-               }
-
-               query.setMaxSearchResults(maxResults);
-            }
-
-            if (!this.formatCombo.getText().equals("")) {
-               query.setFormat(this.formatCombo.getText());
-            }
-
+            this.addLimitsToQuery(query);
             this.addNetwork(query);
             query.send();
-            new ResultTab(this.viewFrame, this.searchTab.getCTabFolder(), this.searchTab, query.getSearchId(), resultName);
+            int searchId = query.getSearchId();
+            this.setMinAvail(searchId);
+            new ResultTab(this.viewFrame, this.searchTab.getCTabFolder(), this.searchTab, searchId, resultName);
          }
       }
    }
