@@ -50,6 +50,13 @@ To choose the columns, right-click the title of the list (*Downloads*) and open 
 If the status bar says that the core cannot use the trackers of a new torrent, it will have few sources or none:
 the core only uses `http` and `udp` trackers.
 
+If the disk of the core is full, the status bar has *Disk full* until there is space again:
+
+![The status bar with the disk of the core full](../img/disk-full.png)
+
+Hold the pointer over it, or click it, to see what happens. The downloads are queued, and go on by themselves when there
+is space. See [Troubleshooting](troubleshooting.md#disk-full).
+
 *Tools → Download history* lists the downloads that are already complete. *Delete history...* empties the list; the
 files are not touched.
 

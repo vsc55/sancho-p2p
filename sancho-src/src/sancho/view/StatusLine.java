@@ -13,6 +13,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Label;
 import sancho.core.Sancho;
 import sancho.view.statusline.CoreConsoleItem;
+import sancho.view.statusline.DiskItem;
 import sancho.view.statusline.IStatusItem;
 import sancho.view.statusline.LinkEntry;
 import sancho.view.statusline.LinkEntryItem;
@@ -32,6 +33,7 @@ public class StatusLine {
    protected Composite statusLineComposite;
    protected StatusConsole statusConsole;
    private LinkEntryItem linkEntryItem;
+   private DiskItem diskItem;
    private boolean noticeVisible;
    private String textBeforeNotice;
    private String toolTipBeforeNotice;
@@ -79,7 +81,7 @@ public class StatusLine {
       this.linkEntryComposite = this.createHiddenComposite(containerComposite);
       new LinkEntry(this, this.linkEntryComposite);
       this.statusLineComposite = new Composite(containerComposite, 0);
-      this.statusLineComposite.setLayout(WidgetFactory.createGridLayout(hasCoreConsole ? 9 : 7, 0, 0, 0, 0, false));
+      this.statusLineComposite.setLayout(WidgetFactory.createGridLayout(hasCoreConsole ? 10 : 8, 0, 0, 0, 0, false));
       this.statusLineComposite.setLayoutData(new GridData(768));
       this.statusItemList.add(new NetworkItem(this));
       this.addSeparator(this.statusLineComposite);
@@ -88,6 +90,7 @@ public class StatusLine {
          this.addSeparator(this.statusLineComposite);
       }
 
+      this.diskItem = new DiskItem(this);
       Composite labelComposite = new Composite(this.statusLineComposite, 0);
       labelComposite.setLayout(new FillLayout());
       labelComposite.setLayoutData(new GridData(1808));
@@ -142,6 +145,12 @@ public class StatusLine {
       for (int i = 0; i < this.statusItemList.size(); i++) {
          ((IStatusItem)this.statusItemList.get(i)).setConnected(connected);
       }
+
+      this.diskItem.setConnected(connected);
+   }
+
+   public void updateDiskSpace() {
+      this.diskItem.refresh();
    }
 
    public void setImage(Image image) {

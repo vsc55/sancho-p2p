@@ -39,10 +39,15 @@ public class ConsoleMessage extends MyObservable implements IObject {
    private static final int NEW_DOWNLOAD_SECONDS = 60;
    private final int MAX_SIZE = 262136;
    private final ICore core;
+   private final DiskSpace diskSpace = new DiskSpace();
    private StringBuffer message = new StringBuffer();
 
    ConsoleMessage(ICore core) {
       this.core = core;
+   }
+
+   public DiskSpace getDiskSpace() {
+      return this.diskSpace;
    }
 
    public synchronized String getMessage() {
@@ -75,6 +80,10 @@ public class ConsoleMessage extends MyObservable implements IObject {
       this.showNoTrackers(chunk);
       this.showDownloadedTorrent(chunk);
       this.showQueuedTorrent(chunk);
+      if (this.diskSpace.read(chunk) && !Sancho.automated) {
+         Sancho.getCoreFactory().notifyObject(this.diskSpace);
+      }
+
       Matcher redirected = REDIRECTED.matcher(chunk);
       if (redirected.find()) {
          HttpsDownload.onRedirected(redirected.group(1));
