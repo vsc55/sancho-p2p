@@ -1,6 +1,7 @@
 package sancho.view.transfer;
 
 import java.util.Arrays;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.swt.SWT;
@@ -53,8 +54,10 @@ public class FileDetailDialog extends AbstractDetailDialog {
    private CLabel clComment;
    private CLabel clRemaining;
    private CLabel clMagic;
+   private List nameList;
    private Text renameText;
    private Button renameButton;
+   private CTabItem namesTab;
    private CTabItem commentsTab;
    private FileCommentsViewFrame fileCommentsViewFrame;
 
@@ -93,8 +96,9 @@ public class FileDetailDialog extends AbstractDetailDialog {
          this.createMirrorRow(generalPage);
       }
 
-      String[] names = this.file.getNames().clone();
-      this.createNames(createPage(tabFolder, DialogIcon.LIST, SResources.getString("dd.f.alternativeFilenames") + " (" + names.length + ")"), names);
+      Composite namesPage = createPage(tabFolder, DialogIcon.LIST, SResources.getString("dd.f.alternativeFilenames"));
+      this.namesTab = tabFolder.getItem(tabFolder.getItemCount() - 1);
+      this.createNames(namesPage);
       tabFolder.setSelection(0);
       if (this.file.hasFileComments()) {
          Composite page = createPage(tabFolder, DialogIcon.CHAT, this.getCommentsText());
@@ -179,18 +183,29 @@ public class FileDetailDialog extends AbstractDetailDialog {
       mirrorText.setMessage(SResources.getString("dlg.mirror.header"));
    }
 
-   private void createNames(Composite page, String[] names) {
+   private void createNames(Composite page) {
       Label label = new Label(page, SWT.WRAP);
       label.setText(SResources.getString("dlg.download.names"));
-      Arrays.sort(names, String.CASE_INSENSITIVE_ORDER);
-      List nameList = new List(createTableArea(page, 100), SWT.BORDER | SWT.V_SCROLL | SWT.H_SCROLL | SWT.SINGLE);
-      nameList.setItems(names);
-      nameList.setSelection(Arrays.asList(names).indexOf(this.fileName));
-      nameList.addListener(SWT.Selection, event -> this.renameText.setText(nameList.getSelection()[0]));
+      this.nameList = new List(createTableArea(page, 100), SWT.BORDER | SWT.V_SCROLL | SWT.H_SCROLL | SWT.SINGLE);
+      this.nameList.addListener(SWT.Selection, event -> this.renameText.setText(this.nameList.getSelection()[0]));
       Composite row = this.createRow(page, 2);
       this.renameText = this.createActionText(row, this.fileName, "b.rename", text -> this.renameFile());
       this.renameButton = (Button)row.getChildren()[1];
       this.renameText.addListener(SWT.Modify, event -> this.updateRenameButton());
+      this.updateNames();
+   }
+
+   // The name that the file has now is always there: the core may not know any other.
+   private void updateNames() {
+      TreeSet<String> sortedNames = new TreeSet<>(String.CASE_INSENSITIVE_ORDER.thenComparing(String::compareTo));
+      sortedNames.addAll(Arrays.asList(this.file.getNames()));
+      sortedNames.add(this.fileName);
+      String[] names = sortedNames.toArray(new String[0]);
+      if (!Arrays.equals(names, this.nameList.getItems())) {
+         this.nameList.setItems(names);
+         this.nameList.setSelection(Arrays.asList(names).indexOf(this.renameText.getText()));
+         this.namesTab.setText(SResources.getString("dd.f.alternativeFilenames") + " (" + names.length + ")");
+      }
    }
 
    // A text with its button, which Enter presses while the text has the focus.
@@ -328,6 +343,7 @@ public class FileDetailDialog extends AbstractDetailDialog {
          this.renameText.setText(this.fileName);
       }
 
+      this.updateNames();
       this.updateRenameButton();
    }
 
