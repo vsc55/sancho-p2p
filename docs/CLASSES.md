@@ -224,6 +224,8 @@ These windows have the common look of `sancho.view.utility.dialogs`, which all o
   `BandwidthOptionsDialog` chooses which options of the core it has.
 - `CancelDownloadsDialog` (`sancho.view.transfer`) — the question before downloads are cancelled, for the menu and for the
   details of a file. `PriorityDialog` (`sancho.view.transfer.downloads`) — the priority of downloads, or how much to change it.
+- `DiskItem` (`sancho.view.statusline`) — *Disk full* in the status bar, with what `DiskSpace` (`sancho.model.mldonkey`)
+  understands from the texts of the core. It waits a moment before its notice, because the old texts come first.
 - `VersionDialog` — there is a newer release. `VersionChecker` opens it.
 - `DialogIcon` — the icons, drawn as lines so that they are sharp at any size.
 - `LineIcon` (`sancho.view.utility`) — a picture made with the lines of `DialogIcon`, for the places that need one

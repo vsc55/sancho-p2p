@@ -35,6 +35,7 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import sancho.core.CoreFactory;
 import sancho.model.mldonkey.AccountCollection;
+import sancho.model.mldonkey.DiskSpace;
 import sancho.model.mldonkey.File;
 import sancho.core.ICore;
 import sancho.core.Notice;
@@ -645,6 +646,8 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
                         MainWindow.this.statusLine.showNotice(((RefusedRequest)arg).getMessage(Sancho.getCore()));
                      } else if (arg instanceof Notice && MainWindow.this.statusLine != null) {
                         MainWindow.this.statusLine.showNotice(((Notice)arg).getText());
+                     } else if (arg instanceof DiskSpace && MainWindow.this.statusLine != null) {
+                        MainWindow.this.statusLine.updateDiskSpace();
                      }
                   }
                }

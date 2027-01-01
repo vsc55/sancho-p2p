@@ -172,6 +172,20 @@ Console commands (opcode 29) have no opcode 60: the core answers them only in th
 (`Eval command: reshare`) and a text that starts with "You are not allowed to". `ConsoleMessage` recognizes
 it and shows it in the status bar too, translated through the `refused.command*` keys if it knows the command.
 
+The core also says only in the console that its disk is full. `DiskSpace` keeps what it cannot do, and `DiskItem` shows it
+in the status bar (`sl.disk.*`):
+
+| Text | When |
+|---|---|
+| `WARNING: <folder> is full, MLDonkey <action>` | when it happens, and every `hdd_send_warning_interval` hours |
+| `WARNING: <folder> has enough space again, MLDonkey <action>` | once |
+| `Temp directory is full, ...`, `Base directory is full, ...`, `Logfile directory is full, ...` | when connecting, if it is full, before the repeated texts |
+
+The action says what it is about: `queues all downloads` and `unqueues all downloads`, `base directory ...` (settings and
+lists), `logdirectory ...`, or `shuts down`, which has no second text. With `hdd_send_warning_interval = 0`, or without
+`smtp_server` or `smtp_port`, only the texts of the last row come, so Sancho cannot know that there is space again until
+the next connection.
+
 ### 4.2.6 Users and groups
 
 Protocol 44 adds the requests to manage the users and groups of the core (`AccountCollection`, the

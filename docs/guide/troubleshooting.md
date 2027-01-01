@@ -22,6 +22,16 @@ The message says why. *Try again* repeats it, *Change connection...* opens your
 
 There were too many wrong passwords. Wait for the time shown: *Try again* is then enabled.
 
+## "Disk full"
+
+It is the disk of the computer where the core runs, not the one of Sancho if they are two. Delete or move files there.
+The core looks at it every minute, and starts the downloads again by itself. The ones that you paused stay paused.
+
+If the disk of its settings is full, the core closes by default, and you have to start it again when there is space.
+
+If *Disk full* stays when there is space, connect again. The core does not say that there is space if its option
+`hdd_send_warning_interval` is 0, or if `smtp_server` is empty.
+
 ## "Users and groups" is not in the Tools menu
 
 You are not connected, the core is older than GUI protocol 44, or your user is not an administrator. In

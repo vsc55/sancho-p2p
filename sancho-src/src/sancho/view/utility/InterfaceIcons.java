@@ -106,6 +106,7 @@ final class InterfaceIcons {
       this.put("commit", DialogIcon.SAVE, GREEN);
       this.put("help", DialogIcon.HELP, BLUE);
       this.put("info", DialogIcon.INFO, BLUE);
+      this.put("warning", DialogIcon.WARNING, AMBER);
       this.put("bug", DialogIcon.BUG, this.neutral);
       this.put("comments", DialogIcon.CHAT, this.neutral);
       this.put("preview", DialogIcon.EYE, this.neutral);
