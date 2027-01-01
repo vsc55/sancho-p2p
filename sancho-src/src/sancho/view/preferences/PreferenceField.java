@@ -17,6 +17,7 @@ import org.eclipse.swt.widgets.Text;
 abstract class PreferenceField {
    protected final PreferenceStore store;
    protected final String name;
+   private boolean available = true;
    private Object savedValue;
 
    protected PreferenceField(PreferenceStore store, String name) {
@@ -45,11 +46,27 @@ abstract class PreferenceField {
    }
 
    void loadDefault() {
-      this.show(this.readDefault());
+      if (this.available) {
+         this.show(this.readDefault());
+      }
+   }
+
+   boolean isAvailable() {
+      return this.available;
+   }
+
+   // For an option that does nothing. It cannot be changed.
+   void setUnavailable() {
+      this.available = false;
+      this.disable();
+      this.load();
+   }
+
+   protected void disable() {
    }
 
    boolean isChanged() {
-      return !this.getValue().equals(this.savedValue);
+      return this.available && !this.getValue().equals(this.savedValue);
    }
 
    void save() {
@@ -67,7 +84,6 @@ abstract class PreferenceField {
 
    static class Check extends PreferenceField {
       private final Button button;
-      private boolean available = true;
       private Consumer<Boolean> listener = value -> {
       };
 
@@ -84,11 +100,12 @@ abstract class PreferenceField {
       }
 
       protected Object read() {
-         return this.available && this.store.getBoolean(this.name);
+         // Without its network it is off, also if it is saved as on.
+         return this.isAvailable() && this.store.getBoolean(this.name);
       }
 
       protected Object readDefault() {
-         return this.available && this.store.getDefaultBoolean(this.name);
+         return this.store.getDefaultBoolean(this.name);
       }
 
       protected void write(Object value) {
@@ -108,11 +125,8 @@ abstract class PreferenceField {
          this.button.setEnabled(enabled);
       }
 
-      // For an option that does nothing. It shows off, also if it is saved as on, and does not count as a change.
-      void setUnavailable() {
-         this.available = false;
+      protected void disable() {
          this.button.setEnabled(false);
-         this.load();
       }
    }
 
@@ -142,6 +156,10 @@ abstract class PreferenceField {
 
       protected Object getValue() {
          return this.spinner.getSelection();
+      }
+
+      protected void disable() {
+         this.spinner.setEnabled(false);
       }
    }
 
@@ -178,6 +196,10 @@ abstract class PreferenceField {
 
       protected Object getValue() {
          return this.text.getText();
+      }
+
+      protected void disable() {
+         this.text.setEnabled(false);
       }
    }
 

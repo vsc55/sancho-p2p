@@ -153,6 +153,10 @@ public class CollectionFactory {
    }
 
    public Option getOption() {
+      if (this.protocolVersion >= 45) {
+         return new Option45(this.core);
+      }
+
       return (Option)(this.protocolVersion >= 17 ? new Option17(this.core) : new Option(this.core));
    }
 

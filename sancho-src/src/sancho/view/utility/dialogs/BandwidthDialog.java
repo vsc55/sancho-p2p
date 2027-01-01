@@ -76,13 +76,13 @@ public class BandwidthDialog extends HeaderDialog {
       }
    }
 
-   // The ones that the core has, and are a number.
+   // The ones that the core has, can be changed and are a number.
    private static List<Option> getOptions(String[] names) {
       List<Option> options = new ArrayList<>();
       if (Sancho.hasCollectionFactory()) {
          for (String name : names) {
             Option option = (Option)Sancho.getCore().getOptionCollection().get(name);
-            if (option != null && parse(option.getValue()) != null) {
+            if (option != null && option.canChange() && parse(option.getValue()) != null) {
                options.add(option);
             }
          }

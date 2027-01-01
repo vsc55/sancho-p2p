@@ -2,7 +2,7 @@
 
 [← Overview](OVERVIEW.md) · [Architecture](ARCHITECTURE.md) · [Classes](CLASSES.md) · [API](API.md) · [Development](DEVELOPMENT.md)
 
-Every message between Sancho and the MLDonkey core, with its fields in order, for the protocols 16 to 44.
+Every message between Sancho and the MLDonkey core, with its fields in order, for the protocols 16 to 45.
 
 **Where this comes from.** There is no official specification. This page is taken from the code of Sancho that reads and
 writes each message, and was compared with the code of the published core 3.2.2, without running it. Other versions of the
@@ -29,7 +29,7 @@ sequenceDiagram
     participant C as MLDonkey core
 
     Note over S,C: the connection opens
-    S->>C: 0 highest version of Sancho (44)
+    S->>C: 0 highest version of Sancho (45)
     C-->>S: 0 highest version of the core
     Note over S,C: both use the lower one
     S->>C: 52 password and user
@@ -51,7 +51,7 @@ sequenceDiagram
     end
 ```
 
-1. Sancho opens the TCP connection (port 4001 by default) and sends opcode 0 with the highest version that it knows, 44.
+1. Sancho opens the TCP connection (port 4001 by default) and sends opcode 0 with the highest version that it knows, 45.
 2. The core sends opcode 0 with its own highest version as soon as the connection opens: it does not wait for the one of
    Sancho. Both use **the lower of the two**.
 3. Sancho sends, without waiting: the login (opcode 52), whether it wants the sources (64, since 27), the request for the
@@ -380,10 +380,11 @@ have a prefix, such as `BT-`:
 | value | `string` | 17 |
 | default value | `string` | 17 |
 | advanced | `bool` | 17 |
+| availability | `int8`: `0` the option can be used, `1` it is for a network that this core does not include, any other value: it cannot be used for another reason | 45 |
 
 Sancho knows the types `String`, `Int`, `Integer`, `Bool`, `Float`, `Int64`, `Ip`, `Addr`, `Md4`, `Sha1`, `Ip List`, `Int
 List` and `String List`, without regard to case. It treats any other as text. It ignores the message if the option did not
-come in opcode 1 before.
+come in opcode 1 before. An option that cannot be used is shown disabled, with the reason, and Sancho never sends a change of it.
 
 ### 7.5.3 Networks and statistics
 
@@ -879,6 +880,7 @@ The version in which the core changed each thing.
 | 42 | seconds of a locked login (47) |
 | 43 | refused requests (60) |
 | 44 | users and groups (61, 62, 69–78) |
+| 45 | if an option can be used in this core (36, 38) |
 
 ## 7.10 Where it is in the code
 

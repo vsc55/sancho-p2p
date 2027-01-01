@@ -49,6 +49,9 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   lasts, and explains what happens: the downloads are queued, or the core does not save its settings. It was only in the
   console, which the users who are not administrators no longer have. It also says when a download is complete but does not
   fit in the folder of the finished ones.
+- **Options that the core cannot use (GUI protocol 45).** From this version of the protocol, the core says which of its options do
+  nothing in it, such as the ones of a network that it does not include. The preferences show them disabled, with the reason, and the
+  bandwidth window does not offer them. Only for administrators; with older cores everything works as before.
 - **Status tab.** How the core is, at a glance: its address and version, the speeds with their limits, the downloads and
   the uploads in progress, the shared files, what it has downloaded and uploaded since it started, how long it has been running, and the free space
   of its fullest disk. Below are its active networks, its volumes, with how full each one is and the folders that it has, and
