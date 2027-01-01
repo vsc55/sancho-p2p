@@ -824,7 +824,8 @@ in opcode 19.
 | `afr <address> <port>` | add a friend by address |
 
 After the ones that change a download, Sancho asks for it again with opcode 37. The buttons of the *Console* tab send the
-commands that the user sets: by default `cs`, `version`, `??`, `log` and `sysinfo`.
+commands that the user sets: by default `cs`, `version`, `??`, `log` and `sysinfo`. *Show core details* of the *Status* tab
+sends `sysinfo` too, and knows its answer because it starts with `Eval command: sysinfo`.
 
 ## 7.8 What Sancho asks for on its own
 

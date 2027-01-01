@@ -103,6 +103,7 @@ Subpackage `sancho.view.mainWindow`: `MenuBar` (File/View/Tools/Help menus, rebu
 | `FriendsTab` | Friends + their dirs/files + private messages |
 | `RoomsTab` | Rooms (one `CTabItem` per room) + users + chat |
 | `WebBrowserTab` | Embedded browser (favorites, drag-to-download) |
+| `StatusTab` | How the core is, for administrators (`AccountCollection.canSeeStatus`): version, speeds and limits (`StatusTile`), totals, active networks (`ActiveNetworksTable`) and full disk (`DiskSpace`). It asks the core for nothing: it observes `ClientStats` and `NetworkCollection`, and only works while it is the active tab. `CoreDetailsDialog` shows the answer to the command `sysinfo`, which it only sends when it opens and with *Refresh*. All in `sancho.view.status` |
 | `downloadComplete/*` | Completed-download history (dialog, not a main tab) |
 
 `WebBrowserTab_win32` is deliberately disabled (32-bit COM signatures incompatible with 64-bit SWT);

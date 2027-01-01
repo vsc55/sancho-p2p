@@ -186,6 +186,10 @@ public class CoreFactory extends MyObservable implements MyObserver, Runnable {
       return this.hostname + ":" + this.getHTTPPort();
    }
 
+   public int getPort() {
+      return this.port;
+   }
+
    public int getNumRetries() {
       return this.numRetries;
    }

@@ -75,8 +75,10 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    private static final int MESSAGES = 6;
    private static final int ROOMS = 7;
    private static final int WEBBROWSER = 8;
+   private static final int STATUS = 9;
    public static final String[] ALL_TAB_IDS = new String[]{
-      "tab.transfers", "tab.search", "tab.servers", "tab.shares", "tab.console", "tab.statistics", "tab.friends", "tab.rooms", "tab.webbrowser"
+      "tab.transfers", "tab.search", "tab.servers", "tab.shares", "tab.console", "tab.statistics", "tab.friends", "tab.rooms", "tab.webbrowser",
+      "tab.status"
    };
    private static final String prefString = "mainWindow";
    private String titleBarText = VersionInfo.getName() + " " + VersionInfo.getVersion();
@@ -101,7 +103,7 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    private volatile boolean guiReady;
    // The tabs that not everybody can use, with the permission that they need.
    private static final Map<Integer, Predicate<AccountCollection>> TAB_PERMISSIONS = Map.of(
-      SHARES, AccountCollection::canUseShares, CONSOLE, AccountCollection::canUseConsole
+      SHARES, AccountCollection::canUseShares, CONSOLE, AccountCollection::canUseConsole, STATUS, AccountCollection::canSeeStatus
    );
    private final Set<Integer> hiddenTabs = new HashSet<>();
    // For the tab and for the one of the status bar.
@@ -340,6 +342,9 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
                // always use the portable WebBrowserTab.
                Object tab = new WebBrowserTab(this, ALL_TAB_IDS[tabIndex]);
                this.registeredTabs.add(tab);
+               break;
+            case 9:
+               this.registeredTabs.add(new StatusTab(this, ALL_TAB_IDS[tabIndex]));
          }
       }
    }
@@ -648,6 +653,9 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
                         MainWindow.this.statusLine.showNotice(((Notice)arg).getText());
                      } else if (arg instanceof DiskSpace && MainWindow.this.statusLine != null) {
                         MainWindow.this.statusLine.updateDiskSpace();
+                        if (MainWindow.this.activeTab instanceof StatusTab) {
+                           ((StatusTab)MainWindow.this.activeTab).refresh();
+                        }
                      }
                   }
                }

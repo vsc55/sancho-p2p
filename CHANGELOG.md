@@ -36,6 +36,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   lasts, and explains what happens: the downloads are queued, or the core does not save its settings. It was only in the
   console, which the users who are not administrators no longer have. It also says when a download is complete but does not
   fit in the folder of the finished ones.
+- **Status tab.** How the core is, at a glance: its address and version, the speeds with their limits, the downloads and
+  the shared files, what it has downloaded and uploaded since it started, its active networks, and if its disk is full.
+  *Show core details* asks the core for the rest, such as its uptime, its ports and the free space of its disks. Only
+  for administrators; with a core older than GUI protocol 44, for everybody. It is the last tab, and *View → Tab selector* can move or hide it.
 - **`server.met` from an `https://` address.** Sancho downloads the list and sends the servers to the core. It is
   only once: with an `http://` address the core keeps it and updates the list by itself.
 - **Certificates that are not valid.** When an `https://` site has one, for example a server of your own network

@@ -14,6 +14,7 @@ Most of the actions are in the menu that opens when you **right-click** a row.
 | Friends | Your friends, their files and private messages |
 | Rooms | Chat rooms |
 | WebBrowser | A web browser inside Sancho |
+| Status | How the core is: version, speeds, networks and disk. With a core of GUI protocol 44 or newer, only for administrators |
 
 ## Downloads
 
@@ -106,6 +107,26 @@ an error are orange, and its warnings, such as a full disk, are yellow. You can 
 
 The two consoles move on their own: if you go up to read something, a new text does not take you to the end.
 *Clear*, in the right-click menu, empties both.
+
+## Status
+
+![The status of the core](../img/status.png)
+
+It shows how the core is, without asking for anything else:
+
+- **Download** and **Upload** are the speeds of now, with the limit if there is one.
+- **Downloads** counts all the ones in the list, also the paused ones. Under it, the ones that are complete but not saved
+  in their folder yet.
+- What has been downloaded and uploaded **since the core started**. It goes back to zero when the core starts again.
+- The **active networks**, with the servers each one is connected to. Some networks do not use servers, and the core
+  does not count the traffic of all of them: those have a `-`.
+
+If the disk of the core is full, it says so at the top, with what happens meanwhile. Without that, *No warnings of a full
+disk* only means that the core has not said so.
+
+*Show core details* asks the core for a text about itself, always in English: its version, how long it has been running,
+its ports and the space of its disks. You can copy it, for example to report a problem, but look at it first: it has the
+names of folders and users of the core.
 
 ## Bandwidth
 
