@@ -189,11 +189,7 @@ public abstract class HeaderDialog extends Dialog {
       Color foreground = header.getDisplay().getSystemColor(SWT.COLOR_LIST_FOREGROUND);
       header.setBackground(background);
       header.setBackgroundMode(SWT.INHERIT_DEFAULT);
-      this.iconCanvas = new Canvas(header, SWT.NO_FOCUS | SWT.DOUBLE_BUFFERED);
-      GridData gridData = new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 1, 2);
-      gridData.widthHint = ICON_SIZE;
-      gridData.heightHint = ICON_SIZE;
-      this.iconCanvas.setLayoutData(gridData);
+      this.iconCanvas = createIconCanvas(header);
       this.iconCanvas.addPaintListener(event -> this.paintIcon(event.gc));
       this.headingLabel = this.createHeaderLabel(header, SWT.END);
       this.headingLabel.setFont(JFaceResources.getHeaderFont());
@@ -234,15 +230,38 @@ public abstract class HeaderDialog extends Dialog {
       }
    }
 
-   private void paintIcon(GC gc) {
-      Color white = gc.getDevice().getSystemColor(SWT.COLOR_WHITE);
+   private static Canvas createIconCanvas(Composite header) {
+      Canvas canvas = new Canvas(header, SWT.NO_FOCUS | SWT.DOUBLE_BUFFERED);
+      GridData gridData = new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 1, 2);
+      gridData.widthHint = ICON_SIZE;
+      gridData.heightHint = ICON_SIZE;
+      canvas.setLayoutData(gridData);
+      return canvas;
+   }
+
+   // The round icon of these headers, for one that is not in a window. It takes two rows.
+   // It is gray while it is disabled.
+   public static Canvas createDisc(Composite header, Tone tone, DialogIcon icon) {
+      Canvas canvas = createIconCanvas(header);
+      Color disabled = mix(header.getForeground(), header.getBackground(), 45);
+      canvas.addPaintListener(event -> paintDisc(event.gc, canvas.isEnabled() ? new Color(tone.rgb) : disabled, icon));
+      return canvas;
+   }
+
+   private static void paintDisc(GC gc, Color color, DialogIcon icon) {
       gc.setAntialias(SWT.ON);
-      gc.setBackground(new Color(this.tone.rgb));
+      gc.setBackground(color);
       gc.fillOval(0, 0, ICON_SIZE, ICON_SIZE);
-      if (this.icon != null) {
+      if (icon != null) {
          int size = ICON_SIZE / 2 + 2;
-         this.icon.draw(gc, (ICON_SIZE - size) / 2, (ICON_SIZE - size) / 2, size, white, 1.8F);
-      } else if (!this.heading.isEmpty()) {
+         icon.draw(gc, (ICON_SIZE - size) / 2, (ICON_SIZE - size) / 2, size, gc.getDevice().getSystemColor(SWT.COLOR_WHITE), 1.8F);
+      }
+   }
+
+   private void paintIcon(GC gc) {
+      paintDisc(gc, new Color(this.tone.rgb), this.icon);
+      if (this.icon == null && !this.heading.isEmpty()) {
+         Color white = gc.getDevice().getSystemColor(SWT.COLOR_WHITE);
          String initial = this.heading.substring(0, this.heading.offsetByCodePoints(0, 1)).toUpperCase();
          gc.setForeground(white);
          gc.setFont(JFaceResources.getHeaderFont());

@@ -159,7 +159,7 @@ verb; red windows (delete, stop) cancel with Enter; a refused request leaves the
 - [x] Transparency (no header)
 - [x] `chown`/`chgrp` (cores older than protocol 44)
 
-### Details (6 of 6)
+### Details (7 of 7)
 
 - [x] Download (split in tabs)
 - [x] Client
@@ -167,6 +167,7 @@ verb; red windows (delete, stop) cancel with Enter; a refused request leaves the
 - [x] Search result
 - [x] Shared file
 - [x] MP3 tags
+- [x] Core details, from the *Status* tab
 
 ### Tools (15 of 15)
 

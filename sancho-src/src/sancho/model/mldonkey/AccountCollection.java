@@ -107,6 +107,11 @@ public class AccountCollection extends MyObservable implements IObject {
       return this.manager;
    }
 
+   // Whether the connected user can see how the core is, which is about everybody's downloads.
+   public synchronized boolean canSeeStatus() {
+      return this.manager;
+   }
+
    public synchronized boolean isOwn(String name) {
       return this.ownName.equals(name);
    }

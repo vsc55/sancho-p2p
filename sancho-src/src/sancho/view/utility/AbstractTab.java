@@ -77,12 +77,15 @@ public abstract class AbstractTab {
    public void dispose() {
       this.toolButton.dispose();
 
-      for (int i = 0; i < this.viewFrameList.size(); i++) {
-         ViewFrame viewFrame = (ViewFrame)this.viewFrameList.get(i);
-         viewFrame.dispose();
+      if (this.viewFrameList != null) {
+         for (int i = 0; i < this.viewFrameList.size(); i++) {
+            ViewFrame viewFrame = (ViewFrame)this.viewFrameList.get(i);
+            viewFrame.dispose();
+         }
+
+         this.viewFrameList.clear();
       }
 
-      this.viewFrameList.clear();
       if (this.contentComposite != null && !this.contentComposite.isDisposed()) {
          this.contentComposite.dispose();
       }

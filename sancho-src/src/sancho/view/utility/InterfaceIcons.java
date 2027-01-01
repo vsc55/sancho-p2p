@@ -43,7 +43,8 @@ final class InterfaceIcons {
       "tab.statistics", DialogIcon.BARS,
       "tab.friends", DialogIcon.USERS,
       "tab.rooms", DialogIcon.CHAT,
-      "tab.webbrowser", DialogIcon.GLOBE
+      "tab.webbrowser", DialogIcon.GLOBE,
+      "tab.status", DialogIcon.SPEED
    );
 
    private final ImageRegistry registry;
@@ -107,6 +108,7 @@ final class InterfaceIcons {
       this.put("help", DialogIcon.HELP, BLUE);
       this.put("info", DialogIcon.INFO, BLUE);
       this.put("warning", DialogIcon.WARNING, AMBER);
+      this.put("check", DialogIcon.CHECK, GREEN);
       this.put("bug", DialogIcon.BUG, this.neutral);
       this.put("comments", DialogIcon.CHAT, this.neutral);
       this.put("preview", DialogIcon.EYE, this.neutral);
