@@ -59,6 +59,7 @@ class RootPreferencePage extends CPreferencePage {
          tab.addCheck("minimizeOnClose", "p.r.general.systrayOnClose");
          tab.addCheck("systrayOnMinimize", "p.r.general.systrayOnMinimize");
          tab.addCheck("windowStartTray", "p.r.general.startTray");
+         tab.addCheck("systemNotices", "p.r.general.systemNotices");
       }
 
       tab.addCheck("windowStartMinimized", "p.r.general.startMinimized");

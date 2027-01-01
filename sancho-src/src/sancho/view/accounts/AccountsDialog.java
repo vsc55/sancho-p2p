@@ -17,6 +17,7 @@ import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
 import sancho.core.CoreFactory;
+import sancho.core.NoticeType;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.Account;
 import sancho.model.mldonkey.AccountCollection;
@@ -66,7 +67,7 @@ public class AccountsDialog extends HeaderDialog implements MyObserver {
          ProfileDialog dialog = new ProfileDialog(shell, accounts, accounts.getOwnAccount());
          dialog.open();
          if (dialog.getResult() != null) {
-            Sancho.showNotice(dialog.getDoneMessage());
+            Sancho.showNotice(NoticeType.INFO, dialog.getDoneMessage());
          }
       }
    }

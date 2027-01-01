@@ -6,9 +6,8 @@ import sancho.core.ICore;
 import sancho.model.mldonkey.utility.SearchQuery;
 
 public class CollectionFactory {
-   protected ICore core;
-   protected static CollectionFactory factory;
-   protected int protocolVersion;
+   protected final ICore core;
+   protected final int protocolVersion;
    protected IObject accountCollection;
    protected IObject clientStats;
    protected IObject consoleMessage;
@@ -24,6 +23,12 @@ public class CollectionFactory {
    protected ICollection userCollection;
    protected List collectionList = new ArrayList();
    protected List objectList = new ArrayList();
+
+   // Each connection has its own: the thread of the last one can end when the next one has started.
+   public CollectionFactory(int protocolVersion, ICore core) {
+      this.protocolVersion = protocolVersion;
+      this.core = core;
+   }
 
    public void disposeAll() {
       for (int i = 0; i < this.collectionList.size(); i++) {
@@ -247,24 +252,5 @@ public class CollectionFactory {
       }
 
       return (UserCollection)this.userCollection;
-   }
-
-   public static void dispose() {
-      if (factory != null) {
-         factory.disposeAll();
-      }
-
-      factory = null;
-      System.gc();
-   }
-
-   public static CollectionFactory getFactory(int protocolVersion, ICore core) {
-      if (factory == null) {
-         factory = new CollectionFactory();
-      }
-
-      factory.protocolVersion = protocolVersion;
-      factory.core = core;
-      return factory;
    }
 }

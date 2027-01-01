@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Random;
 import sancho.core.ICore;
+import sancho.core.NoticeType;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.Network;
 import sancho.model.mldonkey.NetworkCollection;
@@ -629,7 +630,7 @@ public class SwissArmy {
       if (link.toLowerCase().startsWith("sig2dat:") && core != null && Sancho.hasCollectionFactory()) {
          NetworkCollection networks = core.getNetworkCollection();
          if (networks.size() > 0 && networks.getByEnum(EnumNetwork.FT) == null) {
-            Sancho.showNotice(SResources.getString("sl.noFasttrack"));
+            Sancho.showNotice(NoticeType.ERROR, SResources.getString("sl.noFasttrack"));
             return false;
          }
       }

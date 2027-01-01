@@ -49,7 +49,7 @@ last published binary (version `0.9.4-59`, with Vineflower) and ported to **JDK 
 | Friends | Friend list, their browsed dirs/files, private messages | `FriendsTab` |
 | Rooms | Chat rooms, users and per-room chat | `RoomsTab` |
 | Web browser | Embedded browser with favorites and drag-to-download | `WebBrowserTab` |
-| Status | Version, speeds, totals, networks and disk of the core, for administrators | `StatusTab` |
+| Status | Version, speeds, totals, networks, disks and ports of the core, and the notices of the status bar, for administrators | `StatusTab` |
 | Completed downloads | History of finished downloads (dialog) | `downloadComplete/*` |
 | Users and groups | Accounts of the core (protocol 44): users, groups, passwords, owner of a download | `accounts/*` |
 

@@ -382,11 +382,15 @@ public class Sancho {
    }
 
    // Without the main window the text comes out on exit, like the command-line help.
-   public static void showNotice(String text) {
+   public static void showNotice(NoticeType type, String text) {
+      showNotice(new Notice(type, text));
+   }
+
+   public static void showNotice(Notice notice) {
       if (automated) {
-         stringBuffer.append(text + "\n");
+         stringBuffer.append(notice.text() + "\n");
       } else {
-         getCoreFactory().notifyObject(new Notice(text));
+         getCoreFactory().notifyObject(notice);
       }
    }
 

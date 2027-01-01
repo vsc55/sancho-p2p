@@ -103,7 +103,7 @@ Subpackage `sancho.view.mainWindow`: `MenuBar` (File/View/Tools/Help menus, rebu
 | `FriendsTab` | Friends + their dirs/files + private messages |
 | `RoomsTab` | Rooms (one `CTabItem` per room) + users + chat |
 | `WebBrowserTab` | Embedded browser (favorites, drag-to-download) |
-| `StatusTab` | How the core is, for administrators (`AccountCollection.canSeeStatus`): version, speeds and limits (`StatusTile`), totals, active networks (`ActiveNetworksTable`) and full disk (`DiskSpace`). It asks the core for nothing: it observes `ClientStats` and `NetworkCollection`, and only works while it is the active tab. `CoreDetailsDialog` shows the answer to the command `sysinfo`, which it only sends when it opens and with *Refresh*. All in `sancho.view.status` |
+| `StatusTab` | How the core is, for administrators (`AccountCollection.canSeeStatus`): version, speeds and limits (`StatusTile`), totals and full disk (`DiskSpace`), and below them `StatusPages`, with a table for each page over `StatusTable`: `VolumesTable`, and the ones that can be sorted, over `SortedStatusTable`: `ActiveNetworksTable`, `PortsTable` and `NoticesTable`. It observes `ClientStats` and `NetworkCollection`, and only works while it is the active tab. `CoreInfo` (`sancho.model.mldonkey`) asks the core for the uptime, the disks and the ports with console commands, through `ConsoleMessage.ask`, whose answers do not go to the console: when the tab opens, the disks again every 5 minutes, and with the button. `CoreDetailsDialog` shows the answer to the command `sysinfo`, which it only sends when it opens and with *Refresh*. All in `sancho.view.status` |
 | `downloadComplete/*` | Completed-download history (dialog, not a main tab) |
 
 `WebBrowserTab_win32` is deliberately disabled (32-bit COM signatures incompatible with 64-bit SWT);
@@ -227,6 +227,13 @@ These windows have the common look of `sancho.view.utility.dialogs`, which all o
   details of a file. `PriorityDialog` (`sancho.view.transfer.downloads`) — the priority of downloads, or how much to change it.
 - `DiskItem` (`sancho.view.statusline`) — *Disk full* in the status bar, with what `DiskSpace` (`sancho.model.mldonkey`)
   understands from the texts of the core. It waits a moment before its notice, because the old texts come first.
+- `NoticeHistory` (`sancho.view.status`) — the notices of the status bar since Sancho started, 500 at most. Each `Notice`
+  (`sancho.core`) has a `NoticeType`: an error if something that was asked has not been done. `MainWindow` has
+  it, because it must be there without the tab. `StatusLine.showNotice` adds each one, and gives it to
+  `Minimizer.showNotice`: `MinimizerTray` shows it in the notifications of the system (`ToolTip` of the tray icon) if no
+  window of Sancho is active and `systemNotices` is on. The ones that come in the same second go together.
+  `Notice.format` splits a text with its value at the end (`What happens: {0}`) into the title and the text of the
+  notification. If it cannot, or the title does not fit, the title is the type of the notice.
 - `VersionDialog` — there is a newer release. `VersionChecker` opens it.
 - `DialogIcon` — the icons, drawn as lines so that they are sharp at any size.
 - `LineIcon` (`sancho.view.utility`) — a picture made with the lines of `DialogIcon`, for the places that need one
@@ -299,7 +306,7 @@ classDiagram
 **Protocol-version factories** (never `new` at call sites):
 
 - `CollectionFactory` — picks the entity subclass by `protocolVersion` (`getFile()` → `File41/…/File18/
-  File`, etc.) and is a **singleton** that also owns/caches every collection.
+  File`, etc.) and also owns/caches every collection. `MLDonkeyCore` makes one for each connection.
 - `UtilityFactory` — picks protocol variants of wire helpers (`Addr38/34/Addr`, `Kind39/Kind`,
   `HostState21/HostState`).
 
@@ -393,7 +400,7 @@ All extend `AbstractEnum` (`int value` bit-flag + localized `name`; `getIntValue
 ```mermaid
 flowchart TB
     K(["MLDonkey core"]) -->|opcodes| PM["MLDonkeyCore.processMessage"]
-    CFAC["CollectionFactory (singleton, per-version)"]
+    CFAC["CollectionFactory (one per connection, per-version)"]
     PM --> CFAC
 
     CFAC --> FC["FileCollection (id to File)"]

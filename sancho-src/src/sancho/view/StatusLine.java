@@ -11,6 +11,7 @@ import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Label;
+import sancho.core.Notice;
 import sancho.core.Sancho;
 import sancho.view.statusline.CoreConsoleItem;
 import sancho.view.statusline.DiskItem;
@@ -169,8 +170,17 @@ public class StatusLine {
 
    // Shows a text for a few seconds and then brings back what was there before.
    // Any other text set in the meantime ends the notice.
-   public void showNotice(String text) {
-      if (!text.equals("") && !this.cLabel.isDisposed()) {
+   public void showNotice(Notice notice) {
+      if (!notice.text().equals("") && !this.cLabel.isDisposed()) {
+         this.mainWindow.getNoticeHistory().add(notice);
+         this.mainWindow.getMinimizer().showNotice(notice);
+         this.repeatNotice(notice);
+      }
+   }
+
+   // For one that was shown before.
+   public void repeatNotice(Notice notice) {
+      if (!this.cLabel.isDisposed()) {
          if (!this.noticeVisible) {
             this.noticeVisible = true;
             this.textBeforeNotice = this.cLabel.getText();
@@ -178,10 +188,10 @@ public class StatusLine {
             this.imageBeforeNotice = this.cLabel.getImage();
          }
 
-         String label = text.replace("&", "&&");
+         String label = notice.text().replace("&", "&&");
          this.cLabel.setText(label);
          this.cLabel.setToolTipText(label);
-         this.cLabel.setImage(SResources.getImage("info"));
+         this.cLabel.setImage(SResources.getImage(notice.type().getImageName()));
          this.cLabel.getDisplay().timerExec(NOTICE_MILLISECONDS, this.noticeTimer);
       }
    }

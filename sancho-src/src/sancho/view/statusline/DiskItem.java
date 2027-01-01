@@ -9,6 +9,8 @@ import org.eclipse.swt.events.MouseEvent;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Label;
+import sancho.core.Notice;
+import sancho.core.NoticeType;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.DiskSpace;
 import sancho.view.StatusLine;
@@ -37,7 +39,7 @@ public class DiskItem {
       this.label.setText(SResources.getString("sl.disk.full"));
       this.label.addMouseListener(new MouseAdapter() {
          public void mouseUp(MouseEvent event) {
-            DiskItem.this.statusLine.showNotice(DiskItem.this.getText(" "));
+            DiskItem.this.statusLine.repeatNotice(DiskItem.this.getNotice());
          }
       });
       new Label(this.composite, SWT.SEPARATOR | SWT.VERTICAL).setLayoutData(WidgetFactory.createGridData(GridData.FILL_VERTICAL, -1, 0));
@@ -87,8 +89,12 @@ public class DiskItem {
    private void showNotice() {
       if (!this.label.isDisposed() && !this.problems.equals(this.noticedProblems)) {
          this.noticedProblems = this.problems;
-         this.statusLine.showNotice(this.problems.isEmpty() ? SResources.getString("sl.disk.free") : this.getText(" "));
+         this.statusLine.showNotice(this.problems.isEmpty() ? new Notice(NoticeType.INFO, SResources.getString("sl.disk.free")) : this.getNotice());
       }
+   }
+
+   private Notice getNotice() {
+      return new Notice(NoticeType.WARNING, this.getText(" "));
    }
 
    private String getText(String separator) {

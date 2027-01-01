@@ -1,5 +1,7 @@
 package sancho.view;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
@@ -20,13 +22,15 @@ import sancho.core.CoreFactory;
 import sancho.core.ICore;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.ClientStats;
+import sancho.model.mldonkey.CoreInfo;
 import sancho.model.mldonkey.DiskSpace;
 import sancho.model.mldonkey.Option;
 import sancho.utility.MyObservable;
 import sancho.utility.MyObserver;
 import sancho.utility.SwissArmy;
-import sancho.view.status.ActiveNetworksTable;
+import sancho.view.preferences.PreferenceLoader;
 import sancho.view.status.CoreDetailsDialog;
+import sancho.view.status.StatusPages;
 import sancho.view.status.StatusTile;
 import sancho.view.utility.AbstractTab;
 import sancho.view.utility.SResources;
@@ -34,18 +38,24 @@ import sancho.view.utility.WidgetFactory;
 import sancho.view.utility.dialogs.DialogIcon;
 import sancho.view.utility.dialogs.HeaderDialog;
 
-/** How the core is: its version, speeds, totals, active networks and if its disk is full. All of it arrives by itself. */
+/** How the core is: its version, speeds, totals, networks, disks and ports, and the notices of the status bar. */
 public class StatusTab extends AbstractTab implements MyObserver {
    private static final int MARGIN = 16;
    private static final String KBS = "KB/s";
+   // For the times and for the disks, which do not arrive by themselves.
+   private static final int REFRESH_MILLISECONDS = 30000;
    private static final RGB BLUE = new RGB(31, 111, 191);
    private final AtomicBoolean refreshPending = new AtomicBoolean();
+   private final Runnable refreshTimer = this::refreshRegularly;
+   private Color headerGray;
+   private Color headerAmber;
    private Canvas disc;
    private CLabel nameLabel;
    private Composite factsRow;
    private CLabel addressLabel;
    private CLabel versionLabel;
    private CLabel protocolLabel;
+   private CLabel uptimeLabel;
    private CLabel diskLabel;
    private Button detailsButton;
    private ScrolledComposite scrolledComposite;
@@ -55,11 +65,12 @@ public class StatusTab extends AbstractTab implements MyObserver {
    private StatusTile downTile;
    private StatusTile upTile;
    private StatusTile downloadsTile;
-   private StatusTile sharesTile;
+   private StatusTile uploadsTile;
    private Composite totalsRow;
    private Label downloadedLabel;
    private Label uploadedLabel;
-   private ActiveNetworksTable networksTable;
+   private StatusPages pages;
+   private CoreInfo coreInfo;
 
    public StatusTab(MainWindow mainWindow, String name) {
       super(mainWindow, name);
@@ -80,10 +91,7 @@ public class StatusTab extends AbstractTab implements MyObserver {
       this.createWarning();
       this.createTiles();
       this.createTotals();
-      Label title = new Label(this.body, SWT.NONE);
-      title.setText(HeaderDialog.escape(SResources.getString("status.networks")));
-      title.setFont(getBoldFont());
-      this.networksTable = new ActiveNetworksTable(this.body);
+      this.pages = new StatusPages(this.body, this.getMainWindow().getNoticeHistory());
       this.scrolledComposite.setContent(this.body);
       this.fitBody();
    }
@@ -123,7 +131,10 @@ public class StatusTab extends AbstractTab implements MyObserver {
       this.addressLabel = this.createHeaderFact(background, gray);
       this.versionLabel = this.createHeaderFact(background, gray);
       this.protocolLabel = this.createHeaderFact(background, gray);
+      this.uptimeLabel = this.createHeaderFact(background, gray);
       this.diskLabel = this.createHeaderFact(background, gray);
+      this.headerGray = gray;
+      this.headerAmber = HeaderDialog.Tone.WARNING.getColor(background);
    }
 
    private CLabel createHeaderFact(Color background, Color foreground) {
@@ -166,7 +177,7 @@ public class StatusTab extends AbstractTab implements MyObserver {
       this.downTile = new StatusTile(tiles, DialogIcon.DOWN, HeaderDialog.Tone.NORMAL.getColor(background), SResources.getString("status.down"));
       this.upTile = new StatusTile(tiles, DialogIcon.UP, new Color(BLUE), SResources.getString("status.up"));
       this.downloadsTile = new StatusTile(tiles, DialogIcon.MIRROR, gray, SResources.getString("status.downloads"));
-      this.sharesTile = new StatusTile(tiles, DialogIcon.SHARE, gray, SResources.getString("tab.shares"));
+      this.uploadsTile = new StatusTile(tiles, DialogIcon.SHARE, gray, SResources.getString("status.uploads"));
    }
 
    private void createTotals() {
@@ -201,20 +212,45 @@ public class StatusTab extends AbstractTab implements MyObserver {
       if (Sancho.hasCollectionFactory()) {
          this.getCore().getClientStats().addObserver(this);
          this.getCore().getNetworkCollection().addObserver(this);
+         this.coreInfo = new CoreInfo(this.getCore().getConsoleMessage(), this::refreshLater);
+         this.pages.setCoreInfo(this.coreInfo);
       }
 
+      this.ask();
       this.refresh();
    }
 
    public void onDisconnect() {
       super.onDisconnect();
+      this.coreInfo = null;
+      this.pages.setCoreInfo(null);
       this.refresh();
    }
 
    public void setActive() {
       super.setActive();
-      this.scrolledComposite.setFocus();
-      this.refresh();
+      this.pages.setFocus();
+      this.refreshRegularly();
+   }
+
+   private void refreshRegularly() {
+      if (this.isActive() && !this.body.isDisposed()) {
+         this.body.getDisplay().timerExec(REFRESH_MILLISECONDS, this.refreshTimer);
+         this.ask();
+         this.refresh();
+      }
+   }
+
+   private void ask() {
+      if (this.isActive() && this.coreInfo != null) {
+         this.coreInfo.getStartTime().askIfOlderThan(Long.MAX_VALUE);
+         this.pages.ask();
+      }
+   }
+
+   // Opens the notices that the status bar has shown.
+   public void showNotices() {
+      this.pages.showNotices();
    }
 
    public void dispose() {
@@ -227,6 +263,10 @@ public class StatusTab extends AbstractTab implements MyObserver {
    }
 
    public void update(MyObservable observable, Object value, int flags) {
+      this.refreshLater();
+   }
+
+   private void refreshLater() {
       if (this.isActive() && !this.body.isDisposed() && this.refreshPending.compareAndSet(false, true)) {
          this.body.getDisplay().asyncExec(() -> {
             this.refreshPending.set(false);
@@ -245,8 +285,18 @@ public class StatusTab extends AbstractTab implements MyObserver {
       this.detailsButton.setEnabled(connected);
       this.refreshHeader(connected);
       this.refreshTiles(connected ? this.getCore().getClientStats() : null);
-      this.networksTable.refresh(connected ? this.getCore().getNetworkCollection().getNetworks() : null);
-      this.refreshWarning(connected ? getDiskProblems() : Set.of());
+      Set<DiskSpace.Problem> problems = connected ? getDiskProblems() : Set.of();
+      CoreInfo.Volume volume = this.getFullestVolume();
+      this.pages.refresh(connected ? this.getCore().getNetworkCollection().getNetworks() : null, !problems.isEmpty() || volume != null && volume.isLow());
+      this.refreshWarning(problems);
+   }
+
+   // Null if it is not known.
+   private CoreInfo.Volume getFullestVolume() {
+      List<CoreInfo.Volume> volumes = this.coreInfo == null ? null : this.coreInfo.getVolumes().getAnswer();
+      return volumes == null
+         ? null
+         : volumes.stream().filter(CoreInfo.Volume::isKnown).min(Comparator.comparingInt(CoreInfo.Volume::percentFree)).orElse(null);
    }
 
    private static Set<DiskSpace.Problem> getDiskProblems() {
@@ -263,16 +313,17 @@ public class StatusTab extends AbstractTab implements MyObserver {
       if (connected) {
          CoreFactory factory = Sancho.getCoreFactory();
          ICore core = this.getCore();
-         boolean full = !getDiskProblems().isEmpty();
          setText(this.nameLabel, factory.getDescription());
          changed = setText(this.addressLabel, factory.getHostname() + ":" + factory.getPort());
          changed |= setText(this.versionLabel, core.getCoreVersion().isEmpty() ? "" : "MLDonkey " + core.getCoreVersion());
          changed |= setText(this.protocolLabel, HeaderDialog.format("status.protocol", String.valueOf(core.getProtocol())));
-         changed |= setText(this.diskLabel, SResources.getString(full ? "sl.disk.full" : "status.diskOk"));
-         this.diskLabel.setImage(SResources.getImage(full ? "warning" : "check"));
+         Long startTime = this.coreInfo == null ? null : this.coreInfo.getStartTime().getAnswer();
+         changed |= setText(this.uptimeLabel, startTime == null ? "" : HeaderDialog.format("status.uptime", getUptime(startTime)));
+         changed |= this.refreshDiskLabel(!getDiskProblems().isEmpty(), this.getFullestVolume());
       } else {
          setText(this.nameLabel, SResources.getString("l.disconnected"));
-         changed = setText(this.addressLabel, "") | setText(this.versionLabel, "") | setText(this.protocolLabel, "") | setText(this.diskLabel, "");
+         changed = setText(this.addressLabel, "") | setText(this.versionLabel, "") | setText(this.protocolLabel, "");
+         changed |= setText(this.uptimeLabel, "") | setText(this.diskLabel, "");
          this.diskLabel.setImage(null);
       }
 
@@ -281,6 +332,26 @@ public class StatusTab extends AbstractTab implements MyObserver {
          this.factsRow.layout(true);
          this.factsRow.requestLayout();
       }
+   }
+
+   // The space that is left in the fullest disk, or the notices of the core if it is not known.
+   private boolean refreshDiskLabel(boolean full, CoreInfo.Volume volume) {
+      boolean warning = full || volume != null && volume.isLow();
+      String image = warning ? "warning" : volume == null ? "check" : null;
+      this.diskLabel.setForeground(warning ? this.headerAmber : this.headerGray);
+      this.diskLabel.setImage(image == null ? null : SResources.getImage(image));
+      if (full) {
+         return setText(this.diskLabel, SResources.getString("sl.disk.full"));
+      }
+
+      return setText(
+         this.diskLabel, volume == null ? SResources.getString("status.diskOk") : HeaderDialog.format("status.diskFree", String.valueOf(volume.percentFree()))
+      );
+   }
+
+   private static String getUptime(long startTime) {
+      long minutes = Math.max(0, System.currentTimeMillis() - startTime) / 60000;
+      return minutes < 1 ? SwissArmy.calcUptime(startTime) : SwissArmy.calcStringOfSecondsFull(minutes * 60);
    }
 
    private static boolean setText(CLabel label, String text) {
@@ -298,18 +369,26 @@ public class StatusTab extends AbstractTab implements MyObserver {
          this.downTile.clear();
          this.upTile.clear();
          this.downloadsTile.clear();
-         this.sharesTile.clear();
+         this.uploadsTile.clear();
          this.setTotals("-", "-");
       } else {
          this.showRate(this.downTile, stats.getTcpDownloadRate(), "max_hard_download_rate");
          this.showRate(this.upTile, stats.getTcpUploadRate(), "max_hard_upload_rate");
          long unsaved = stats.getNumDownloadedFiles();
          this.downloadsTile.setValue(
-            String.valueOf(stats.getNumDownloadingFiles()),
-            SResources.getString("status.inList"),
-            unsaved > 0 ? HeaderDialog.format("status.unsaved", String.valueOf(unsaved)) : ""
+            String.valueOf(this.getCore().getFileCollection().countDownloading()),
+            SResources.getString("status.active"),
+            HeaderDialog.format(
+               unsaved > 0 ? "status.listedUnsaved" : "status.listed", String.valueOf(stats.getNumDownloadingFiles()), String.valueOf(unsaved)
+            )
          );
-         this.sharesTile.setValue(String.valueOf(stats.getNumSharedFiles()), SResources.getString("status.files"), "");
+         // Without that preference, nobody asks the core for them.
+         boolean known = PreferenceLoader.loadBoolean("pollUploaders");
+         this.uploadsTile.setValue(
+            known ? String.valueOf(this.getCore().getClientCollection().countUploaders()) : "-",
+            known ? SResources.getString("status.active") : "",
+            HeaderDialog.format("status.sharedFiles", String.valueOf(stats.getNumSharedFiles()))
+         );
          this.setTotals(SwissArmy.calcStringSize(stats.getDownloadCounter()), SwissArmy.calcStringSize(stats.getUploadCounter()));
       }
    }

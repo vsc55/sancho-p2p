@@ -53,6 +53,7 @@ import sancho.view.mainWindow.MinimizerTray;
 import sancho.view.preferences.AssociationChecker;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.preferences.PreferencesDialog;
+import sancho.view.status.NoticeHistory;
 import sancho.view.utility.AbstractTab;
 import sancho.view.utility.DNDBox;
 import sancho.view.utility.DownloadCompleteDialog;
@@ -108,6 +109,7 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    private final Set<Integer> hiddenTabs = new HashSet<>();
    // For the tab and for the one of the status bar.
    private final ConsoleBuffer consoleBuffer = new ConsoleBuffer();
+   private final NoticeHistory noticeHistory = new NoticeHistory();
    private boolean uploadsHidden;
 
    public MainWindow(Display display) {
@@ -359,6 +361,18 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
       }
    }
 
+   // Opens the history of the notices, if the Status tab is there.
+   public void switchToNotices() {
+      for (int i = 0; i < this.registeredTabs.size(); i++) {
+         AbstractTab tab = (AbstractTab)this.registeredTabs.get(i);
+         if (tab instanceof StatusTab) {
+            this.setCurrentTab(i);
+            ((StatusTab)tab).showNotices();
+            break;
+         }
+      }
+   }
+
    public void autoSearch(String text) {
       for (int i = 0; i < this.registeredTabs.size(); i++) {
          AbstractTab tab = (AbstractTab)this.registeredTabs.get(i);
@@ -412,6 +426,10 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
             ((TransferTab)tab).setUploadsHidden(this.uploadsHidden);
          }
       }
+   }
+
+   public NoticeHistory getNoticeHistory() {
+      return this.noticeHistory;
    }
 
    public ConsoleBuffer getConsoleBuffer() {
@@ -648,9 +666,9 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
                      } else if (arg instanceof String && MainWindow.this.statusLine != null) {
                         MainWindow.this.statusLine.setText((String)arg);
                      } else if (arg instanceof RefusedRequest && MainWindow.this.statusLine != null && Sancho.hasCollectionFactory()) {
-                        MainWindow.this.statusLine.showNotice(((RefusedRequest)arg).getMessage(Sancho.getCore()));
+                        MainWindow.this.statusLine.showNotice(((RefusedRequest)arg).getNotice(Sancho.getCore()));
                      } else if (arg instanceof Notice && MainWindow.this.statusLine != null) {
-                        MainWindow.this.statusLine.showNotice(((Notice)arg).getText());
+                        MainWindow.this.statusLine.showNotice((Notice)arg);
                      } else if (arg instanceof DiskSpace && MainWindow.this.statusLine != null) {
                         MainWindow.this.statusLine.updateDiskSpace();
                         if (MainWindow.this.activeTab instanceof StatusTab) {

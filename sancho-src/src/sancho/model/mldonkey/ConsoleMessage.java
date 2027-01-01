@@ -1,11 +1,15 @@
 package sancho.model.mldonkey;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import sancho.core.ICore;
+import sancho.core.NoticeType;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.enums.EnumFileState;
 import sancho.model.mldonkey.utility.MessageBuffer;
@@ -43,10 +47,16 @@ public class ConsoleMessage extends MyObservable implements IObject {
    // The core repeats its last texts in each connection: this has the ones that came since Sancho started.
    private static final Set<String> SHOWN_NOTICES = Collections.synchronizedSet(new HashSet<>());
    private static final int NEW_DOWNLOAD_SECONDS = 60;
+   // The core answers each command with one text.
+   private static final Pattern ANSWER = Pattern.compile("^\\s*-+\\s*Eval command: ([^\\r\\n]*?)[ \\r]*\\n(.*)$", Pattern.DOTALL);
    private final int MAX_SIZE = 262136;
    private final ICore core;
    private final DiskSpace diskSpace = new DiskSpace();
    private StringBuffer message = new StringBuffer();
+   private final List<Question> questions = new ArrayList<>();
+
+   private record Question(String command, Consumer<String> onAnswer) {
+   }
 
    ConsoleMessage(ICore core) {
       this.core = core;
@@ -54,6 +64,35 @@ public class ConsoleMessage extends MyObservable implements IObject {
 
    public DiskSpace getDiskSpace() {
       return this.diskSpace;
+   }
+
+   // For a command that Sancho sends on its own: its answer does not go to the console. It comes in another thread.
+   public void ask(String command, Consumer<String> onAnswer) {
+      synchronized (this.questions) {
+         this.questions.add(new Question(command, onAnswer));
+      }
+
+      this.core.send((short)29, command);
+   }
+
+   private boolean readAnswer(String chunk) {
+      Matcher matcher = ANSWER.matcher(chunk);
+      if (!matcher.find()) {
+         return false;
+      }
+
+      Question question;
+      synchronized (this.questions) {
+         // The core answers in order.
+         question = this.questions.stream().filter(pending -> pending.command.equals(matcher.group(1))).findFirst().orElse(null);
+         this.questions.remove(question);
+      }
+
+      if (question != null) {
+         question.onAnswer.accept(matcher.group(2));
+      }
+
+      return question != null;
    }
 
    public synchronized String getMessage() {
@@ -64,6 +103,10 @@ public class ConsoleMessage extends MyObservable implements IObject {
 
    public void read(MessageBuffer buffer) {
       String chunk = SwissArmy.disableUTF8 ? buffer.getString(false) : buffer.getString();
+      if (this.readAnswer(chunk)) {
+         return;
+      }
+
       String notification = null;
       synchronized (this) {
          if (this.message.length() > 262136) {
@@ -109,7 +152,7 @@ public class ConsoleMessage extends MyObservable implements IObject {
          String reasonKey = matcher.group(3).startsWith("all") ? "sl.trackers.https" : "sl.trackers.none";
          String outcome = matcher.group(4);
          String outcomeKey = outcome.startsWith("It is") ? "sl.trackers.private" : outcome.startsWith("It can") ? "sl.trackers.onlyDHT" : "sl.trackers.noDHT";
-         Sancho.showNotice(HeaderDialog.format(reasonKey, matcher.group(2)) + ". " + SResources.getString(outcomeKey));
+         Sancho.showNotice(NoticeType.WARNING, HeaderDialog.format(reasonKey, matcher.group(2)) + ". " + SResources.getString(outcomeKey));
       }
    }
 
@@ -118,7 +161,7 @@ public class ConsoleMessage extends MyObservable implements IObject {
       while (matcher.find()) {
          // The core cancels this download at once, and a new connection does not get it.
          if (SHOWN_NOTICES.add(matcher.group()) && this.getDownload(matcher.group(1)) != null) {
-            Sancho.showNotice(RefusedRequest.translateReason(matcher.group(2)));
+            Sancho.showNotice(NoticeType.WARNING, RefusedRequest.translateReason(matcher.group(2)));
          }
       }
    }
@@ -127,14 +170,14 @@ public class ConsoleMessage extends MyObservable implements IObject {
       Matcher matcher = QUEUED_WEB_TORRENT.matcher(chunk);
       while (matcher.find()) {
          if (SHOWN_NOTICES.add(matcher.group()) && this.getDownload(matcher.group(1)) != null) {
-            Sancho.showNotice(HeaderDialog.format("refused.queuedTorrent", matcher.group(2)));
+            Sancho.showNotice(NoticeType.WARNING, HeaderDialog.format("refused.queuedTorrent", matcher.group(2)));
          }
       }
 
       // The core only sends it to who sent the torrent, and does not repeat it.
       matcher = QUEUED_TORRENT.matcher(chunk);
       while (matcher.find()) {
-         Sancho.showNotice(HeaderDialog.format("refused.queuedTorrent", matcher.group(1)));
+         Sancho.showNotice(NoticeType.WARNING, HeaderDialog.format("refused.queuedTorrent", matcher.group(1)));
       }
    }
 
@@ -144,7 +187,7 @@ public class ConsoleMessage extends MyObservable implements IObject {
          // An old text can be about a download that the core has saved since then.
          File file = this.getDownload(matcher.group(1) != null ? matcher.group(1) : matcher.group(2));
          if (file != null && file.getFileStateEnum() != EnumFileState.SHARED) {
-            Sancho.showNotice(HeaderDialog.format("sl.disk.incoming", file.getName()));
+            Sancho.showNotice(NoticeType.ERROR, HeaderDialog.format("sl.disk.incoming", file.getName()));
          }
       }
    }
@@ -164,7 +207,9 @@ public class ConsoleMessage extends MyObservable implements IObject {
             action = matcher.group(2).startsWith(REFUSED_TEXT) ? SResources.getString("refused.command") : null;
          }
 
-         Sancho.showNotice(action != null ? SResources.getString("refused.noPermission").replace("{0}", action) : matcher.group(2));
+         Sancho.showNotice(
+            NoticeType.ERROR, action != null ? SResources.getString("refused.noPermission").replace("{0}", action) : matcher.group(2)
+         );
       }
    }
 }

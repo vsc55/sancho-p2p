@@ -3,6 +3,7 @@ package sancho.model.mldonkey;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import sancho.core.ICore;
 import sancho.model.mldonkey.enums.EnumFileState;
 import sancho.model.mldonkey.utility.MessageBuffer;
@@ -103,6 +104,19 @@ public class FileCollection extends ACollection_Int2 {
       this.forEachValue(collector);
       this.clearAllLists();
       return collector.getArray();
+   }
+
+   // Without the paused ones, the ones that wait and the complete ones.
+   public int countDownloading() {
+      AtomicInteger count = new AtomicInteger();
+      this.forEachValue(value -> {
+         if (((File)value).getFileStateEnum() == EnumFileState.DOWNLOADING) {
+            count.incrementAndGet();
+         }
+
+         return true;
+      });
+      return count.get();
    }
 
    public void commitAll() {

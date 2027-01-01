@@ -25,15 +25,19 @@ public class UnderlineTabRenderer extends CTabFolderRenderer {
    private final Color background;
    private final Color foreground;
 
-   private UnderlineTabRenderer(CTabFolder tabFolder) {
+   private UnderlineTabRenderer(CTabFolder tabFolder, Color background) {
       super(tabFolder);
-      this.background = tabFolder.getDisplay().getSystemColor(SWT.COLOR_LIST_BACKGROUND);
+      this.background = background;
       this.foreground = tabFolder.getDisplay().getSystemColor(SWT.COLOR_LIST_FOREGROUND);
    }
 
    public static CTabFolder createTabFolder(Composite parent) {
+      return createTabFolder(parent, parent.getDisplay().getSystemColor(SWT.COLOR_LIST_BACKGROUND));
+   }
+
+   public static CTabFolder createTabFolder(Composite parent, Color background) {
       CTabFolder tabFolder = new CTabFolder(parent, SWT.FLAT | SWT.TOP);
-      tabFolder.setRenderer(new UnderlineTabRenderer(tabFolder));
+      tabFolder.setRenderer(new UnderlineTabRenderer(tabFolder, background));
       // Without a fixed height, the folder calculates it too late for the size of a window that depends on its content.
       GC gc = new GC(tabFolder);
       gc.setFont(getBoldFont());
@@ -43,12 +47,17 @@ public class UnderlineTabRenderer extends CTabFolderRenderer {
       return tabFolder;
    }
 
+   // The image of the item, if it has one, is a mark after the text.
    public static void setIcon(CTabItem item, DialogIcon icon) {
       item.setData(ICON_KEY, icon);
    }
 
    private int getLeftMargin(CTabItem item) {
       return item.getData(ICON_KEY) == null || this.parent.indexOf(item) == 0 ? HeaderDialog.MARGIN : ICON_TAB_MARGIN;
+   }
+
+   private static int getMarkWidth(CTabItem item) {
+      return item.getData(ICON_KEY) == null || item.getImage() == null ? 0 : ICON_GAP + item.getImage().getBounds().width;
    }
 
    private static Font getBoldFont() {
@@ -65,7 +74,7 @@ public class UnderlineTabRenderer extends CTabFolderRenderer {
       CTabItem item = this.parent.getItem(part);
       Point size = gc.textExtent(item.getText(), SWT.DRAW_MNEMONIC);
       int margins = this.getLeftMargin(item) + (item.getData(ICON_KEY) == null ? HeaderDialog.MARGIN : ICON_SIZE + ICON_GAP + ICON_TAB_MARGIN);
-      return new Point(size.x + margins, size.y + VERTICAL_MARGIN * 2 + LINE_HEIGHT);
+      return new Point(size.x + margins + getMarkWidth(item), size.y + VERTICAL_MARGIN * 2 + LINE_HEIGHT);
    }
 
    // The pages use all the space below the tabs.
@@ -108,11 +117,17 @@ public class UnderlineTabRenderer extends CTabFolderRenderer {
 
       gc.setForeground(color);
       gc.drawText(item.getText(), x, y, SWT.DRAW_TRANSPARENT | SWT.DRAW_MNEMONIC);
+      int right = x + size.x + getMarkWidth(item);
+      if (right > x + size.x) {
+         Rectangle mark = item.getImage().getBounds();
+         gc.drawImage(item.getImage(), right - mark.width, y + (size.y - mark.height) / 2);
+      }
+
       if (selected) {
          gc.setBackground(accent);
-         gc.fillRectangle(lineX, bounds.y + bounds.height - LINE_HEIGHT, x + size.x - lineX, LINE_HEIGHT);
+         gc.fillRectangle(lineX, bounds.y + bounds.height - LINE_HEIGHT, right - lineX, LINE_HEIGHT);
          if (this.parent.isFocusControl()) {
-            gc.drawFocus(lineX - 3, y - 2, x + size.x - lineX + 6, size.y + 4);
+            gc.drawFocus(lineX - 3, y - 2, right - lineX + 6, size.y + 4);
          }
       }
    }

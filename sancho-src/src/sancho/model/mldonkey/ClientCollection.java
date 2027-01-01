@@ -15,6 +15,7 @@ public class ClientCollection extends ACollection_Int {
    private ObjectMap friendsWeakMap = new ObjectMap(true);
    private ObjectMap pendingWeakMap = new ObjectMap(true);
    private ObjectMap uploadersWeakMap = new ObjectMap(true);
+   private volatile int uploaderCount = -1;
 
    ClientCollection(ICore core) {
       super(core);
@@ -75,6 +76,11 @@ public class ClientCollection extends ACollection_Int {
       return this.pendingWeakMap;
    }
 
+   // The map only has the ones whose details have arrived.
+   public int countUploaders() {
+      return this.uploaderCount < 0 ? this.uploadersWeakMap.size() : this.uploaderCount;
+   }
+
    public ObjectMap getUploadersWeakMap() {
       return this.uploadersWeakMap;
    }
@@ -83,7 +89,8 @@ public class ClientCollection extends ACollection_Int {
       this.processMap(this.pendingWeakMap, buffer);
    }
 
-   public void processMap(ObjectMap weakMap, MessageBuffer buffer) {
+   // Returns how many there are.
+   private int processMap(ObjectMap weakMap, MessageBuffer buffer) {
       int[] ids = buffer.getInt32List();
 
       for (int i = 0; i < ids.length; i++) {
@@ -105,6 +112,8 @@ public class ClientCollection extends ACollection_Int {
             }
          }
       }
+
+      return ids.length;
    }
 
    public void read(MessageBuffer buffer) {
@@ -176,7 +185,7 @@ public class ClientCollection extends ACollection_Int {
    }
 
    public void uploaders(MessageBuffer buffer) {
-      this.processMap(this.uploadersWeakMap, buffer);
+      this.uploaderCount = this.processMap(this.uploadersWeakMap, buffer);
    }
 
    // Trove retainEntries filter: keep a client only while it's still observed or held by
