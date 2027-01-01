@@ -145,7 +145,10 @@ public class Sancho {
 
    private static void initializeResources() {
       try {
-         PreferenceLoader.initialize();
+         // Links sent from another program are for the core: nobody may be there to answer.
+         if (!PreferenceLoader.initialize(linkList == null)) {
+            exit(0);
+         }
       } catch (IOException ioException) {
          ioException.printStackTrace();
          System.exit(2);

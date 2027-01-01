@@ -107,7 +107,7 @@ public class VersionChecker implements Runnable {
                            }
 
                            if (isVersion) {
-                              if (isNewer(version, VersionInfo.getVersion())) {
+                              if (VersionInfo.isNewer(version, VersionInfo.getVersion())) {
                                  // A newer release exists: show it — always for a manual check,
                                  // for the automatic one only if the pop-up preference is on.
                                  if (checker.interactive || PreferenceLoader.loadBoolean("versionCheckPopup")) {
@@ -167,27 +167,5 @@ public class VersionChecker implements Runnable {
       }
 
       return null;
-   }
-
-   // Both are numbers separated by dots, and the last one can go after a hyphen.
-   private static boolean isNewer(String version, String current) {
-      String[] parts = version.split("[.-]");
-      String[] currentParts = current.split("[.-]");
-      for (int i = 0; i < Math.max(parts.length, currentParts.length); i++) {
-         int difference = getNumber(parts, i) - getNumber(currentParts, i);
-         if (difference != 0) {
-            return difference > 0;
-         }
-      }
-
-      return false;
-   }
-
-   private static int getNumber(String[] parts, int index) {
-      try {
-         return index < parts.length ? Integer.parseInt(parts[index]) : 0;
-      } catch (NumberFormatException notNumber) {
-         return 0;
-      }
    }
 }

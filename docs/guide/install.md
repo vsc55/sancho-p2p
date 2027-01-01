@@ -40,31 +40,46 @@ of them (see [Go back to the version before](#go-back-to-the-version-before)).
 ## Go back to the version before
 
 The first time that Sancho opens the settings of another version, it copies `sancho.pref` as it is, before it changes
-anything. The copies are in the `backup` folder, beside `sancho.pref`. The name has the version that wrote the settings and the
-day of the copy, for example `sancho-0.9.20-2027-02-10.pref`. The ones from a version older than 0.9.20 are called
-`sancho-before-0.9.20-...`, because those versions did not write their number. Sancho keeps the last 5.
+anything. The copies are in the `backup` folder, beside `sancho.pref`. The name has the version that wrote the settings, and the
+day and the time of the copy, for example `sancho-0.9.20-2027-02-10_18-30-05.pref`. Versions before 0.9.20
+did not write their number in the file, so Sancho cannot know which one it was, and those copies are called
+`sancho-unknown-version-...`. Sancho keeps the last 5.
 
 ```mermaid
 flowchart TD
-    A["You open Sancho"] --> B{"Is sancho.pref<br/>of this version?"}
-    B -- "Yes" --> G["Sancho opens"]
-    B -- "No" --> C["Copies it, as it is,<br/>to the backup folder"]
-    C --> D{"Was it copied?"}
-    D -- "No" --> E["Tells you, and goes on"]
-    D -- "Yes" --> F["Encrypts the passwords<br/>and converts what has changed"]
-    E --> F
+    A["You open Sancho"] --> B{"Which version saved<br/>the settings?"}
+    B -- "This one" --> G["Sancho opens"]
+    B -- "An older one" --> C["Copies them, as they are,<br/>to the backup folder"]
+    B -- "A newer one" --> Q{"Asks what to do"}
+    Q -- "Use the copy" --> R["Keeps the newer ones in backup,<br/>and uses the copy"]
+    Q -- "Open anyway" --> C
+    Q -- "Quit" --> X["Nothing changes"]
+    C --> F["Encrypts the passwords<br/>and converts what has changed"]
+    R --> G
     F --> G
 ```
 
-If the copy cannot be made, Sancho says so: see
+If the copy cannot be made, Sancho says so and goes on: see
 ["Your settings could not be copied"](troubleshooting.md#your-settings-could-not-be-copied).
 
 To go back:
 
 1. Close Sancho and uninstall it. In Windows, the installer does not put an older version over a newer one.
-2. Install the version that you want, from the [releases page](https://github.com/vsc55/sancho-p2p/releases). Do not open it yet.
-3. Copy the file of that version from `backup` to the folder above, with the name `sancho.pref`.
-4. Open Sancho.
+2. Install the version that you want, from the [releases page](https://github.com/vsc55/sancho-p2p/releases), and open it.
+3. If it is 0.9.20 or newer, it sees that the settings are from a newer version, and asks:
+
+![The question when the settings are from a newer version](../img/newer-settings.png)
+
+| Button | What it does |
+|---|---|
+| Use the copy | Goes back to the settings that you had in that version or, if there is no copy of it, in the closest one before. The newer ones are kept in `backup` |
+| Open anyway | Opens the newer settings, after making a copy. What that version does not know is not used, and something may not work |
+| Quit | Closes Sancho without changing anything |
+
+Without a copy that can be used, the first button is not there.
+
+**Versions before 0.9.20 do not ask**, and cannot read the encrypted passwords. Before you open one of them, copy the file
+`sancho-unknown-version-...` from `backup` to the folder above, with the name `sancho.pref`.
 
 What you changed in the settings after the copy is not in it. The settings of the core are not in the copy either: they are in
 the computer of the core, and Sancho does not change them when it is updated.

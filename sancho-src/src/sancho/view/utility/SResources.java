@@ -25,6 +25,7 @@ import sancho.view.preferences.PreferenceLoader;
 
 public class SResources {
    private static ImageRegistry imageRegistry;
+   private static boolean hasImages;
    private static Locale locale;
    private static Hashtable stringRegistry;
    private static final String miscDirectory = "m/";
@@ -66,7 +67,10 @@ public class SResources {
    }
 
    public static void initialize() {
-      createImageRegistry();
+      if (!hasImages) {
+         createImageRegistry();
+         hasImages = true;
+      }
    }
 
    public static String[] getPreviewApps(String fileName) {
