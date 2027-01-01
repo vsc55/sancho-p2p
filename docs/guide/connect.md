@@ -39,7 +39,7 @@ The first time, Sancho opens a window with three steps:
 | Host | `127.0.0.1` if the core is on this computer. Otherwise, its name or address |
 | Port | The GUI port, normally `4001` |
 | User | Your user in the core. A new core has `admin` |
-| Password | The password of that user. A new core has none |
+| Password | The password of that user. A new core has none. It is saved [encrypted](install.md#the-saved-passwords) |
 | Ask for the password when connecting | Do not save the password: type it each time |
 
 > **The core is on another computer?** MLDonkey only accepts connections from its own computer until you

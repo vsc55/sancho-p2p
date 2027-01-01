@@ -135,7 +135,8 @@ Source: `Sancho.main` (`sancho/core/Sancho.java`).
 3. Creates the factory: `coreFactory = new SSHCoreFactory(display)`. SSH stays idle unless
    `use_ssh` preferences are present.
 4. `parseArgs(args)` — see [API.md §Arguments](API.md#43-command-line-arguments).
-5. `initializeResources()`: `PreferenceLoader.initialize()`, `SResources.initialize()`,
+5. `initializeResources()`: `PreferenceLoader.initialize()` (`SettingsStore.open` copies the settings of another
+   version and decrypts the passwords), `SResources.initialize()`,
    `PreferenceLoader.initialize2()`; deletes stale `exit.log`/`console.msg`.
 6. `coreFactory.initialize()`: reads host-0 preferences and starts the **daemon connect
    thread** (`CoreFactory.java`), which (every 1 s) connects when `core == null &&
