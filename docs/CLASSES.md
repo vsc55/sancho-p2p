@@ -74,6 +74,7 @@ flowchart LR
 | `TrustedSites` | `https` connections to addresses that the user gives (`HttpsDownload`, `LinkRipper`): the checks of Java plus the exceptions of the user. `httpsTrustedSites` has `host:port\|fingerprint;`, with `*` for any certificate; `httpsTrustAll` accepts all. A refusal is an `UntrustedSiteException`, which `CertificateDialog.ask` shows. `VersionChecker` does not use it, so that it always needs a valid certificate |
 | `HttpsDownload` | Brings what the core cannot because it has no `https`: the `.torrent` of a link (`sendLink`), which it sends like a local file, and a `server.met` (`ServerMet` reads it), whose servers it sends with the console command `n`, which does not connect to each one. It works in its own thread, except with `-l`. `ConsoleMessage` tells it when the core says that an `http` address of `sendLink` leads to `https` |
 | `PasswordCipher` | Encrypts the passwords that `SettingsStore` writes, and reads them again. `{dpapi}`: with `WindowsDataProtection`; `{aes}`: AES-GCM with the key of `sancho.key` in the home directory. `decrypt` fails if another user or computer encrypted them |
+| `DownloadLog` | The file of the download history, `sancho.dls`: adds a line in UTF-8, and reads the ones of old versions, in windows-1252 |
 | `WindowsDataProtection` | `CryptProtectData` and `CryptUnprotectData` of Windows, through JNA. `isAvailable()` is false in the other systems |
 
 ### 3.1.3 Package `sancho.view` (UI)

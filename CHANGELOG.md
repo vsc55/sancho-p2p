@@ -76,6 +76,9 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ### Changed
 
+- **Clients table below the downloads.** It was at their right, where neither of the two tables had room for its columns. If you have
+  moved it, it stays where you put it.
+- **Icon of the connected clients.** It was a question mark. It is now a user with a check mark.
 - **Users and groups only for administrators.** The entry is no longer in the menu for the other users, nor
   when you are not connected or the core is older than GUI protocol 44 (it was there, but disabled). If an
   administrator loses the permission with the window open, it closes.
@@ -186,6 +189,17 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ### Fixed
 
+- **Accents in the download history.** The names saved by old versions had `�` in place of each accent. The file was right, and they are
+  now read well.
+- **A tab that stopped.** If you chose in the *View* menu the tab that was already open, it was no longer updated until you changed to
+  another one.
+- **Number of clients of a download.** The title of their table could go on with the old number when the list was already empty, or count
+  as connected one that had left.
+- **Availability of a client.** It was lost when a client left the sources of a download and came back.
+- **Activity of a client.** Its details had `rank:-1` or `rank:0` when it was not in a queue or its place was not known. They now have its
+  state.
+- **Decimals of the speeds.** The details of a download and the statistics had always a point, and the rest of Sancho what your system uses.
+- **OpenFT in the preferences.** The option to turn it on did not say that the core does not have that network.
 - **Dates of the installed Sancho in English.** The dates of the certificates and the format of the times were the English ones in the
   installers, whatever the language was. The installed program also takes about 35 MB less.
 - **Settings that could be lost.** If the computer stopped while Sancho saved them, or the disk was full, the file could be left

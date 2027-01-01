@@ -201,6 +201,7 @@ final class InterfaceIcons {
       this.put("bulb-red", new LineIcon(SIZE).dot(RED, STATE_RADIUS));
       this.put("bulb-grey", new LineIcon(SIZE).dot(GRAY, STATE_RADIUS));
       this.put("ep_transferring", new LineIcon(SIZE).draw(DialogIcon.USER, GREEN).mark(DialogIcon.DOWN, GREEN));
+      this.put("ep_connected", new LineIcon(SIZE).draw(DialogIcon.USER, GREEN).mark(DialogIcon.CHECK, GREEN));
       this.put("ep_connecting", new LineIcon(SIZE).draw(DialogIcon.USER, ORANGE).mark(DialogIcon.RIGHT, ORANGE));
       this.put("ep_asking", new LineIcon(SIZE).draw(DialogIcon.USER, AMBER).mark(DialogIcon.PAUSE, AMBER));
       this.put("ep_noneeded", new LineIcon(SIZE).draw(DialogIcon.USER, GRAY).mark(DialogIcon.MINUS, RED));

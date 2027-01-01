@@ -1,10 +1,6 @@
 package sancho.model.mldonkey;
 
-import java.io.BufferedWriter;
-import java.io.FileNotFoundException;
-import java.io.FileWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -25,11 +21,11 @@ import sancho.model.mldonkey.utility.FileState;
 import sancho.model.mldonkey.utility.Format;
 import sancho.model.mldonkey.utility.MessageBuffer;
 import sancho.model.mldonkey.utility.UtilityFactory;
+import sancho.utility.DownloadLog;
 import sancho.utility.MyObservable;
 import sancho.utility.MyObserver;
 import sancho.utility.ObjectMap;
 import sancho.utility.SwissArmy;
-import sancho.utility.VersionInfo;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.transfer.FileClient;
 import sancho.view.utility.SResources;
@@ -73,7 +69,6 @@ public class File extends AObjectO implements MyObserver, IObject_UID, IPreview 
    protected EnumNetwork networkEnum;
    protected int numChunks;
    protected int numClients;
-   protected int numConnectedClients;
    protected float percent;
    protected int priority;
    protected EnumPriority priorityEnum;
@@ -159,13 +154,10 @@ public class File extends AObjectO implements MyObserver, IObject_UID, IPreview 
          client.addObserver(this);
          this.addChangedBits(512);
          if (client.isTransferring()) {
-            this.numConnectedClients++;
             this.setActiveSources(1);
             if (this.findFileClient(client) == null) {
                this.addClientToFileClientSet(client);
             }
-         } else if (client.isConnected()) {
-            this.numConnectedClients++;
          }
 
          this.notifyChangedProperties();
@@ -319,8 +311,15 @@ public class File extends AObjectO implements MyObserver, IObject_UID, IPreview 
       return "";
    }
 
-   public synchronized int getConnected() {
-      return this.numConnectedClients;
+   public int getConnected() {
+      int connected = 0;
+      for (Object client : this.clientWeakMap.getKeyArray()) {
+         if (((Client)client).isConnected()) {
+            connected++;
+         }
+      }
+
+      return connected;
    }
 
    public synchronized long getDownloaded() {
@@ -947,11 +946,7 @@ public class File extends AObjectO implements MyObserver, IObject_UID, IPreview 
             && this.getName() != null
             && !this.getName().equals("")) {
             try {
-               PrintWriter writer = new PrintWriter(new BufferedWriter(new FileWriter(new java.io.File(VersionInfo.getDownloadLogFile()), true)));
-               writer.write(System.currentTimeMillis() + " " + this.getED2K() + "\n");
-               writer.close();
-            } catch (FileNotFoundException fileNotFound) {
-               Sancho.pDebug(fileNotFound.toString());
+               DownloadLog.append(System.currentTimeMillis() + " " + this.getED2K());
             } catch (IOException ioException) {
                Sancho.pDebug(ioException.toString());
             }
@@ -989,10 +984,6 @@ public class File extends AObjectO implements MyObserver, IObject_UID, IPreview 
          this.clientWeakMap.remove(client);
          client.deleteObserver(this);
          if (client.countObservers() == 0) {
-            if (client.isConnected() && this.numConnectedClients > 0) {
-               this.numConnectedClients--;
-            }
-
             this.core.getClientCollection().removeSource(id, client);
          }
 
@@ -1185,12 +1176,6 @@ public class File extends AObjectO implements MyObserver, IObject_UID, IPreview 
                   this.setActiveSources(-1);
                   this.core.getFileCollection().sendUpdate(removedFileClient, 2);
                }
-            }
-
-            if ((flags & 1) != 0) {
-               this.numConnectedClients++;
-            } else if ((flags & 2) != 0 && this.numConnectedClients > 0) {
-               this.numConnectedClients--;
             }
          }
 

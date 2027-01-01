@@ -565,7 +565,8 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    }
 
    public void setActive(AbstractTab tab) {
-      if (this.activeTab != null) {
+      // The View menu can choose the tab that is already open.
+      if (this.activeTab != null && this.activeTab != tab) {
          this.activeTab.setInActive();
       }
 

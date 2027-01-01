@@ -518,7 +518,7 @@ public class PreferenceLoader {
       store.setDefault("mainWindowSashMaximized", 0);
       store.setDefault("graphSashOrientation", 512);
       store.setDefault("graphSashMaximized", -1);
-      store.setDefault("clientSashOrientation", 256);
+      store.setDefault("clientSashOrientation", 512);
       store.setDefault("clientSashMaximized", 0);
       store.setDefault("transferSashOrientation", 512);
       store.setDefault("transferSashMaximized", -1);

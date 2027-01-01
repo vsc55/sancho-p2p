@@ -515,7 +515,8 @@ that Sancho had; the core only sends it as the answer to opcode 45, which Sancho
 
 **9 — Parts that a source has.** `int32` download, `int32` client, `string` with one character for each part: `1` has it,
 `0` does not. For FileTP and Gnutella, `1` means that it has something of that part. Sancho also knows a `2`, which the
-core 3.2.2 never sends.
+core 3.2.2 never sends. The core only sends it when it learns the parts, not when Sancho connects, and it can come before the source
+(10). So Sancho keeps it for each client and download, also while it does not have the client, until a *clean* (51) without it.
 
 ### 7.5.5 Clients
 
