@@ -14,6 +14,7 @@ To install and use Sancho, see the [guide](README.md). The technical documentati
 | [API.md](API.md) | MLDonkey protocol (opcodes), command-line arguments and outbound HTTP calls. **There is no REST API** |
 | [PROTOCOL.md](PROTOCOL.md) | Every message of the MLDonkey GUI protocol, with its fields in order |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Configuration, dependencies and how to build, run, test and extend |
+| [LINUX-TESTS.md](LINUX-TESTS.md) | How to install and open the Linux packages in clean systems, with Docker |
 | [HISTORY.md](HISTORY.md) | Version lineage and decompilation provenance |
 
 Diagrams use [Mermaid](https://mermaid.js.org/).

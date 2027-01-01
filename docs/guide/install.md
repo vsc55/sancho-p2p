@@ -19,7 +19,13 @@ Sancho does not download anything by itself: it needs a running MLDonkey core. S
 
 ## Linux
 
-The packages install Sancho in `/opt/sancho`. Start it with `/opt/sancho/bin/sancho`.
+The packages install Sancho in `/opt/sancho` and add it to the menu of the desktop, with the Internet programs. You can also start
+it with `/opt/sancho/bin/sancho`.
+
+They install GTK 3 too, if you do not have it. The Browser tab also needs WebKitGTK: the `.deb` recommends it, so `apt` installs it
+unless you have turned that off. In Fedora it is the package `webkit2gtk4.1`.
+
+The packages of 0.9.19 do not start, and older ones may not either: use 0.9.20 or newer, or the `.jar`.
 
 ## macOS
 

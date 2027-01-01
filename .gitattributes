@@ -1,0 +1,2 @@
+# These files run in Linux, also when the repository is in Windows.
+tools/linux-test/* text eol=lf

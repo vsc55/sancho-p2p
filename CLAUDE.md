@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Sancho is a Java 17 / SWT desktop GUI for the **MLDonkey** P2P core. It is a front-end only: it connects to a running core over MLDonkey's binary GUI protocol. The source was recovered by decompiling the `0.9.4-59` binary and then modernized; authentic early source is at the `0.9.4-23` tag (`git show 0.9.4-23:<path>`).
 
-`docs/` holds the user guide (`guide/`, home page `README.md`) and the technical documentation: `OVERVIEW.md`, `ARCHITECTURE.md` (flows, known risks), `CLASSES.md` (per-package components, data model), `API.md` (protocol basics, command-line flags), `PROTOCOL.md` (every message and its fields), `DEVELOPMENT.md` (build, packaging, extending). It is also published as a website with MkDocs (`mkdocs.yml`, `docs.yml` workflow): a new page needs an entry in `nav`, and `mkdocs build --strict` must pass (see "Documentation site" in `DEVELOPMENT.md`). `ToDo.md` records the backlog and, importantly, decisions already evaluated and deferred.
+`docs/` holds the user guide (`guide/`, home page `README.md`) and the technical documentation: `OVERVIEW.md`, `ARCHITECTURE.md` (flows, known risks), `CLASSES.md` (per-package components, data model), `API.md` (protocol basics, command-line flags), `PROTOCOL.md` (every message and its fields), `DEVELOPMENT.md` (build, packaging, extending), `LINUX-TESTS.md` (Linux packages in Docker). It is also published as a website with MkDocs (`mkdocs.yml`, `docs.yml` workflow): a new page needs an entry in `nav`, and `mkdocs build --strict` must pass (see "Documentation site" in `DEVELOPMENT.md`). `ToDo.md` records the backlog and, importantly, decisions already evaluated and deferred.
 
 ## Commands
 
@@ -19,6 +19,7 @@ java -jar target/sancho-<ver>-all.jar -H host:4001 -u user -p pass   # -n = no c
 pwsh tools/build-app.ps1 -Type app-image   # or msi / deb / rpm / dmg; output in target/dist
 ```
 
+- `bash tools/linux-test/run.sh` makes the Linux packages and opens them in clean systems, in Docker (`docs/LINUX-TESTS.md`). Use it after changing the packaging.
 - There are **no unit tests** and no linter. Verification is a clean compile plus running the app; most behaviour needs a reachable MLDonkey core.
 - The SWT artifact is selected by OS/arch profiles in `pom.xml`, so the `-all` jar is platform-specific.
 - `build-app.ps1` reuses `target/app-input` when it already holds the current version. After changing code without bumping the version, delete that directory or the package will contain stale code.

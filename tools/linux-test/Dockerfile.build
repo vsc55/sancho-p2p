@@ -1,0 +1,12 @@
+# To compile Sancho and make its packages: the same system and JDK as release.yml.
+FROM eclipse-temurin:25-jdk-noble
+ARG MAVEN=3.9.9
+ARG PWSH=7.5.0
+RUN apt-get update -qq \
+ && apt-get install -y -qq --no-install-recommends rpm fakeroot binutils curl ca-certificates libicu74 >/dev/null \
+ && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /opt/maven /opt/pwsh \
+ && curl -fsSL https://archive.apache.org/dist/maven/maven-3/$MAVEN/binaries/apache-maven-$MAVEN-bin.tar.gz | tar -xz --strip-components=1 -C /opt/maven \
+ && curl -fsSL https://github.com/PowerShell/PowerShell/releases/download/v$PWSH/powershell-$PWSH-linux-x64.tar.gz | tar -xz -C /opt/pwsh \
+ && chmod +x /opt/pwsh/pwsh \
+ && ln -s /opt/pwsh/pwsh /opt/maven/bin/mvn /usr/local/bin/

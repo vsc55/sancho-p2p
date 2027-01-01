@@ -62,6 +62,7 @@ nav:
       - Protocol and API: API.md
       - GUI protocol reference: PROTOCOL.md
       - Development: DEVELOPMENT.md
+      - Test in Linux: LINUX-TESTS.md
   - Changes:
       - Changelog: changelog.md
       - Version history: HISTORY.md

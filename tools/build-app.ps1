@@ -14,9 +14,9 @@
     The assembly step is skipped if target/app-input already exists, so the Linux
     release can produce both deb and rpm without rebuilding.
 
-    The launcher is named `sancho` and started with -Duser.dir=$ROOTDIR so the
-    app's built-in Windows-registry page derives the right executable path (see the
-    torrent-association note in the README); harmless on Linux/macOS.
+    The launcher is named `sancho`. On Windows it is started with -Duser.dir=$ROOTDIR
+    so the app's built-in Windows-registry page derives the right executable path (see
+    the torrent-association note in the README). On Linux, Java does not start with it.
 
 .PARAMETER Type
     jpackage type: app-image | deb | rpm | dmg | pkg. Defaults per OS
@@ -110,9 +110,21 @@ $jpArgs = @(
     "--input", $appInput, "--main-jar", $mainJar, "--main-class", "sancho.core.Sancho",
     "--icon", $icon, "--dest", $dest,
     "--vendor", "Sancho preservation", "--description", "Sancho MLDonkey GUI",
-    "--java-options", "--enable-native-access=ALL-UNNAMED",
-    "--java-options", "-Duser.dir=`$ROOTDIR"
+    "--java-options", "--enable-native-access=ALL-UNNAMED"
 )
+
+# Only on Windows: the launcher of Linux leaves $ROOTDIR as it is, and Java does not start
+# with a user.dir that is not a complete path.
+if ($IsWindows) { $jpArgs += @("--java-options", "-Duser.dir=`$ROOTDIR") }
+
+# jpackage takes the dependencies from the libraries of the computer that makes the package, and
+# does not see that the windows need GTK. packaging/linux/control has them for the .deb. In the
+# .rpm, the name of the library is the same in all the distributions.
+if ($IsLinux) {
+    $jpArgs += @("--linux-menu-group", "Network;P2P;")
+    if ($Type -eq "deb") { $jpArgs += @("--resource-dir", (Join-Path $root "packaging/linux")) }
+    if ($Type -eq "rpm") { $jpArgs += @("--linux-package-deps", "libgtk-3.so.0()(64bit)") }
+}
 
 # The names of the days and months, and the way to write the times, in the languages of
 # Sancho (the sancho_*.properties files): without this module they are only in English.

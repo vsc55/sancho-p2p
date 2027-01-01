@@ -55,8 +55,8 @@ Home directory: `VersionInfo.getHomeDirectory()` = the `homeDirectory` pref if s
 
 ### 5.1.4 Environment / system properties
 
-- `-Duser.dir=$ROOTDIR` is set by the jpackage launcher so the registry page derives the correct
-  executable path (harmless off Windows) (`build-app.ps1`).
+- `-Duser.dir=$ROOTDIR` is set by the jpackage launcher, only on Windows, so the registry page derives the correct
+  executable path (`build-app.ps1`). In Linux the launcher leaves `$ROOTDIR` as it is, and Java does not start.
 - `jpackage.app-path` is set by jpackage on the installed launcher → the association resolves to the
   real `sancho.exe` (unset under `java -jar`, then it falls back to `user.dir`).
 - `SwissArmy.replaceEnvVars` expands `%VAR%` via `System.getenv` in preference paths.
@@ -140,6 +140,12 @@ jpackage's numeric version comes from the `pom` (**plain-incrementing** scheme, 
 the MSI major upgrade requires the ProductVersion to **increase** each release (otherwise error 1638).
 macOS passes `1.0.0` (it rejects a leading zero).
 
+**Linux packages.** jpackage takes the dependencies from the libraries of the computer that makes the package, and does not see that
+SWT needs GTK. So the ones of the `.deb` are written in `packaging/linux/control`, with the names of several versions of Debian and
+Ubuntu, and the one of the `.rpm` in `build-app.ps1`. `packaging/linux/postinst` is the template of jpackage for the `.deb` with one more line, for the
+systems without a desktop. A new JDK can change its templates: compare them when you change it. To install and open the packages in clean
+systems, see [Test Sancho in Linux](LINUX-TESTS.md).
+
 **Silent / unattended MSI install (Windows):**
 
 ```powershell
@@ -222,6 +228,8 @@ java -cp target/sancho-<version>-all.jar tools/MakeIcons.java
   silent install, checks the `.exe` and the association registry keys, uninstalls, and reinstalls with
   `REGISTERASSOC=0`. A preceding step also **verifies the MSI is multilingual** (reads the `Template`
   summary language list and counts the embedded transform sub-storages against the expected set).
+- The Linux packages are installed and opened in Docker containers with `tools/linux-test/run.sh`, by hand: see
+  [Test Sancho in Linux](LINUX-TESTS.md).
 - The CI regression check is a `mvn clean package` on Linux (`build.yml`).
 - _Not deducible from code:_ any manual test strategy beyond the above.
 
