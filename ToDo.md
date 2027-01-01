@@ -326,12 +326,10 @@ verb; red windows (delete, stop) cancel with Enter; a refused request leaves the
   leaving `target/classes` partial so the jar built from it was incomplete. Plain
   `mvn package` (clean or incremental) is correct; no action needed.
 
-- [~] **Refresh the bundled UI translations.** The keys added during this modernization
-  (dialog buttons, PreferenceDialog, the win32-registry message, IRC/web-browser status
-  strings) are now translated in **all 14 locales**, and `es_ES` is 100% complete. Still
-  outstanding: the keys the original 2004-2006 translators never filled in for the other
-  languages (e.g. `fr_FR` ~409, `pt_BR` ~488, `gl_ES` ~433) — those fall back to English.
-  Completing them is a large, lower-value translation pass.
+- [x] ~~**Refresh the bundled UI translations.**~~ — done: the 14 locales have all the keys of `sancho.properties`.
+  The missing texts, and the ones that still translated an older English text, were translated with AI from the
+  English and Spanish ones, and **not reviewed by native speakers**. A new key must be added to all of them, or it is
+  shown in English.
 - [x] ~~**Prune the leftover `appimage/usr/bin/distrib/` bundle.**~~ — done: removed the
   unreferenced, platform-mismatched files (`sancho.reg`, `preview.sh`/`.bat`,
   `sendalltorrents`, and the Windows/macOS icons `sancho.ico`/`sancho.icns`). Kept the
