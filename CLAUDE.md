@@ -45,7 +45,7 @@ Three layers, with source under `sancho-src/src` (resources sit beside the `.jav
 
 **Windows.** New dialogs extend `HeaderDialog`, `FormDialog` if they have fields or `DetailDialog` if they only show details, `TextDialog` asks for one text, `QuestionDialog` asks what to do, `ConfirmDialog` asks before something that cannot be undone, and `NoticeDialog` only tells something (`sancho.view.utility.dialogs`). Do not use `MessageBox` or JFace's `MessageDialog` and `InputDialog`. `ToDo.md` lists the windows.
 
-**Preferences.** `PreferenceLoader` holds local settings (`sancho.pref` in the working directory if present, otherwise in `~/.sancho/`), with defaults declared in `setDefaults()`. `SettingsStore` reads and writes the file: it copies the one of another version to `backup/` (exact copies, never change them) and encrypts the passwords, which are only plain in memory, so a new password key must be added to its `PASSWORD_NAMES`. `MLDonkeyPreferenceStore` wraps the core's own options, so editing those pages changes the core.
+**Preferences.** `PreferenceLoader` holds local settings (`sancho.pref` in the working directory if present, otherwise in `~/.sancho/`), with defaults declared in `setDefaults()`. `SettingsStore` reads and writes the file: it copies the one of another version to `backup/` (exact copies, never change them) and encrypts the passwords, which are only plain in memory, so a new password key must be added to its `PASSWORD_NAMES`. `SettingsCopies` and `CopyScheduler` make the scheduled copies, and each type of copy has its own limit. `MLDonkeyPreferenceStore` wraps the core's own options, so editing those pages changes the core.
 
 ## Conventions
 

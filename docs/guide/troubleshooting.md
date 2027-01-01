@@ -68,6 +68,14 @@ The settings are from another version of Sancho, and the [copy](install.md#go-ba
 them failed. Sancho works as usual and does not try again with these settings. If you go back to the other version, you may have to
 write your connections again. Check the free space of the disk and the permissions of the folder, so that the next copy can be made.
 
+## "The copy of the settings could not be made"
+
+The status bar says it, with the folder, when a [scheduled copy](preferences.md#copies-of-the-settings) fails. If it failed while Sancho was
+closing, it says so the next time that you open it. Your settings are not affected, but there is no new copy of them. Check that:
+
+- The folder of *Preferences → Copies → Schedule* exists and the disk, or the computer where it is, is connected.
+- You can write in it, and it has free space.
+
 ## "Your settings could not be read"
 
 ![The notice when the settings could not be read](../img/settings-not-read.png)
@@ -81,8 +89,8 @@ again.
 ![The notice when the file is damaged](../img/settings-damaged.png)
 
 Sancho keeps the damaged file in the `backup` folder and starts with the default options. If there is a good copy in that folder,
-you can use it: close Sancho, and copy it over `sancho.pref`. See
-[Go back to the version before](install.md#go-back-to-the-version-before).
+you can use it: choose it in *Preferences → Copies → Saved copies*. See [Go back to a copy](preferences.md#go-back-to-a-copy). If you
+had another folder for the copies, write it again in *Schedule* and press *Apply* to see the ones that are there.
 
 ## "Your passwords could not be read"
 

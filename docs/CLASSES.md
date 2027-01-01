@@ -164,9 +164,14 @@ Why the injection and the unsigned JFace: see
   the buttons. A page is created the first time that it is shown, and only the created ones are saved.
 - `SettingsStore extends PreferenceStore` — the file `sancho.pref`: the version that wrote it, its copies in `backup/` and
   how it is saved without losing the old one.
+- `SettingsCopies` — the copies of that file: their names, which ones there are, and the rules to keep the scheduled ones.
+  `CopyScheduler` makes these when Sancho opens, when it closes and every so often.
+- `CopiesPreferencePage` — the page of the copies: when they are made, and the saved ones. `CopyTimeline` draws them in a line of
+  time.
 - `CPreferencePage` — base of the pages: icon, title, child pages and the list of its `PreferenceField`s.
 - `PreferenceTab` — a tab, or a page without tabs, with fields in groups: `addGroup`, `addCheck`, `addNumber`,
-  `addText`, `addProgram`, `addFolder`, `addChoice`, `addColors`, `addFont`. A label with `(*)` adds the note of the
+  `addText`, `addProgram`, `addFolder`, `addChoice`, `addColors`, `addFont`, and `addLine`, `addInterval` and `addCounts` for several
+  short fields side by side. A label with `(*)` adds the note of the
   restart, and a text in parentheses at the end of the label of a number, such as `(seconds)`, goes after the
   number. `withHelp(key)` before one of them adds an `InfoButton` with more help.
 - `PreferenceSections` — a long tab divided in sections, each one a `PreferenceTab`, with the row of buttons of

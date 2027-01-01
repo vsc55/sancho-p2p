@@ -14,6 +14,7 @@ examples.
 |---|---|
 | [Sancho](options.md#sancho-general) | How Sancho works: connection, downloads, search, console, servers and so on |
 | [Appearance](options.md#appearance-general) | Colors, fonts and how the tables look |
+| [Copies](options.md#copies-schedule) | [When the settings are copied, and how to go back to a copy](#copies-of-the-settings) |
 | https certificates | [The sites that are allowed with a certificate that is not valid](#https-certificates) |
 | Windows registry | [Links and .torrent files](links.md) (only on Windows) |
 | [Core](core-options.md), and the ones below it | The options of **MLDonkey itself** |
@@ -35,6 +36,67 @@ examples.
 
 - In *All the options*, write a part of the name to find an option of the core, or turn on *Changed* to see
   only the ones that are not as they came. Hold the pointer over a name to see what the option does.
+
+## Copies of the settings
+
+Sancho makes copies of `sancho.pref`, the file with its options, your connections, the colors and how the tables look. With one of them
+you can undo a change, or recover your settings if the file is damaged. There are three types:
+
+| Type | When it is made | When it is deleted |
+|---|---|---|
+| Scheduled | When you exit, and every 4 hours while Sancho is open. You can change it | When no rule wants it |
+| Manual | When you press *Make one now*, and before going back to another copy | Only if you delete it |
+| Version change | When another version of Sancho opens the settings. See [Go back to the version before](install.md#go-back-to-the-version-before) | The last 5 are kept |
+
+Each type has its own limit: many scheduled copies never delete the ones of a version change.
+
+![The saved copies](../img/options-copies-saved.png)
+
+### Which scheduled copies are kept
+
+There are many recent copies and few old ones, so that you can go back a long way without filling the disk. With the values that come
+with Sancho, it keeps the last 7, and the last one of each of the last 7 days, 4 weeks and 4 months:
+
+```mermaid
+flowchart TD
+    A["It is time for a copy"] --> B{"Has anything<br/>changed since<br/>the last one?"}
+    B -- no --> C["It is not made"]
+    B -- yes --> D["Sancho copies sancho.pref"]
+    D --> E{"Does any rule<br/>want each<br/>old copy?"}
+    E -- yes --> F["It is kept"]
+    E -- no --> G["It is deleted"]
+```
+
+For example, if you use Sancho every day and it makes several copies, after half a year you have the 7 last ones, the last one of each
+day of the week before, and then one a week and one a month: 22 at most, because one copy can be wanted by several rules. Only the
+days, weeks and months with copies count, so the old ones are not deleted because you spent a month without opening Sancho.
+
+To change it, see [the options of the schedule](options.md#copies-schedule).
+
+### Go back to a copy
+
+1. Open *Tools → Preferences → Copies → Saved copies*.
+2. Choose a copy, in the table or in the line of time.
+3. Press *Restore...*, and then *Restore and restart*.
+
+Sancho first keeps the settings of now as a manual copy, so you can also go back to them. Then it closes and opens again with the ones
+of the copy. If Sancho started the core and closes it when you exit, the core also restarts.
+
+If Sancho does not open, you can do it by hand: close it, and copy the file over `sancho.pref`, with that name.
+
+### Keep them in another place
+
+If the disk fails, the copies that are in it are lost too. In *Copies → Schedule → Folder* choose a folder of another disk, of a server,
+or one that a cloud service synchronizes.
+
+- **One folder for each computer.** If two of them share it, each one deletes the copies of the other.
+- **The passwords** of a copy are encrypted: in Windows, only the same user on the same computer can read them, and in Linux and macOS
+  you also need the file [`sancho.key`](install.md#the-saved-passwords). On another computer you get everything but the passwords.
+- If the copy cannot be made, for example because the disk is not connected, the [status bar says so](troubleshooting.md#the-copy-of-the-settings-could-not-be-made).
+  If it happens when you exit, it says so the next time.
+- The copies that were in the folder before stay there. Move them if you want to see them in the list.
+
+The copies do not have the settings of the core, nor the download history, nor the allowed `https` sites.
 
 ## https certificates
 

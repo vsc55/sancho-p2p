@@ -5,13 +5,14 @@ Every option of *Tools → Preferences*, page by page, with its value when Sanch
 
 - The options with `*` are applied when you open Sancho again. The others, as soon as you save.
 - They are saved on this computer, in `sancho.pref` ([where it is](install.md#where-the-settings-are)). Each person who
-  uses Sancho has their own. When you change the version of Sancho, it [keeps a copy](install.md#go-back-to-the-version-before).
+  uses Sancho has their own. Sancho [makes copies of them](preferences.md#copies-of-the-settings).
 - *Restore defaults* goes back to the values of these tables.
 
 | Page | Tabs |
 |---|---|
 | [Sancho](#sancho-general) | [General](#sancho-general) · [Downloads](#sancho-downloads) · [Search](#sancho-search) · [Console](#sancho-console) · [Statistics](#sancho-statistics) · [Servers](#sancho-servers) · [Rooms](#sancho-rooms) · [Browser](#sancho-browser) |
 | [Appearance](#appearance-general) | [General](#appearance-general) · [Downloads](#appearance-downloads) · [Search](#appearance-search) · [Console](#appearance-console) · [Graphs](#appearance-graphs) · [Servers](#appearance-servers) · [Clients](#appearance-clients) · [Chunks](#appearance-chunks) |
+| [Copies](#copies-schedule) | [Schedule](#copies-schedule) · [Saved copies](#copies-saved-copies) |
 | [https certificates](#https-certificates) | |
 | [Windows registry](#windows-registry) | |
 
@@ -375,6 +376,61 @@ A file is downloaded in parts, the *chunks*. These are the colors of their bar:
 | *File*, what you have | *Chunk started*, *Chunk complete*, *Chunk verified* (its data has been checked), *Nobody has it*, *Available (darker with fewer clients)* |
 | *Client*, what one client has | *Chunk complete* (you have it), *Does not have the chunk*, *Has the chunk*, *Unknown* |
 | *Progress bar*, the line above | *Start*, *End*, *Text* |
+
+## Copies: Schedule
+
+![The schedule of the copies](../img/options-copies-schedule.png)
+
+When Sancho makes a copy of its settings, which ones it keeps and where. How they work is in
+[Copies of the settings](preferences.md#copies-of-the-settings). The gray box at the top has the last scheduled copy, when the
+next one is, and how many there are.
+
+### When they are made
+
+| Option | Default | What it does |
+|---|---|---|
+| *When Sancho opens* | off | Makes a copy each time that the window opens |
+| *When Sancho closes* | on | Makes a copy when you exit, with everything that you changed |
+| *Every* | on, 4 hours | Makes one while Sancho is open. It can be in hours, days or weeks. If it was time for one while Sancho was closed, it is made when you open it |
+
+If nothing has changed since the last one, the copy is not made again.
+
+### Which ones are kept
+
+| Option | Default | What it keeps |
+|---|---|---|
+| *last copies* | 7 | The most recent ones. At least 1 |
+| *days, the last one of each* | 7 | The last copy of each one of the last days with copies |
+| *weeks, the last one of each* | 4 | The same, for each week. They start on Monday |
+| *months, the last one of each* | 4 | The same, for each month |
+
+A copy is kept if one of the rules wants it, and the others are deleted when the next one is made. With `0`, a rule is not used. Below
+the numbers it says how many copies there can be at most.
+
+### Where they are saved
+
+| Option | Default | What it does |
+|---|---|---|
+| *Folder* | empty | Another folder for the scheduled copies and the ones that you make, for example `E:\Copies\Sancho` or `\\server\copies\ana`. Empty: the `backup` folder, beside `sancho.pref` |
+
+Use a different folder on each computer: the rules delete the old copies of the folder, whichever computer made them.
+
+## Copies: Saved copies
+
+![The saved copies](../img/options-copies-saved.png)
+
+The line of time has each type of copy in its own row. A circle with a number is several copies that are close. Click a mark to select
+its copy in the table. *Week*, *Month* and *All* change how much time it shows.
+
+| Button | What it does |
+|---|---|
+| *Make one now* | Makes a manual copy, although nothing has changed |
+| *Restore...* | Goes back to the settings of the selected copy. See [Go back to a copy](preferences.md#go-back-to-a-copy) |
+| *Delete...* | Deletes the selected copies. To select several, hold `Ctrl` or `Shift` |
+| *Open folder* | Opens the folder of the selected copy or, without one, the folder where they are made |
+
+The column *Why it is kept* has the rules that want each scheduled copy: *recent*, *of the day*, *of the week* or *of the month*.
+*Deleted with the next copy* is one that no rule wants, for example after you lower a number.
 
 ## https certificates
 

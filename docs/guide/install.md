@@ -43,7 +43,8 @@ The first time that Sancho opens the settings of another version, it copies `san
 anything. The copies are in the `backup` folder, beside `sancho.pref`. The name has the version that wrote the settings, and the
 day and the time of the copy, for example `sancho-0.9.20-2027-02-10_18-30-05.pref`. Versions before 0.9.20
 did not write their number in the file, so Sancho cannot know which one it was, and those copies are called
-`sancho-unknown-version-...`. Sancho keeps the last 5.
+`sancho-unknown-version-...`. Sancho keeps the last 5. They are apart from the [scheduled copies](preferences.md#copies-of-the-settings),
+which can be used to go back too.
 
 ```mermaid
 flowchart TD
@@ -78,7 +79,8 @@ To go back:
 
 If there are several copies that can be used, choose one in the list:
 
-- It has the ones of the version that you opened and the ones of the versions before it, with the day and the time.
+- It has the ones of the version that you opened and the ones of the versions before it, with their type, the day and the time. The
+  [scheduled and the manual ones](preferences.md#copies-of-the-settings) are in it too.
 - The last copy of the version that you opened is selected or, if there is none, the last one of the closest version before.
 - The copies of newer versions are not in the list, because this one may not understand them.
 
@@ -86,6 +88,8 @@ With only one copy, there is no list: the question says its name. Without any, t
 
 **Versions before 0.9.20 do not ask**, and cannot read the encrypted passwords. Before you open one of them, copy the file
 `sancho-unknown-version-...` from `backup` to the folder above, with the name `sancho.pref`.
+
+To go back to a copy of this same version, see [Go back to a copy](preferences.md#go-back-to-a-copy).
 
 What you changed in the settings after the copy is not in it. The settings of the core are not in the copy either: they are in
 the computer of the core, and Sancho does not change them when it is updated.
@@ -102,7 +106,7 @@ If there is a `sancho.pref` in the folder Sancho is started from, it uses that o
 | In the folder | What it is |
 |---|---|
 | `sancho.pref` | The options of Sancho and the connections |
-| `backup` | The copies of `sancho.pref` of other versions. It is always beside `sancho.pref` |
+| `backup` | The copies of `sancho.pref`: `sancho-...` of other versions, `scheduled-sancho-...` and `manual-sancho-...`. The last two can be [in another folder](preferences.md#keep-them-in-another-place) |
 | `sancho.key` | Only in Linux and macOS: the key of the saved passwords |
 | `sancho.dls` | The history of the finished downloads |
 

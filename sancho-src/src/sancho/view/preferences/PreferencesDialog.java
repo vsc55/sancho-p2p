@@ -46,6 +46,7 @@ public class PreferencesDialog extends HeaderDialog {
       this.rememberBounds("preferencesWindowBounds");
       this.pages.add(new RootPreferencePage());
       this.pages.add(new DisplayPreferencePage());
+      this.pages.add(new CopiesPreferencePage(PreferenceLoader.getSettingsStore()));
       this.pages.add(new CertificatesPreferencePage());
       // The debug mode shows this page in all systems, but only Windows has a registry to change.
       if (SWT.getPlatform().equals("win32") || Sancho.debug) {

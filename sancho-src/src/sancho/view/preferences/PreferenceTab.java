@@ -1,5 +1,6 @@
 package sancho.view.preferences;
 
+import java.util.Arrays;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -13,6 +14,7 @@ import org.eclipse.swt.graphics.FontData;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.RowLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
@@ -200,6 +202,72 @@ class PreferenceTab {
       return row;
    }
 
+   // Several short options in a line, which goes on below if there is no space.
+   Composite addLine() {
+      Composite line = new Composite(this.content, SWT.NONE);
+      RowLayout layout = new RowLayout(SWT.HORIZONTAL);
+      layout.center = true;
+      layout.spacing = 24;
+      layout.marginLeft = 0;
+      layout.marginTop = 0;
+      layout.marginBottom = 0;
+      line.setLayout(layout);
+      line.setLayoutData(this.span(COLUMNS));
+      return line;
+   }
+
+   PreferenceField.Check addCheck(Composite line, String name, String labelKey) {
+      Button button = new Button(line, SWT.CHECK);
+      button.setText(HeaderDialog.escape(SResources.getString(labelKey)));
+      return this.add(new PreferenceField.Check(this.store, name, button));
+   }
+
+   // "Every 4 hours", with a check. The units are the ends of their keys.
+   void addInterval(Composite line, String checkName, String labelKey, String numberName, String unitName, String unitKey, String... units) {
+      Composite cell = new Composite(line, SWT.NONE);
+      cell.setLayout(WidgetFactory.createGridLayout(3, 0, 0, 6, 0, false));
+      PreferenceField.Check check = this.addCheck(cell, checkName, labelKey);
+      Spinner spinner = this.createSpinner(cell, 1, 999);
+      this.add(new PreferenceField.Number(this.store, numberName, spinner));
+      Combo combo = new Combo(cell, SWT.READ_ONLY);
+      combo.setItems(Arrays.stream(units).map(unit -> SResources.getString(unitKey + unit)).toArray(String[]::new));
+      this.ignoreWheel(combo);
+      this.add(new PreferenceField.Choice(this.store, unitName, combo, units));
+      check.whenChanged(checked -> {
+         spinner.setEnabled(checked);
+         combo.setEnabled(checked);
+      });
+   }
+
+   // In two columns, each one with its text after it. The names of the preferences, each one followed by the key of its text.
+   void addCounts(Runnable listener, String... namesAndKeys) {
+      Composite grid = new Composite(this.content, SWT.NONE);
+      grid.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 28, 8, true));
+      grid.setLayoutData(this.span(COLUMNS));
+
+      for (int i = 0; i < namesAndKeys.length; i += 2) {
+         Composite cell = new Composite(grid, SWT.NONE);
+         cell.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 10, 0, false));
+         cell.setLayoutData(this.span(1));
+         // At least one in all.
+         Spinner spinner = this.createSpinner(cell, i == 0 ? 1 : 0, 999);
+         new Label(cell, SWT.NONE).setText(HeaderDialog.escape(SResources.getString(namesAndKeys[i + 1])));
+         this.add(new PreferenceField.Number(this.store, namesAndKeys[i], spinner));
+         spinner.addListener(SWT.Modify, event -> listener.run());
+      }
+   }
+
+   private Spinner createSpinner(Composite composite, int minimum, int maximum) {
+      Spinner spinner = new Spinner(composite, SWT.BORDER);
+      spinner.setMaximum(maximum);
+      spinner.setMinimum(minimum);
+      GridData gridData = new GridData();
+      gridData.widthHint = this.getCharWidth(maximum - (long)minimum > 1000000 ? 14 : 8);
+      spinner.setLayoutData(gridData);
+      this.ignoreWheel(spinner);
+      return spinner;
+   }
+
    private <T extends PreferenceField> T add(T field) {
       field.load();
       this.page.addField(field);
@@ -238,13 +306,7 @@ class PreferenceTab {
       boolean hasNote = toolTip == null && matcher.matches();
       this.addLabel(this.content, hasNote ? matcher.group(1) + (text.contains(RESTART_MARK) ? RESTART_MARK : "") : text).setToolTipText(toolTip);
       Composite row = this.createRow(2);
-      Spinner spinner = new Spinner(row, SWT.BORDER);
-      spinner.setMaximum(maximum);
-      spinner.setMinimum(minimum);
-      GridData gridData = new GridData();
-      gridData.widthHint = this.getCharWidth(maximum - (long)minimum > 1000000 ? 14 : 8);
-      spinner.setLayoutData(gridData);
-      this.ignoreWheel(spinner);
+      Spinner spinner = this.createSpinner(row, minimum, maximum);
       if (hasNote) {
          this.withNote(matcher.group(2), null, this.getNoteColor());
       }
@@ -311,7 +373,7 @@ class PreferenceTab {
    }
 
    void addFile(String name, String labelKey, String... extensions) {
-      this.addPath(name, labelKey, () -> {
+      this.addPath(name, labelKey, "p.none", () -> {
          FileDialog dialog = new FileDialog(this.content.getShell(), SWT.OPEN);
          dialog.setFilterExtensions(extensions);
          return dialog.open();
@@ -327,13 +389,18 @@ class PreferenceTab {
    }
 
    void addFolder(String name, String labelKey) {
-      this.addPath(name, labelKey, () -> new DirectoryDialog(this.content.getShell()).open());
+      this.addFolder(name, labelKey, "p.none");
    }
 
-   private void addPath(String name, String labelKey, Supplier<String> chooser) {
+   // The other text is what it uses while it is empty.
+   void addFolder(String name, String labelKey, String emptyKey) {
+      this.addPath(name, labelKey, emptyKey, () -> new DirectoryDialog(this.content.getShell()).open());
+   }
+
+   private void addPath(String name, String labelKey, String emptyKey, Supplier<String> chooser) {
       this.addLabel(this.content, SResources.getString(labelKey));
       Text text = this.createText(this.content, 1);
-      text.setMessage(SResources.getString("p.none"));
+      text.setMessage(SResources.getString(emptyKey));
       this.createButton("b.browse", () -> {
          String path = chooser.get();
          if (path != null) {

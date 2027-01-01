@@ -8,18 +8,10 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.nio.file.attribute.PosixFileAttributeView;
 import java.security.GeneralSecurityException;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Properties;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.jface.window.Window;
@@ -34,20 +26,12 @@ import sancho.view.utility.dialogs.QuestionDialog;
 
 /**
  * The file with the settings of Sancho. It has the version that wrote it, and when another version opens it, the file is
- * copied first to the "backup" folder beside it, so that it is possible to go back to the version before. The passwords are
- * encrypted in the file, and only there.
+ * copied first, so that it is possible to go back to the version before. The passwords are encrypted in the file, and only
+ * there.
  */
 class SettingsStore extends PreferenceStore {
    private static final String VERSION = "settingsVersion";
-   // The versions before 0.9.20 did not write their number, and nothing else in the file tells which one it was.
-   private static final String NO_VERSION = "unknown-version";
-   private static final String EXTENSION = ".pref";
-   private static final int MAX_COPIES = 5;
-   private static final DateTimeFormatter COPY_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss", Locale.ROOT);
-   // With a number if there are several in the same second.
-   private static final String COPY_TIME_PATTERN = "(\\d{4}-\\d\\d-\\d\\d(?:_\\d\\d-\\d\\d-\\d\\d)?)(?:-(\\d{1,9}))?";
-   private static final DateTimeFormatter SHOWN_DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-   private static final DateTimeFormatter SHOWN_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+   private static final String FOLDER = "copyFolder";
    // The answers about newer settings. The other ones are the number of the copy.
    static final int OPEN_ANYWAY = -1;
    static final int QUIT = -2;
@@ -74,36 +58,16 @@ class SettingsStore extends PreferenceStore {
       void writeTo(OutputStream output) throws IOException;
    }
 
-   // One that can be used. The version is "0" if it is not known.
-   record Copy(File file, String version, String time, int number) {
-      private boolean isNewerThan(Copy other) {
-         return VersionInfo.isNewer(this.version, other.version);
-      }
-
-      private String getShownVersion() {
-         return this.version.equals("0") ? SResources.getString("dlg.newer.unknown") : this.version;
-      }
-
-      private String getShownTime() {
-         try {
-            // The first ones had only the day.
-            return this.time.contains("_") ? LocalDateTime.parse(this.time, COPY_TIME).format(SHOWN_TIME) : LocalDate.parse(this.time).format(SHOWN_DAY);
-         } catch (DateTimeParseException exception) {
-            return this.time;
-         }
-      }
-   }
-
    private final File file;
-   private final File backupFolder;
-   private boolean saveAllowed = true;
+   private final SettingsCopies copies;
+   private volatile boolean saveAllowed = true;
    private Problem problem;
    private File problemFile;
 
    SettingsStore(String fileName) {
       super(fileName);
       this.file = new File(fileName).getAbsoluteFile();
-      this.backupFolder = new File(this.file.getParentFile(), "backup");
+      this.copies = new SettingsCopies(this.file);
    }
 
    // Returns false if the user does not want to open them. Only fails if there is no file and it cannot be created.
@@ -129,14 +93,14 @@ class SettingsStore extends PreferenceStore {
       }
 
       if (canAsk && VersionInfo.isNewer(this.getString(VERSION), version)) {
-         List<Copy> copies = this.findCopiesFor(version);
-         int answer = this.askAboutNewer(this.getString(VERSION), version, copies);
+         List<SettingsCopies.Copy> usableCopies = this.copies.getCopiesFor(version, this.getString(FOLDER));
+         int answer = this.askAboutNewer(this.getString(VERSION), version, usableCopies);
          if (answer == QUIT) {
             return false;
          }
 
          if (answer != OPEN_ANYWAY) {
-            this.useCopy(copies.get(answer).file());
+            this.useCopy(usableCopies.get(answer).file());
          }
       }
 
@@ -151,7 +115,7 @@ class SettingsStore extends PreferenceStore {
    }
 
    // Returns the number of the copy to use, OPEN_ANYWAY or QUIT.
-   int askAboutNewer(String fileVersion, String version, List<Copy> copies) {
+   int askAboutNewer(String fileVersion, String version, List<SettingsCopies.Copy> usableCopies) {
       // It is the first window, before anything else is loaded.
       SResources.initialize();
       QuestionDialog dialog = new QuestionDialog(
@@ -160,61 +124,32 @@ class SettingsStore extends PreferenceStore {
          DialogIcon.CLOCK,
          SResources.getString("dlg.newer.heading"),
          HeaderDialog.format("dlg.newer.info", fileVersion, version),
-         SResources.getString(copies.isEmpty() ? "b.openAnyway" : "b.useCopy")
+         SResources.getString(usableCopies.isEmpty() ? "b.openAnyway" : "b.useCopy")
       );
       dialog.withCancel("b.quit");
-      if (copies.isEmpty()) {
+      if (usableCopies.isEmpty()) {
          return dialog.withText(SResources.getString("dlg.newer.text")).open() == Window.OK ? OPEN_ANYWAY : QUIT;
       }
 
-      if (copies.size() == 1) {
-         dialog.withText(HeaderDialog.format("dlg.newer.copyText", copies.get(0).file().getName()));
+      if (usableCopies.size() == 1) {
+         dialog.withText(HeaderDialog.format("dlg.newer.copyText", usableCopies.get(0).file().getName()));
       } else {
          dialog.withText(SResources.getString("dlg.newer.chooseText"));
          List<List<String>> rows = new ArrayList<>();
-         copies.forEach(copy -> rows.add(List.of(copy.getShownVersion(), copy.getShownTime())));
-         dialog.withRows(List.of("servers.version", "status.time"), rows);
+         usableCopies.forEach(copy -> rows.add(List.of(copy.getShownVersion(), copy.kind().getText(), copy.getShownTime())));
+         dialog.withRows(List.of("servers.version", "status.type", "status.time"), rows);
       }
 
       int answer = dialog.withOther("b.openAnyway").open();
       return answer == Window.OK ? dialog.getSelectedRow() : answer == QuestionDialog.OTHER ? OPEN_ANYWAY : QUIT;
    }
 
-   // The ones of this version and, after them, the ones of the versions before it. The last ones go first.
-   private List<Copy> findCopiesFor(String version) {
-      List<Copy> copies = new ArrayList<>();
-
-      for (File copyFile : this.getCopies()) {
-         Copy copy = this.readName(copyFile);
-         if (copy != null && !VersionInfo.isNewer(copy.version(), version)) {
-            copies.add(copy);
-         }
-      }
-
-      Comparator<Copy> byVersion = (copy, other) -> copy.isNewerThan(other) ? 1 : other.isNewerThan(copy) ? -1 : 0;
-      copies.sort(byVersion.thenComparing(Copy::time).thenComparingInt(Copy::number).reversed());
-      return copies;
-   }
-
-   // Null for the damaged files and the ones with passwords that could not be read.
-   private Copy readName(File copyFile) {
-      Matcher matcher = this.getCopyNames().matcher(copyFile.getName());
-      if (!matcher.matches()) {
-         return null;
-      }
-
-      String version = matcher.group(1).equals(NO_VERSION) ? "0" : matcher.group(1);
-      int number = matcher.group(3) == null ? 1 : Integer.parseInt(matcher.group(3));
-      return Character.isDigit(version.charAt(0)) ? new Copy(copyFile, version, matcher.group(2), number) : null;
-   }
-
    // The newer settings are kept as another copy.
    private void useCopy(File copy) {
       try {
          // Read before, because it can be the oldest one, which is removed when there are too many.
-         byte[] settings = Files.readAllBytes(copy.toPath());
-         new Properties().load(new ByteArrayInputStream(settings));
-         this.makeCopy(this.getFileVersion());
+         byte[] settings = readCopy(copy);
+         this.copies.makeVersionCopy(this.getFileVersion());
          this.write(output -> output.write(settings));
 
          for (String name : this.preferenceNames()) {
@@ -225,17 +160,71 @@ class SettingsStore extends PreferenceStore {
       } catch (IOException | IllegalArgumentException exception) {
          // They are opened as they are.
          exception.printStackTrace();
-         this.setProblem(Problem.NOT_COPIED, this.backupFolder);
+         this.setProblem(Problem.NOT_COPIED, this.copies.getBackupFolder());
       }
+   }
+
+   // Fails if it is damaged.
+   private static byte[] readCopy(File copy) throws IOException {
+      byte[] settings = Files.readAllBytes(copy.toPath());
+      new Properties().load(new ByteArrayInputStream(settings));
+      return settings;
+   }
+
+   // Sancho has to open again to use them, and nothing else is saved until then.
+   void restore(File copy) throws IOException {
+      try {
+         byte[] settings = readCopy(copy);
+         this.makeManualCopy();
+         this.write(output -> output.write(settings));
+         this.saveAllowed = false;
+      } catch (IllegalArgumentException exception) {
+         throw new IOException(exception);
+      }
+   }
+
+   File getCopyFolder() {
+      return this.copies.getFolder(this.getString(FOLDER));
+   }
+
+   List<SettingsCopies.Copy> getCopies() {
+      return this.copies.getCopies(this.getString(FOLDER));
+   }
+
+   SettingsCopies.Copy makeManualCopy() throws IOException {
+      this.save();
+      return this.copies.makeCopy(SettingsCopies.Kind.MANUAL, this.getFileVersion(), this.getCopyFolder());
+   }
+
+   // Only if something has changed since the last one. The settings have to be saved before, and this can be in another thread.
+   synchronized void makeScheduledCopy() throws IOException {
+      // If not, the file is not of this Sancho.
+      if (this.saveAllowed) {
+         SettingsCopies.Copy last = SettingsCopies.getLast(this.getCopies(), SettingsCopies.Kind.SCHEDULED);
+         if (last == null || !this.copies.hasSameSettings(last)) {
+            this.copies.makeCopy(SettingsCopies.Kind.SCHEDULED, this.getFileVersion(), this.getCopyFolder());
+         }
+
+         SettingsCopies.removeOldScheduled(this.getCopies(), this::getCopyCount);
+      }
+   }
+
+   // The last one is always kept.
+   int getCopyCount(SettingsCopies.Rule rule) {
+      return Math.max(rule == SettingsCopies.Rule.LAST ? 1 : 0, this.getInt(rule.preference));
    }
 
    private String getFileVersion() {
       String version = this.getString(VERSION).replaceAll("[^A-Za-z0-9.-]", "_");
-      return version.isEmpty() ? NO_VERSION : version;
+      return version.isEmpty() ? SettingsCopies.NO_VERSION : version;
+   }
+
+   static boolean isPasswordName(String name) {
+      return PASSWORD_NAMES.matcher(name).matches();
    }
 
    private boolean isPassword(String name) {
-      return PASSWORD_NAMES.matcher(name).matches() && !this.getString(name).isEmpty();
+      return isPasswordName(name) && !this.getString(name).isEmpty();
    }
 
    // Returns if there was one without encryption: an older version or the user wrote it.
@@ -270,7 +259,7 @@ class SettingsStore extends PreferenceStore {
    // The file may be from another computer, where they can still be read.
    private void keepUnreadablePasswords() {
       try {
-         this.setProblem(Problem.NO_PASSWORDS, this.makeCopy("passwords"));
+         this.setProblem(Problem.NO_PASSWORDS, this.copies.makeVersionCopy("passwords"));
       } catch (IOException exception) {
          exception.printStackTrace();
          this.saveAllowed = false;
@@ -284,7 +273,7 @@ class SettingsStore extends PreferenceStore {
       }
 
       try {
-         this.setProblem(Problem.DAMAGED, this.makeCopy("damaged"));
+         this.setProblem(Problem.DAMAGED, this.copies.makeVersionCopy("damaged"));
          this.setValue(VERSION, version);
       } catch (IOException exception) {
          exception.printStackTrace();
@@ -298,7 +287,7 @@ class SettingsStore extends PreferenceStore {
 
       try {
          if (!isEmpty) {
-            this.makeCopy(this.getFileVersion());
+            this.copies.makeVersionCopy(this.getFileVersion());
          }
 
          // Saved now, before anything of the old version is changed, so that the copy is made only once.
@@ -308,7 +297,7 @@ class SettingsStore extends PreferenceStore {
          exception.printStackTrace();
          if (!this.getString(VERSION).equals(version)) {
             this.setValue(VERSION, version);
-            this.setProblem(Problem.NOT_COPIED, this.backupFolder);
+            this.setProblem(Problem.NOT_COPIED, this.copies.getBackupFolder());
          }
       }
    }
@@ -328,64 +317,6 @@ class SettingsStore extends PreferenceStore {
          );
          this.problem = null;
       }
-   }
-
-   private File makeCopy(String version) throws IOException {
-      Path source = this.file.toPath();
-
-      for (File copy : this.getCopies()) {
-         if (Files.mismatch(source, copy.toPath()) == -1L) {
-            return copy;
-         }
-      }
-
-      Files.createDirectories(this.backupFolder.toPath());
-      String name = this.getBaseName() + "-" + version + "-" + LocalDateTime.now().format(COPY_TIME);
-      File copy = new File(this.backupFolder, name + EXTENSION);
-
-      for (int number = 2; copy.exists(); number++) {
-         copy = new File(this.backupFolder, name + "-" + number + EXTENSION);
-      }
-
-      try {
-         // The file has passwords: nobody else can read the copy if they cannot read the file.
-         Files.createFile(copy.toPath());
-         copyPermissions(source, copy.toPath());
-         Files.copy(source, copy.toPath(), StandardCopyOption.REPLACE_EXISTING);
-         copyPermissions(source, copy.toPath());
-      } catch (IOException exception) {
-         Files.deleteIfExists(copy.toPath());
-         throw exception;
-      }
-
-      this.removeOldCopies(copy);
-      return copy;
-   }
-
-   private void removeOldCopies(File newCopy) {
-      List<File> copies = this.getCopies();
-      copies.remove(newCopy);
-      copies.sort(Comparator.comparingLong(File::lastModified).reversed());
-
-      for (int index = MAX_COPIES - 1; index < copies.size(); index++) {
-         copies.get(index).delete();
-      }
-   }
-
-   // Only the ones with the name that Sancho gives them.
-   private List<File> getCopies() {
-      Pattern names = this.getCopyNames();
-      File[] files = this.backupFolder.listFiles(candidate -> candidate.isFile() && names.matcher(candidate.getName()).matches());
-      return files == null ? new ArrayList<>() : new ArrayList<>(List.of(files));
-   }
-
-   private Pattern getCopyNames() {
-      return Pattern.compile(Pattern.quote(this.getBaseName()) + "-(.+?)-" + COPY_TIME_PATTERN + Pattern.quote(EXTENSION));
-   }
-
-   private String getBaseName() {
-      String name = this.file.getName();
-      return name.endsWith(EXTENSION) ? name.substring(0, name.length() - EXTENSION.length()) : name;
    }
 
    @Override
@@ -441,7 +372,7 @@ class SettingsStore extends PreferenceStore {
          }
 
          if (exists) {
-            copyPermissions(target, temporary);
+            SettingsCopies.copyPermissions(target, temporary);
          }
 
          try {
@@ -458,13 +389,6 @@ class SettingsStore extends PreferenceStore {
    private void writeDirectly(Content content) throws IOException {
       try (FileOutputStream output = new FileOutputStream(this.file)) {
          content.writeTo(output);
-      }
-   }
-
-   private static void copyPermissions(Path source, Path target) throws IOException {
-      PosixFileAttributeView sourceView = Files.getFileAttributeView(source, PosixFileAttributeView.class);
-      if (sourceView != null) {
-         Files.setPosixFilePermissions(target, sourceView.readAttributes().permissions());
       }
    }
 }
