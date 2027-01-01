@@ -7,7 +7,7 @@ import java.util.Properties;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Image;
 import sancho.view.preferences.PreferenceLoader;
-import sancho.view.utility.SResources;
+import sancho.view.utility.ProgramIcon;
 
 public class VersionInfo {
    private static String VERSION;
@@ -28,17 +28,12 @@ public class VersionInfo {
       return platform.equals("win32") || platform.equals("fox") || platform.equals("gtk");
    }
 
-   public static Image getProgramIcon() {
-      return SResources.getImage("ProgramIcon-128");
+   public static Image[] getProgramIcons() {
+      return ProgramIcon.getWindowImages();
    }
 
    public static Image getTrayIcon() {
-      String platform = SWT.getPlatform();
-      if (platform.equals("gtk")) {   // "motif" was a long-removed SWT platform
-         return SResources.getImage("tray-22");
-      } else {
-         return SResources.getImage("ProgramIcon-128");
-      }
+      return ProgramIcon.getTrayImage(SWT.getPlatform().equals("gtk"));
    }
 
    public static String getDownloadLogFile() {

@@ -77,7 +77,7 @@ final class LineIcon {
       return this;
    }
 
-   private ImageData createImageData(int pixels) {
+   ImageData createImageData(int pixels) {
       ImageData imageData = new ImageData(pixels, pixels, 24, new PaletteData(0xFF0000, 0xFF00, 0xFF));
       imageData.alphaData = new byte[pixels * pixels];
       float scale = pixels / DialogIcon.GRID;

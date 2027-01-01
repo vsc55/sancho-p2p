@@ -82,6 +82,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   have a header that says what the window is for, and the button says what it does (*Add*, *Save*,
   *Delete*...) instead of *Ok*. In most of them, *Save* is only enabled when something changes. In the windows
   that delete something, the Enter key cancels.
+- **New icon of Sancho.** The two arrows are still there, now with simple lines like the other icons. It is sharp at
+  any size: in the title of the windows, the task bar, the tray, the installers and the documentation.
 - **New icons.** The menus, the tool bars, the tabs, the tables and the status bar have the same style of icons as the
   windows, and they are sharp with any display scaling. Green is for what adds or is right, red for what deletes or is
   wrong, and amber for what waits. The active tab is green. Each network has its icon and color, and the mark for a

@@ -3,7 +3,6 @@ package sancho.view.utility;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GC;
-import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.LineAttributes;
 import org.eclipse.swt.graphics.Path;
 import org.eclipse.swt.graphics.Point;
@@ -19,7 +18,7 @@ public class Banner {
    static final Color GREEN = new Color(31, 122, 61);
    private static final Color NAME_COLOR = new Color(58, 64, 72);
    private static final String MOTTO = "connecting everyone";
-   private static final int LOGO_SIZE = 64;
+   private static final int LOGO_SIZE = ProgramIcon.BANNER_SIZE;
    private static final int GAP = 20;
    private static final int MOTTO_GAP = 9;
    // The measures of the original lettering.
@@ -47,10 +46,7 @@ public class Banner {
       int nameHeight = Math.round(NAME_HEIGHT * NAME_SCALE);
       int x = area.x + (area.width - LOGO_SIZE - GAP - nameWidth) / 2;
       int logoY = area.y + (area.height - LOGO_SIZE) / 2;
-      Image logo = SResources.getImage("ProgramIcon-128");
-      Rectangle logoBounds = logo.getBounds();
-      gc.setInterpolation(SWT.HIGH);
-      gc.drawImage(logo, 0, 0, logoBounds.width, logoBounds.height, x, logoY, LOGO_SIZE, LOGO_SIZE);
+      gc.drawImage(ProgramIcon.getImage(LOGO_SIZE), x, logoY);
       x += LOGO_SIZE + GAP;
       Point mottoSize = gc.textExtent(MOTTO);
       int nameY = area.y + (area.height - nameHeight - MOTTO_GAP - mottoSize.y) / 2;
