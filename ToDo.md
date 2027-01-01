@@ -106,6 +106,10 @@ Backlog of improvements for the modernized `sancho-p2p` build. Done items live i
 
 - [ ] **Trackers in the details of a download.** The core does not send them. It needs a new message of the GUI
   protocol, agreed first with the core: the address of each tracker, if it is used, and why not.
+- [ ] **Settings in JSON.** To look at in the future, without a version. `sancho.pref` is a Java properties file with more than 200
+  separate options. Only changing the format is little work, because `SettingsStore` is the only class that reads and writes the
+  file, but it gains little. What would be better is to group the connections and to give a type to each value, and that is more
+  work. It needs a JSON reader, the conversion of the old file, and the copies in `backup` to go back to a version before.
 - [ ] **Certificate exceptions shared with the core.** Sancho keeps the `https://` sites whose certificate is
   accepted although it is not valid (`TrustedSites`). The core has no `https` yet. When it has it, the same
   exceptions should serve for both: when you allow a site, you would choose only Sancho, only the core, or both.
