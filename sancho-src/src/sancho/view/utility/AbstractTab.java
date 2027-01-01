@@ -13,6 +13,7 @@ import sancho.view.MainWindow;
 import sancho.view.viewFrame.ViewFrame;
 
 public abstract class AbstractTab {
+   private final String name;
    private boolean active;
    protected Composite contentComposite;
    protected MainWindow mainWindow;
@@ -21,11 +22,17 @@ public abstract class AbstractTab {
 
    public AbstractTab(MainWindow mainWindow, String buttonName) {
       this.mainWindow = mainWindow;
+      this.name = buttonName;
       this.contentComposite = new Composite(mainWindow.getPageContainer(), 0);
       this.contentComposite.setLayout(new FillLayout());
       this.contentComposite.setLayoutData(new GridData(1808));
       this.createButton(buttonName);
       this.createContents(this.contentComposite);
+   }
+
+   // One of MainWindow.ALL_TAB_IDS.
+   public String getName() {
+      return this.name;
    }
 
    public void addViewFrame(ViewFrame viewFrame) {

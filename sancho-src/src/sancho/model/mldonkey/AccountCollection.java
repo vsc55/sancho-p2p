@@ -101,6 +101,12 @@ public class AccountCollection extends MyObservable implements IObject {
       return this.manager;
    }
 
+   // Whether the connected user can use the console. The core refuses many commands to the others, but not all, and
+   // it sends texts about the whole core to everybody.
+   public synchronized boolean canUseConsole() {
+      return this.manager;
+   }
+
    public synchronized boolean isOwn(String name) {
       return this.ownName.equals(name);
    }

@@ -3,8 +3,11 @@ package sancho.view;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 import org.eclipse.jface.preference.PreferenceConverter;
 import org.eclipse.jface.preference.PreferenceStore;
@@ -94,8 +97,11 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    // tabs exist), and the splash pumps the event loop while tabs are created, so without
    // this guard a tray double-click during startup restores a half-built, empty window.
    private volatile boolean guiReady;
-   private static final int SHARES_TAB_INDEX = 3;
-   private boolean sharesTabHidden;
+   // The tabs that not everybody can use, with the permission that they need.
+   private static final Map<Integer, Predicate<AccountCollection>> TAB_PERMISSIONS = Map.of(
+      SHARES, AccountCollection::canUseShares, CONSOLE, AccountCollection::canUseConsole
+   );
+   private final Set<Integer> hiddenTabs = new HashSet<>();
    private boolean uploadsHidden;
 
    public MainWindow(Display display) {
@@ -291,6 +297,7 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
       this.addTabs();
       this.coolBar.layoutCoolBar();
       this.statusLine = new StatusLine(this, sashForm, this.pageContainer, statusComposite);
+      this.updateStatusConsole();
    }
 
    private void addTab(int tabIndex) {
@@ -355,20 +362,8 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    }
 
    private void addTabs() {
-      String ids = IDSelector.loadIDs("mainWindowTabs", this.getAllTabIDs());
-      this.sharesTabHidden = this.isForbidden(AccountCollection::canUseShares, this.sharesTabHidden);
-
-      for (int i = 0; i < ids.length(); i++) {
-         int tabIndex = ids.charAt(i) - 'A';
-         if (tabIndex != SHARES_TAB_INDEX || !this.sharesTabHidden) {
-            this.addTab(tabIndex);
-         }
-      }
-
-      if (this.registeredTabs.isEmpty()) {
-         this.addTab(SHARES_TAB_INDEX);
-      }
-
+      this.updateHiddenTabs();
+      this.getVisibleTabs().forEach(this::addTab);
       this.updateUploads();
       this.setVisible(true);
       AbstractTab tab = (AbstractTab)this.registeredTabs.get(0);
@@ -395,8 +390,9 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    }
 
    private void updatePermissions() {
-      this.updateSharesTab();
+      this.updateTabs();
       this.updateUploads();
+      this.updateStatusConsole();
    }
 
    private void updateUploads() {
@@ -409,23 +405,67 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
       }
    }
 
-   private void updateSharesTab() {
-      boolean hidden = this.isForbidden(AccountCollection::canUseShares, this.sharesTabHidden);
-      if (hidden != this.sharesTabHidden) {
-         this.sharesTabHidden = hidden;
-         if (hidden) {
-            this.removeSharesTab();
+   private void updateStatusConsole() {
+      if (this.statusLine != null) {
+         this.statusLine.setConsoleHidden(this.hiddenTabs.contains(CONSOLE));
+      }
+   }
+
+   private void updateHiddenTabs() {
+      TAB_PERMISSIONS.forEach((tabIndex, permission) -> {
+         if (this.isForbidden(permission, this.hiddenTabs.contains(tabIndex))) {
+            this.hiddenTabs.add(tabIndex);
          } else {
-            this.restoreSharesTab();
+            this.hiddenTabs.remove(tabIndex);
+         }
+      });
+   }
+
+   // The tabs that the user has chosen, in their order, without the hidden ones. There is always one.
+   private List<Integer> getVisibleTabs() {
+      List<Integer> visibleTabs = new ArrayList<>();
+
+      for (char id : IDSelector.loadIDs("mainWindowTabs", this.getAllTabIDs()).toCharArray()) {
+         int tabIndex = id - 'A';
+         if (!this.hiddenTabs.contains(tabIndex) && (tabIndex != WEBBROWSER || !Sancho.noBrowser)) {
+            visibleTabs.add(tabIndex);
+         }
+      }
+
+      if (visibleTabs.isEmpty()) {
+         visibleTabs.add(TRANSFER);
+      }
+
+      return visibleTabs;
+   }
+
+   private void updateTabs() {
+      Set<Integer> hiddenBefore = new HashSet<>(this.hiddenTabs);
+      this.updateHiddenTabs();
+      if (!this.hiddenTabs.equals(hiddenBefore)) {
+         List<Integer> visibleTabs = this.getVisibleTabs();
+
+         // First the new ones, so that there is always a tab.
+         for (int position = 0; position < visibleTabs.size(); position++) {
+            if (this.findTab(visibleTabs.get(position)) == null) {
+               this.insertTab(visibleTabs.get(position), position);
+            }
+         }
+
+         for (int tabIndex = 0; tabIndex < ALL_TAB_IDS.length; tabIndex++) {
+            AbstractTab tab = this.findTab(tabIndex);
+            if (tab != null && !visibleTabs.contains(tabIndex)) {
+               this.removeTab(tab);
+            }
          }
 
          this.coolBar.layoutCoolBar();
       }
    }
 
-   private AbstractTab findSharesTab() {
+   private AbstractTab findTab(int tabIndex) {
       for (Object tab : this.registeredTabs) {
-         if (tab instanceof SharesTab) {
+         if (((AbstractTab)tab).getName().equals(ALL_TAB_IDS[tabIndex])) {
             return (AbstractTab)tab;
          }
       }
@@ -433,32 +473,22 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
       return null;
    }
 
-   // It stays if it is the only tab that the user has chosen.
-   private void removeSharesTab() {
-      AbstractTab tab = this.findSharesTab();
-      if (tab != null && this.registeredTabs.size() > 1) {
-         this.registeredTabs.remove(tab);
-         if (tab.isActive()) {
-            this.setCurrentTab(0);
-         }
-
-         this.coolBar.removeMainToolButton(tab.getToolButton());
-         tab.dispose();
+   private void removeTab(AbstractTab tab) {
+      this.registeredTabs.remove(tab);
+      if (tab.isActive()) {
+         this.setCurrentTab(0);
       }
+
+      this.coolBar.removeMainToolButton(tab.getToolButton());
+      tab.dispose();
    }
 
-   // Back to its place in the order that the user has chosen, if it is one of the chosen tabs.
-   private void restoreSharesTab() {
-      String ids = IDSelector.loadIDs("mainWindowTabs", this.getAllTabIDs());
-      int end = ids.indexOf('A' + SHARES_TAB_INDEX);
-      if (end != -1 && this.findSharesTab() == null) {
-         int position = Sancho.noBrowser && ids.substring(0, end).indexOf('A' + 8) != -1 ? end - 1 : end;
-         this.addTab(SHARES_TAB_INDEX);
-         AbstractTab tab = (AbstractTab)this.registeredTabs.remove(this.registeredTabs.size() - 1);
-         this.registeredTabs.add(position, tab);
-         this.coolBar.moveLastMainToolButton(position);
-         tab.setVisible(this.shell.isVisible() && !this.shell.getMinimized());
-      }
+   private void insertTab(int tabIndex, int position) {
+      this.addTab(tabIndex);
+      AbstractTab tab = (AbstractTab)this.registeredTabs.remove(this.registeredTabs.size() - 1);
+      this.registeredTabs.add(position, tab);
+      this.coolBar.moveLastMainToolButton(position);
+      tab.setVisible(this.shell.isVisible() && !this.shell.getMinimized());
    }
 
    public AbstractTab getActiveTab() {
