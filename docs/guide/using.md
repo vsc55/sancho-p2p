@@ -81,7 +81,8 @@ trust. Sancho remembers the last one.
 
 ![The console, with an error in orange and a warning in yellow](../img/console.png)
 
-You can type any MLDonkey command here; `?` lists them. Lines where the core refuses something or reports
+You can type any MLDonkey command here; `?` lists them. The button at the right of the status bar opens another console
+at the bottom, to see it from any tab. Both always have the same text. Lines where the core refuses something or reports
 an error are orange, and its warnings, such as a full disk, are yellow. You can change both colors in
 *Tools → Preferences → Appearance*.
 

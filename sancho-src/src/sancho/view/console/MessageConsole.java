@@ -15,7 +15,7 @@ public class MessageConsole extends Console {
    }
 
    public void prefixAppend() {
-      this.infoDisplay.append(this.getTimeStamp() + "> ");
+      this.append(this.getTimeStamp() + "> ");
    }
 
    public String getTimeStamp() {
