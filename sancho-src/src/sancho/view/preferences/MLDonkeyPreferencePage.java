@@ -48,19 +48,6 @@ class MLDonkeyPreferencePage extends CPreferencePage {
       Map.entry("security", DialogIcon.SHIELD),
       Map.entry("startup", DialogIcon.POWER)
    );
-   private static final Map<String, DialogIcon> NETWORK_ICONS = Map.ofEntries(
-      Map.entry("bittorrent", DialogIcon.TORRENT),
-      Map.entry("directconnect", DialogIcon.DIRECT_CONNECT),
-      Map.entry("donkey", DialogIcon.DONKEY),
-      Map.entry("fasttrack", DialogIcon.LIGHTNING),
-      Map.entry("filetp", DialogIcon.FILE_DOWNLOAD),
-      Map.entry("g2", DialogIcon.TRIANGLE_NODES),
-      Map.entry("gnutella", DialogIcon.NODES),
-      Map.entry("kademlia", DialogIcon.TRIANGLE_NODES),
-      Map.entry("opennap", DialogIcon.MUSIC),
-      Map.entry("overnet", DialogIcon.NODES),
-      Map.entry("soulseek", DialogIcon.HEADPHONES)
-   );
    // The parts of Donkey with their own page. The core sends their options with the ones of Donkey.
    private static final Map<String, String> DONKEY_PARTS = Map.of("ED2K-Kademlia-", "Kademlia", "ED2K-Overnet-", "Overnet");
    // The options that turn on a network.
@@ -163,7 +150,8 @@ class MLDonkeyPreferencePage extends CPreferencePage {
    }
 
    private static MLDonkeyPreferencePage createNetwork(String network, MLDonkeyPreferenceStore store) {
-      DialogIcon icon = NETWORK_ICONS.getOrDefault(network.toLowerCase().replace(" ", ""), DialogIcon.GLOBE);
+      EnumNetwork enumNetwork = EnumNetwork.stringToEnum(network);
+      DialogIcon icon = enumNetwork != EnumNetwork.UNKNOWN ? enumNetwork.getIcon() : network.equalsIgnoreCase("Kademlia") ? DialogIcon.TRIANGLE_NODES : DialogIcon.GLOBE;
       return new MLDonkeyPreferencePage(icon, getSectionTitle(network), store, false);
    }
 

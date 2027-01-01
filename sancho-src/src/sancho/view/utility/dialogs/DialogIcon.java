@@ -1,10 +1,13 @@
 package sancho.view.utility.dialogs;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.LineAttributes;
 import org.eclipse.swt.graphics.Path;
+import org.eclipse.swt.graphics.PathData;
 import org.eclipse.swt.graphics.Transform;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Canvas;
@@ -71,7 +74,8 @@ public enum DialogIcon {
    INFO("O 12 12 9 M 12 11 L 12 16.5 M 12 7.5 L 12 7.6"),
    WARNING("M 12 3.5 L 21.5 20 L 2.5 20 Z M 12 10 L 12 14.5 M 12 17.2 L 12 17.3");
 
-   private static final float GRID = 24;
+   public static final float GRID = 24;
+   private static final float FLATNESS = 0.05F;
    private final String shape;
 
    DialogIcon(String shape) {
@@ -111,6 +115,44 @@ public enum DialogIcon {
          scaled.dispose();
          original.dispose();
       }
+   }
+
+   // The shape as straight lines (x and y of both ends), to make a picture with it.
+   public List<float[]> getLines() {
+      Path path = new Path(null);
+      this.addShape(path);
+      Path flatPath = new Path(null, path, FLATNESS);
+      PathData data = flatPath.getPathData();
+      flatPath.dispose();
+      path.dispose();
+      List<float[]> lines = new ArrayList<>();
+      float[] points = data.points;
+      int next = 0;
+      float startX = 0;
+      float startY = 0;
+      float x = 0;
+      float y = 0;
+
+      for (byte type : data.types) {
+         float toX = startX;
+         float toY = startY;
+         if (type != SWT.PATH_CLOSE) {
+            toX = points[next++];
+            toY = points[next++];
+         }
+
+         if (type == SWT.PATH_MOVE_TO) {
+            startX = toX;
+            startY = toY;
+         } else {
+            lines.add(new float[]{x, y, toX, toY});
+         }
+
+         x = toX;
+         y = toY;
+      }
+
+      return lines;
    }
 
    private void addShape(Path path) {

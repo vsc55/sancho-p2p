@@ -3,6 +3,7 @@ package sancho.view.viewer.actions;
 import java.util.ArrayList;
 import java.util.List;
 import org.eclipse.jface.action.Action;
+import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.model.mldonkey.IObject_UID;
 import sancho.view.MainWindow;
 import sancho.view.utility.SResources;
@@ -24,7 +25,7 @@ public class CopyUIDLinksToClipboardAction extends Action {
       switch (uidType) {
          case 1:
             textKey = "mi.sig2datCopy";
-            imageKey = "e.network.fasttrack.connected";
+            imageKey = EnumNetwork.FT.getImageString();
             this.linkArray = this.buildSig2DatLinks(objects);
             break;
          case 2:

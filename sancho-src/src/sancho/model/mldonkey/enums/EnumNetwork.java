@@ -1,47 +1,65 @@
 package sancho.model.mldonkey.enums;
 
+import java.util.List;
+import java.util.Locale;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.RGB;
+import sancho.view.utility.NetworkIcon;
 import sancho.view.utility.SResources;
+import sancho.view.utility.dialogs.DialogIcon;
 
 public class EnumNetwork extends AbstractEnum {
-   public static final EnumNetwork UNKNOWN = new EnumNetwork(0, "unknown");
-   public static final EnumNetwork DONKEY = new EnumNetwork(1, "donkey");
-   public static final EnumNetwork SOULSEEK = new EnumNetwork(2, "soulseek");
-   public static final EnumNetwork GNUT = new EnumNetwork(4, "gnutella");
-   public static final EnumNetwork GNUT2 = new EnumNetwork(8, "gnutella2");
-   public static final EnumNetwork OV = new EnumNetwork(16, "overnet");
-   public static final EnumNetwork BT = new EnumNetwork(32, "bittorrent");
-   public static final EnumNetwork FT = new EnumNetwork(64, "fasttrack");
-   public static final EnumNetwork OPENNP = new EnumNetwork(128, "opennap");
-   public static final EnumNetwork DC = new EnumNetwork(256, "directconnect");
-   public static final EnumNetwork MULTINET = new EnumNetwork(512, "multinet");
-   public static final EnumNetwork FILETP = new EnumNetwork(1024, "filetp");
-   protected String resName;
+   public static final EnumNetwork UNKNOWN = new EnumNetwork(0, "unknown", DialogIcon.QUESTION, new RGB(117, 117, 117));
+   public static final EnumNetwork DONKEY = new EnumNetwork(1, "donkey", DialogIcon.DONKEY, new RGB(138, 94, 30));
+   public static final EnumNetwork SOULSEEK = new EnumNetwork(2, "soulseek", DialogIcon.HEADPHONES, new RGB(31, 127, 179));
+   public static final EnumNetwork GNUT = new EnumNetwork(4, "gnutella", DialogIcon.NODES, new RGB(107, 91, 210));
+   public static final EnumNetwork GNUT2 = new EnumNetwork(8, "gnutella2", DialogIcon.TRIANGLE_NODES, new RGB(142, 68, 173));
+   public static final EnumNetwork OV = new EnumNetwork(16, "overnet", DialogIcon.NODES, new RGB(138, 94, 30));
+   public static final EnumNetwork BT = new EnumNetwork(32, "bittorrent", DialogIcon.TORRENT, new RGB(214, 96, 0));
+   public static final EnumNetwork FT = new EnumNetwork(64, "fasttrack", DialogIcon.LIGHTNING, new RGB(27, 95, 193));
+   public static final EnumNetwork OPENNP = new EnumNetwork(128, "opennap", DialogIcon.MUSIC, new RGB(84, 110, 122));
+   public static final EnumNetwork DC = new EnumNetwork(256, "directconnect", DialogIcon.DIRECT_CONNECT, new RGB(30, 132, 63));
+   public static final EnumNetwork MULTINET = new EnumNetwork(512, "multinet", DialogIcon.GLOBE, new RGB(160, 59, 59));
+   public static final EnumNetwork FILETP = new EnumNetwork(1024, "filetp", DialogIcon.FILE_DOWNLOAD, new RGB(0, 131, 143));
+   public static final List<EnumNetwork> ALL = List.of(UNKNOWN, DONKEY, SOULSEEK, GNUT, GNUT2, OV, BT, FT, OPENNP, DC, MULTINET, FILETP);
+   private final String resName;
+   private final DialogIcon icon;
+   private final RGB color;
 
-   private EnumNetwork(int value, String name) {
+   private EnumNetwork(int value, String name, DialogIcon icon, RGB color) {
       super(value, "e.network." + name);
       this.resName = "e.network." + name;
+      this.icon = icon;
+      this.color = color;
+   }
+
+   public DialogIcon getIcon() {
+      return this.icon;
+   }
+
+   public RGB getColor() {
+      return this.color;
    }
 
    public Image getImage() {
-      return this.getImage("connected-16");
+      return this.getImage(NetworkIcon.State.CONNECTED);
+   }
+
+   public Image getImage(NetworkIcon.State state) {
+      return SResources.getImage(this.getImageString(state));
    }
 
    public ImageDescriptor getImageDescriptor() {
-      return this.getImageDescriptor("connected-16");
-   }
-
-   public ImageDescriptor getImageDescriptor(String imageName) {
-      return this == OV ? SResources.getImageDescriptor("e.network.donkey." + imageName) : SResources.getImageDescriptor(this.resName + "." + imageName);
-   }
-
-   public Image getImage(String imageName) {
-      return this == OV ? SResources.getImage("e.network.donkey." + imageName) : SResources.getImage(this.resName + "." + imageName);
+      return SResources.getImageDescriptor(this.getImageString());
    }
 
    public String getImageString() {
-      return this == OV ? "e.network.donkey.connected-16" : this.resName + ".connected-16";
+      return this.getImageString(NetworkIcon.State.CONNECTED);
+   }
+
+   public String getImageString(NetworkIcon.State state) {
+      return this.resName + "." + state.name().toLowerCase(Locale.ROOT);
    }
 
    public static EnumNetwork stringToEnum(String name) {
