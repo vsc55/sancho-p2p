@@ -32,12 +32,15 @@ import sancho.view.statusline.actions.DNDBoxAction;
 import sancho.view.statusline.actions.PreferencesAction;
 import sancho.view.utility.SResources;
 import sancho.view.utility.dialogs.BandwidthDialog;
+import sancho.view.utility.dialogs.HeaderDialog;
 
 public class MinimizerTray extends Minimizer implements DisposeListener, IMenuListener {
    protected static final String S_DL = "DL: ";
    protected static final String S_UL = ", UL: ";
    // For the notices that come together to go in one notification.
    private static final int NOTICE_DELAY = 1000;
+   // Windows cuts a longer one.
+   private static final int MAXIMUM_HEADING = 63;
    private TrayItem trayItem;
    private MenuManager popupMenu;
    private Menu trayMenu;
@@ -112,9 +115,19 @@ public class MinimizerTray extends Minimizer implements DisposeListener, IMenuLi
    }
 
    private void showNotification() {
-      String text = this.pendingNotices.stream().map(Notice::text).collect(Collectors.joining("\n"));
+      Notice first = this.pendingNotices.get(0);
+      int count = this.pendingNotices.size();
+      String text = count == 1 ? first.text() : this.pendingNotices.stream().map(Notice::text).collect(Collectors.joining("\n"));
       NoticeType type = this.pendingNotices.stream().map(Notice::type).max(Comparator.naturalOrder()).orElse(NoticeType.INFO);
       this.pendingNotices.clear();
+      String heading = SResources.getString(type.getTextKey());
+      if (count > 1) {
+         heading = HeaderDialog.format("status.severalNotices", String.valueOf(count));
+      } else if (!first.heading().isEmpty() && first.heading().length() <= MAXIMUM_HEADING) {
+         heading = first.heading();
+         text = first.detail();
+      }
+
       if (!this.trayItem.isDisposed() && !this.isInFront()) {
          if (this.notification != null) {
             this.notification.dispose();
@@ -122,7 +135,7 @@ public class MinimizerTray extends Minimizer implements DisposeListener, IMenuLi
 
          int icon = type == NoticeType.ERROR ? SWT.ICON_ERROR : type == NoticeType.WARNING ? SWT.ICON_WARNING : SWT.ICON_INFORMATION;
          this.notification = new ToolTip(this.shell, SWT.BALLOON | icon);
-         this.notification.setText("Sancho");
+         this.notification.setText(heading);
          this.notification.addListener(SWT.Selection, event -> this.openNotices());
          this.trayItem.setToolTip(this.notification);
          this.notification.setMessage(text);

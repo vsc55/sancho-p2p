@@ -45,8 +45,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   there for only a few seconds. Each one is information, a warning or an error. They can be filtered by text and by type, and
   sorted with a click on a column. They are lost when Sancho closes.
 - **Notices in the notifications of the system.** When Sancho is not in front, its notices also go to the notifications of
-  Windows, or the ones of your system. Click one to open Sancho. It needs the tray icon, and can be turned off in
-  *Preferences → Sancho → General*.
+  Windows, or the ones of your system. The title says what has happened, or how many notices there are if several come
+  together. Click one to open Sancho. It needs the tray icon, and can be turned off in *Preferences → Sancho → General*.
 - **`server.met` from an `https://` address.** Sancho downloads the list and sends the servers to the core. It is
   only once: with an `http://` address the core keeps it and updates the list by itself.
 - **Certificates that are not valid.** When an `https://` site has one, for example a server of your own network

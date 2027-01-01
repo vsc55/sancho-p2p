@@ -14,6 +14,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import sancho.core.ICore;
+import sancho.core.Notice;
 import sancho.core.NoticeType;
 import sancho.core.Sancho;
 import sancho.view.utility.dialogs.CertificateDialog;
@@ -87,7 +88,7 @@ public final class HttpsDownload {
          task.run();
       } catch (UntrustedSiteException untrustedSite) {
          REFUSED_SITES.add(untrustedSite.getSite());
-         Sancho.showNotice(NoticeType.ERROR, HeaderDialog.format("sl.httpsUntrusted", untrustedSite.getExplanation()));
+         Sancho.showNotice(Notice.format(NoticeType.ERROR, "sl.httpsUntrusted", untrustedSite.getExplanation()));
       } catch (IOException | RuntimeException exception) {
          Sancho.pDebug("HttpsDownload: " + exception.getClass().getName());
          showNotice(NoticeType.ERROR, "sl.httpsFailed", address);
@@ -96,7 +97,7 @@ public final class HttpsDownload {
 
    private static void showNotice(NoticeType type, String key, String address) {
       // Without the parameters, which can have a key of the user.
-      Sancho.showNotice(type, HeaderDialog.format(key, address.replaceFirst("[?#].*", "")));
+      Sancho.showNotice(Notice.format(type, key, address.replaceFirst("[?#].*", "")));
    }
 
    private static void transferTorrent(String address, boolean redirected) throws IOException {

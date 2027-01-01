@@ -232,6 +232,8 @@ These windows have the common look of `sancho.view.utility.dialogs`, which all o
   it, because it must be there without the tab. `StatusLine.showNotice` adds each one, and gives it to
   `Minimizer.showNotice`: `MinimizerTray` shows it in the notifications of the system (`ToolTip` of the tray icon) if no
   window of Sancho is active and `systemNotices` is on. The ones that come in the same second go together.
+  `Notice.format` splits a text with its value at the end (`What happens: {0}`) into the title and the text of the
+  notification. If it cannot, or the title does not fit, the title is the type of the notice.
 - `VersionDialog` — there is a newer release. `VersionChecker` opens it.
 - `DialogIcon` — the icons, drawn as lines so that they are sharp at any size.
 - `LineIcon` (`sancho.view.utility`) — a picture made with the lines of `DialogIcon`, for the places that need one
