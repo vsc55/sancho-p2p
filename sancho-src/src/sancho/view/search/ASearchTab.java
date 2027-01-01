@@ -17,6 +17,7 @@ import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
+import sancho.core.ICore;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.Network;
 import sancho.model.mldonkey.enums.EnumNetwork;
@@ -396,14 +397,17 @@ public abstract class ASearchTab implements MyObserver {
    }
 
    public synchronized void syncNetworkCombo(boolean force) {
+      // The connection can be lost meanwhile, and then Sancho.getCore() is null.
+      ICore core = Sancho.getCore();
+      boolean connected = core != null && core.getCollectionFactory() != null;
       boolean changed = false;
       if (!force) {
          this.tempList.clear();
-         if (!Sancho.hasCollectionFactory()) {
+         if (!connected) {
             return;
          }
 
-         Network[] networks = this.viewFrame.getCore().getNetworkCollection().getNetworks();
+         Network[] networks = core.getNetworkCollection().getNetworks();
 
          for (int i = 0; i < networks.length; i++) {
             Network network = networks[i];
@@ -431,12 +435,12 @@ public abstract class ASearchTab implements MyObserver {
       if (changed || force) {
          this.networkCombo.removeAll();
          this.networkList.clear();
-         if (this.tempList.size() == 0) {
-            if (!Sancho.hasCollectionFactory()) {
-               return;
-            }
+         if (!connected) {
+            return;
+         }
 
-            Network[] networks = this.viewFrame.getCore().getNetworkCollection().getNetworks();
+         if (this.tempList.size() == 0) {
+            Network[] networks = core.getNetworkCollection().getNetworks();
 
             for (int i = 0; i < networks.length; i++) {
                Network network = networks[i];
@@ -449,7 +453,7 @@ public abstract class ASearchTab implements MyObserver {
          for (int i = 0; i < this.tempList.size(); i++) {
             EnumNetwork enumNetwork = (EnumNetwork)this.tempList.get(i);
             this.networkList.add(enumNetwork);
-            Network network = Sancho.getCore().getNetworkCollection().getByEnum(enumNetwork);
+            Network network = core.getNetworkCollection().getByEnum(enumNetwork);
             if (network != null) {
                this.networkCombo.add(network.getName());
             }
@@ -480,7 +484,8 @@ public abstract class ASearchTab implements MyObserver {
          this.networkCombo.getDisplay().asyncExec(new Runnable() {
             public void run() {
                if (ASearchTab.this.networkCombo != null && !ASearchTab.this.networkCombo.isDisposed()) {
-                  if (Sancho.hasCollectionFactory() && ASearchTab.this.viewFrame.getCore().getNetworkCollection().getEnabledAndSearchable() != 0) {
+                  ICore core = Sancho.getCore();
+                  if (core != null && core.getCollectionFactory() != null && core.getNetworkCollection().getEnabledAndSearchable() != 0) {
                      ASearchTab.this.syncNetworkCombo(false);
                   } else {
                      if (ASearchTab.this.searchCombo.isEnabled()) {
