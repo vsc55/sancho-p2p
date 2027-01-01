@@ -186,6 +186,11 @@ lists), `logdirectory ...`, or `shuts down`, which has no second text. With `hdd
 `smtp_server` or `smtp_port`, only the texts of the last row come, so Sancho cannot know that there is space again until
 the next connection.
 
+If a complete download does not fit in any folder of the finished ones, the text is `WARNING: <folder> is full, all incoming
+dirs are full, can not commit download <n>`, at most once in those hours for all the downloads. Nothing says later that it was
+saved, except its state (opcode 52, *shared*). So `ConsoleMessage` only shows it in the status bar (`sl.disk.incoming`) if the
+download is there and is not shared yet.
+
 ### 4.2.6 Users and groups
 
 Protocol 44 adds the requests to manage the users and groups of the core (`AccountCollection`, the

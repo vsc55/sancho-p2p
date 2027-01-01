@@ -7,6 +7,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import sancho.core.ICore;
 import sancho.core.Sancho;
+import sancho.model.mldonkey.enums.EnumFileState;
 import sancho.model.mldonkey.utility.MessageBuffer;
 import sancho.model.mldonkey.utility.RefusedRequest;
 import sancho.utility.HttpsDownload;
@@ -34,6 +35,10 @@ public class ConsoleMessage extends MyObservable implements IObject {
    );
    private static final Pattern QUEUED_TORRENT = Pattern.compile("^Error: Torrent (.*) is already in download queue", Pattern.MULTILINE);
    private static final Pattern REDIRECTED = Pattern.compile("^Failure: (http://\\S+) redirects to https: ", Pattern.MULTILINE | Pattern.CASE_INSENSITIVE);
+   // At most once an hour while it lasts, for all the downloads together.
+   private static final Pattern NOT_SAVED = Pattern.compile(
+      "^WARNING: .*is full, all incoming dirs are full, can not commit download (\\d+)", Pattern.MULTILINE
+   );
    // The core repeats its last texts in each connection: this has the ones that came since Sancho started.
    private static final Set<String> SHOWN_NOTICES = Collections.synchronizedSet(new HashSet<>());
    private static final int NEW_DOWNLOAD_SECONDS = 60;
@@ -80,6 +85,7 @@ public class ConsoleMessage extends MyObservable implements IObject {
       this.showNoTrackers(chunk);
       this.showDownloadedTorrent(chunk);
       this.showQueuedTorrent(chunk);
+      this.showNotSaved(chunk);
       if (this.diskSpace.read(chunk) && !Sancho.automated) {
          Sancho.getCoreFactory().notifyObject(this.diskSpace);
       }
@@ -128,6 +134,17 @@ public class ConsoleMessage extends MyObservable implements IObject {
       matcher = QUEUED_TORRENT.matcher(chunk);
       while (matcher.find()) {
          Sancho.showNotice(HeaderDialog.format("refused.queuedTorrent", matcher.group(1)));
+      }
+   }
+
+   private void showNotSaved(String chunk) {
+      Matcher matcher = NOT_SAVED.matcher(chunk);
+      while (matcher.find()) {
+         // An old text can be about a download that the core has saved since then.
+         File file = this.getDownload(matcher.group(1));
+         if (file != null && file.getFileStateEnum() != EnumFileState.SHARED) {
+            Sancho.showNotice(HeaderDialog.format("sl.disk.incoming", file.getName()));
+         }
       }
    }
 
