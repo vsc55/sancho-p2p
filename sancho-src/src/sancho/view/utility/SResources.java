@@ -13,13 +13,11 @@ import java.util.StringTokenizer;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.resource.ImageRegistry;
 import org.eclipse.swt.graphics.Color;
-import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.PaletteData;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.program.Program;
-import org.eclipse.swt.widgets.Display;
 import sancho.model.mldonkey.enums.EnumExtension;
 import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.utility.VersionInfo;
@@ -30,9 +28,7 @@ public class SResources {
    private static Locale locale;
    private static Hashtable stringRegistry;
    private static Hashtable ext2NameRegistry;
-   private static final String epDirectory = "e/";
    private static final String miscDirectory = "m/";
-   private static final String networksDirectory = "n/";
    private static final String flagDirectory = "f/";
    public static final Class imagesClass = SResources.class$sancho$view$MainWindow == null
       ? (SResources.class$sancho$view$MainWindow = class$("sancho.view.MainWindow"))
@@ -262,236 +258,92 @@ public class SResources {
       registry.put("tray-16", createRawImage("tray-16.png"));
       registry.put("tray-22", createRawImage("tray-22.png"));
       registry.put("tray-icon", createRawImage("sancho.ico"));
-      String[] tabNames = new String[]{"statistics", "console", "transfers", "search", "servers", "friends", "shares", "rooms", "webbrowser"};
-
-      for (int i = 0; i < tabNames.length; i++) {
-         String key = "tab." + tabNames[i];
-         registry.put(key + ".button", createRawImage(tabNames[i] + ".png"));
-         registry.put(key + ".buttonActive", createActiveImage(registry.getDescriptor(key + ".button")));
-         registry.put(key + ".buttonSmall", createRawImage(tabNames[i] + "-16.png"));
-         registry.put(key + ".buttonSmallActive", createActiveImage(registry.getDescriptor("tab." + tabNames[i] + ".buttonSmall")));
-      }
-
-      registry.put("FriendsButtonSmallBW", createRawImage("friends-16-bw.png"));
-      registry.put("FriendsButtonSmallBWPlus", createRawImage("friends-16-bw-plus.png"));
-      registry.put("FriendsButtonSmallPlus", createRawImage("friends-16-plus.png"));
-      registry.put("rateDownArrow", createRawImage("down.png"));
-      registry.put("rateUpArrow", createRawImage("up.png"));
-      registry.put("RedCrossSmall", createRawImage("red_cross-12.png"));
+      InterfaceIcons.register(registry);
       createNetworksIcons(registry);
-      createMiscIcons(registry);
+      createLogoIcons(registry);
       createFlagIcons(registry);
-      createEPIcons(registry);
    }
 
-   public static void createMiscIcons(ImageRegistry registry) {
+   public static void createLogoIcons(ImageRegistry registry) {
       String[] names = new String[]{
-         "ep_unknown",
-         "ep_transferring",
-         "ep_noneeded",
-         "ep_connecting",
-         "ep_asking",
-         "search_small",
-         "search_complete",
-         "up_arrow_blue",
-         "up_arrow_green",
-         "down_arrow_green",
-         "down_arrow_yellow",
-         "x",
-         "x-light",
-         "toggle",
-         "heart",
-         "irc",
-         "page-forward",
-         "page-back",
-         "page-refresh",
-         "page-stop",
-         "jigle",
-         "bitzi",
-         "sharereactor",
-         "info",
-         "user",
-         "group",
-         "cancel",
-         "resume",
-         "pause",
-         "preview",
-         "verify",
-         "commit",
-         "commit_question",
-         "edonkey",
-         "globe",
-         "rotate",
-         "collapseall",
-         "expandall",
-         "display",
-         "regedit",
-         "lock",
-         "arrow-down-green",
-         "bulb-small",
-         "startup",
-         "new-message",
-         "plus",
-         "forward",
-         "back",
-         "plus-globe",
-         "minus",
-         "maximize",
-         "restore",
-         "table",
-         "split-table",
-         "copy",
-         "home",
-         "clear",
-         "clear-12",
-         "graph",
-         "dropdown",
-         "menu-disconnect",
-         "menu-connect",
-         "nuke",
-         "cabinet",
-         "exclamation",
-         "preferences",
-         "web-link",
-         "web-link-12",
-         "web-link-m",
-         "web-link-o",
-         "gun",
-         "refine",
-         "defprog",
-         "http-add",
-         "folder-12",
-         "file-explorer",
-         "brothers",
-         "blizzard",
-         "arctic",
-         "avicora",
-         "pando",
-         "tuotu",
-         "halite",
-         "azureus",
-         "mldonkey",
-         "abc",
-         "bittornado",
-         "opera",
-         "bitspirit",
-         "mainline",
-         "shareaza",
-         "bitlord",
-         "g3",
-         "torrentstorm",
-         "bitcomet",
-         "utorrent",
-         "bitpump",
-         "qbittorrent",
-         "imesh",
-         "etomi",
-         "hydranode",
-         "osprey",
-         "libtorrent",
-         "ktorrent",
          "360share",
-         "xolox",
-         "ziptorrent",
-         "xantorrent",
-         "morph",
-         "kazaa",
-         "bearshare",
-         "limewire",
-         "retriever",
-         "unix",
-         "apache",
-         "microsoft",
-         "bitsonwheels",
-         "lphant",
-         "transmission",
-         "exeem",
-         "razorback2",
-         "filehash",
-         "magnet",
-         "camera",
-         "console-12",
-         "client",
-         "client_check",
-         "client_friend",
-         "client_friend_check",
-         "checkmark",
-         "bulb-green",
-         "bulb-red",
-         "bulb-grey",
-         "xtorrent",
-         "flashget",
-         "deluge",
-         "rufus",
-         "bitrocket",
-         "priorityhigh",
-         "prioritylow",
-         "prioritynormal",
-         "filerating0",
-         "filerating1",
-         "filerating2",
-         "filerating3",
-         "filerating4",
-         "filerating5",
-         "dotrating0",
-         "dotrating1",
-         "dotrating2",
-         "foxtorrent",
-         "dotrating3",
-         "dotrating4",
-         "dotrating5",
-         "blank-16",
-         "comments",
-         "rename",
-         "priority",
-         "earth",
-         "updown",
-         "target",
-         "sort",
-         "dynamic",
-         "firewalled",
-         "direct",
-         "ares",
-         "bittyrant",
-         "btuga",
-         "emugle",
-         "ft_archive",
-         "ft_document",
-         "ft_folder",
-         "ft_image",
-         "ft_info",
-         "ft_pdf",
-         "ft_sound",
-         "ft_unknown",
-         "ft_video",
-         "ft_application",
+         "abc",
          "amule",
-         "emule",
-         "lmule",
-         "hybrid",
-         "cdonkey",
-         "client_unknown",
-         "vagaa",
+         "apache",
+         "arctic",
+         "ares",
          "artemis",
-         "wyzo",
-         "tribler",
-         "symtorrent",
+         "avicora",
+         "azureus",
+         "bearshare",
+         "bitcomet",
+         "bitlord",
+         "bitpump",
+         "bitrocket",
+         "bitsonwheels",
+         "bitspirit",
+         "bittornado",
+         "bittyrant",
+         "bitzi",
+         "blizzard",
+         "btuga",
+         "cdonkey",
+         "deluge",
+         "edonkey",
+         "emugle",
+         "emule",
+         "etomi",
+         "exeem",
+         "filehash",
+         "flashget",
+         "foxtorrent",
+         "g3",
+         "halite",
          "hurricane",
-         "transparency"
+         "hybrid",
+         "hydranode",
+         "imesh",
+         "jigle",
+         "kazaa",
+         "ktorrent",
+         "libtorrent",
+         "limewire",
+         "lmule",
+         "lphant",
+         "mainline",
+         "microsoft",
+         "mldonkey",
+         "morph",
+         "opera",
+         "osprey",
+         "pando",
+         "qbittorrent",
+         "razorback2",
+         "retriever",
+         "rufus",
+         "shareaza",
+         "symtorrent",
+         "torrentstorm",
+         "transmission",
+         "tribler",
+         "tuotu",
+         "unix",
+         "utorrent",
+         "vagaa",
+         "wyzo",
+         "xantorrent",
+         "xolox",
+         "xtorrent",
+         "ziptorrent"
       };
 
       for (int i = 0; i < names.length; i++) {
          registry.put(names[i], createID_M(names[i]));
       }
-
-      for (int digit = 1; digit < 10; digit++) {
-         registry.put(String.valueOf(digit), createID_M(String.valueOf(digit)));
-      }
    }
 
    public static void createFlagIcons(ImageRegistry registry) {
       String[] names = new String[]{
-         "--",
          "a1",
          "a2",
          "ad",
@@ -752,14 +604,6 @@ public class SResources {
       }
    }
 
-   public static void createEPIcons(ImageRegistry registry) {
-      registry.put("epRatingPoor", createID_E("ep_rating_poor"));
-      registry.put("epRatingFair", createID_E("ep_rating_fair"));
-      registry.put("epRatingGood", createID_E("ep_rating_good"));
-      registry.put("epRatingExcellent", createID_E("ep_rating_excellent"));
-      registry.put("epRatingFake", createID_E("ep_rating_fake"));
-   }
-
    public static void createNetworksIcons(ImageRegistry registry) {
       for (EnumNetwork network : EnumNetwork.ALL) {
          for (NetworkIcon.State state : NetworkIcon.State.values()) {
@@ -768,22 +612,17 @@ public class SResources {
       }
    }
 
+   // A lighter copy of a picture, also sharp with any display scaling. The one who asks for it has to dispose it.
    public static Image createActiveImage(ImageDescriptor descriptor) {
-      return createActiveImage(null, descriptor.getImageData());
+      return new Image(null, (int zoom) -> createActiveImageData(descriptor.getImageData(zoom)));
    }
 
-   // Build the "highlighted" variant of a tab button (shown on hover / when active) by
-   // brightening every visible pixel and leaving the transparent ones alone.
-   //
-   // A pixel is transparent either via the palette's transparentPixel (indexed GIF/PNG)
-   // OR via the alpha channel (32-bit RGBA PNG). The previous version only honoured
-   // transparentPixel, so on modern SWT — which loads RGBA PNGs with an alpha channel and
-   // transparentPixel = -1 — the fully transparent background counted as "visible" and got
-   // painted with whatever RGB sat under the transparent pixels: a black or white box
-   // behind the small transfers/search/console icons (the only 32-bit ones). Honouring the
-   // alpha channel too, and writing the result as a fresh 32-bit image so per-pixel alpha
-   // (including anti-aliased edges) is preserved, fixes it for both icon formats.
-   public static Image createActiveImage(Display display, ImageData imageData) {
+   // A pixel is transparent either by the transparent pixel of the palette or by the alpha channel.
+   private static ImageData createActiveImageData(ImageData imageData) {
+      if (imageData == null) {
+         return null;
+      }
+
       PaletteData sourcePalette = imageData.palette;
       PaletteData rgbaPalette = new PaletteData(0xFF0000, 0xFF00, 0xFF);
       ImageData active = new ImageData(imageData.width, imageData.height, 24, rgbaPalette);
@@ -805,7 +644,7 @@ public class SResources {
          }
       }
 
-      return new Image(display, active);
+      return active;
    }
 
    private static ImageDescriptor createRawImage(String path) {
@@ -823,10 +662,6 @@ public class SResources {
    // The language of the texts.
    public static Locale getLocale() {
       return locale;
-   }
-
-   private static ImageDescriptor createID_E(String name) {
-      return createRawImage("e/" + name + ".png");
    }
 
    // $VF: synthetic method

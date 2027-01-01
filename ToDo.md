@@ -357,9 +357,8 @@ verb; red windows (delete, stop) cancel with Enter; a refused request leaves the
   preview of the page on any platform, but win32-guarded the `regedit.exe` shell-out in
   `WinRegPreferencePage.updateRegistry`, so a debug preview on Linux/macOS no longer
   tries to launch a Windows binary. Unchanged for real Windows users. See CHANGELOG.
-- [ ] **Verify bundled icon filename casing on a Linux build.** Linux is case-sensitive;
-  a mis-cased icon key that Windows silently resolves would fail. Spot-check `SResources`
-  lookups against the asset filenames on Linux.
+- [x] ~~Verify bundled icon filename casing on a Linux build~~ — done: the names in `SResources` of the logos and
+  the country flags are the same, also in case, as the files in `view/img`. The other icons are drawn, not files.
 - [ ] **Enable minimize-to-tray on macOS (needs a Mac to test).** `VersionInfo.hasTray`
   currently excludes `cocoa`, so minimize-to-tray silently no-ops on macOS. SWT
   supports `Tray` on cocoa (menu-bar item); enabling it needs verification on a real

@@ -374,7 +374,7 @@ public class LinkRipper extends DetailDialog implements Runnable, IMenuListener 
    private class DownloadAllAction extends Action {
       public DownloadAllAction() {
          super(SResources.getString("mi.downloadAll"));
-         this.setImageDescriptor(SResources.getImageDescriptor("down_arrow_green"));
+         this.setImageDescriptor(SResources.getImageDescriptor("download"));
       }
 
       public void run() {
@@ -386,7 +386,7 @@ public class LinkRipper extends DetailDialog implements Runnable, IMenuListener 
    private class DownloadSelectedAction extends Action {
       public DownloadSelectedAction() {
          super(SResources.getString("mi.downloadSelected"));
-         this.setImageDescriptor(SResources.getImageDescriptor("down_arrow_yellow"));
+         this.setImageDescriptor(SResources.getImageDescriptor("download-selected"));
       }
 
       public void run() {

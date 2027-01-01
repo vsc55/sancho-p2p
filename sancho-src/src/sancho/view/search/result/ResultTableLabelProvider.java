@@ -21,7 +21,7 @@ public class ResultTableLabelProvider extends GTableLabelProvider {
       switch (this.cViewer.getColumnIDs()[columnIndex]) {
          case 0:
             if (result.isDownloading()) {
-               return SResources.getImage("down_arrow_green");
+               return SResources.getImage("download");
             }
 
             return result.getNetworkImage();

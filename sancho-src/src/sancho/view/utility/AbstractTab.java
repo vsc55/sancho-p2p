@@ -62,7 +62,6 @@ public abstract class AbstractTab {
       this.toolButton.setSmallInactiveImage(SResources.getImage(buttonName + ".buttonSmall"));
       this.toolButton.useSmallButtons(this.mainWindow.getCoolBar().isToolbarSmallButtons());
       this.toolButton.setActive(false);
-      this.toolButton.resetImage();
       this.mainWindow.getCoolBar().getMainToolButtons().add(this.toolButton);
    }
 

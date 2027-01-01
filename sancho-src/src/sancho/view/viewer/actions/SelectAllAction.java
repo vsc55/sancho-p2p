@@ -13,8 +13,10 @@ public class SelectAllAction extends Action {
       this.select = select;
       if (select) {
          this.setText(SResources.getString("mi.selectAll") + "\tCtrl+A");
+         this.setImageDescriptor(SResources.getImageDescriptor("select-all"));
       } else {
          this.setText(SResources.getString("mi.deselectAll") + "\tCtrl+Shift+A");
+         this.setImageDescriptor(SResources.getImageDescriptor("deselect-all"));
       }
    }
 

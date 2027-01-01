@@ -35,7 +35,7 @@ public class CopyUIDLinksToClipboardAction extends Action {
             break;
          default:
             textKey = "mi.ed2kCopy";
-            imageKey = "edonkey";
+            imageKey = EnumNetwork.DONKEY.getImageString();
             this.linkArray = this.buildED2KLinks(objects);
       }
 

@@ -531,7 +531,7 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
       public CommitAction(boolean manualInput) {
          super(SResources.getString("m.d.commitInput"));
          this.manualInput = false;
-         this.setImageDescriptor(SResources.getImageDescriptor("commit_question"));
+         this.setImageDescriptor(SResources.getImageDescriptor("rename"));
          this.manualInput = manualInput;
       }
 
@@ -715,7 +715,7 @@ public class DownloadTreeMenuListener extends GTableMenuListenerClient implement
       public RenameAction(boolean manualInput) {
          super(SResources.getString("m.d.commitInput"));
          this.manualInput = false;
-         this.setImageDescriptor(SResources.getImageDescriptor("commit_question"));
+         this.setImageDescriptor(SResources.getImageDescriptor("rename"));
          this.manualInput = manualInput;
       }
 

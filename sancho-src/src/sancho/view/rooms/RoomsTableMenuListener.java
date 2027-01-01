@@ -50,7 +50,7 @@ public class RoomsTableMenuListener extends GTableMenuListener {
       public SetRoomStateAction(EnumRoomState enumRoomState) {
          super("Set: " + enumRoomState.getName());
          this.enumRoomState = enumRoomState;
-         this.setImageDescriptor(SResources.getImageDescriptor("rooms.buttonActiveSmall"));
+         this.setImageDescriptor(SResources.getImageDescriptor("tab.rooms.buttonSmall"));
       }
 
       public void run() {

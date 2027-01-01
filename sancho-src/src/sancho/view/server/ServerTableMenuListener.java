@@ -151,7 +151,7 @@ public class ServerTableMenuListener extends GTableMenuListener implements IDoub
    private class BlackListAction extends Action {
       public BlackListAction() {
          super(SResources.getString("m.srv.blacklist"));
-         this.setImageDescriptor(SResources.getImageDescriptor("gun"));
+         this.setImageDescriptor(SResources.getImageDescriptor("blacklist"));
       }
 
       public void run() {
@@ -273,7 +273,7 @@ public class ServerTableMenuListener extends GTableMenuListener implements IDoub
    private class RenameAction extends Action {
       public RenameAction() {
          super(SResources.getString("m.srv.rename"));
-         this.setImageDescriptor(SResources.getImageDescriptor("commit_question"));
+         this.setImageDescriptor(SResources.getImageDescriptor("rename"));
       }
 
       public void run() {
