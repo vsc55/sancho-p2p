@@ -34,6 +34,8 @@ examples.
 
     ![The networks of the core](../img/networks.png)
 
+- Any other option can also be disabled, with the reason at its right. The core says which ones it cannot use, if it has GUI protocol 45
+  or newer.
 - In *All the options*, write a part of the name to find an option of the core, or turn on *Changed* to see
   only the ones that are not as they came. Hold the pointer over a name to see what the option does.
 

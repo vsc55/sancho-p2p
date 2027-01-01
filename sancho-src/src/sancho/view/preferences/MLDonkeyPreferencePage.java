@@ -226,7 +226,7 @@ class MLDonkeyPreferencePage extends CPreferencePage {
 
    private boolean isChanged(Option option) {
       String name = option.getName();
-      return !RANDOM_DEFAULTS.contains(name) && !this.isMissingNetwork(name) && !option.getValue().equals(option.getDefaultValue());
+      return !RANDOM_DEFAULTS.contains(name) && this.getUnavailableKey(option) == null && !option.getValue().equals(option.getDefaultValue());
    }
 
    private void createField(Option option) {
@@ -245,34 +245,44 @@ class MLDonkeyPreferencePage extends CPreferencePage {
          this.tab.withNote(SResources.getString("p.restartCore.pending"), HeaderDialog.format("p.restartCore.used", usedValue), color);
       }
 
-      boolean missingNetwork = this.isMissingNetwork(name);
-      if (missingNetwork) {
-         this.tab.withNote(SResources.getString("p.missingNetwork"), null, this.tab.getNoteColor());
+      String unavailableKey = this.getUnavailableKey(option);
+      if (unavailableKey != null) {
+         this.tab.withNote(SResources.getString(unavailableKey), null, this.tab.getNoteColor());
       } else if (DONKEY_NOTES.containsKey(name)) {
          this.tab.withNote(SResources.getString(DONKEY_NOTES.get(name)), null, this.tab.getNoteColor());
       }
 
       PreferenceField field;
       if (option.getType() == EnumTagType.BOOL || isBoolean(value)) {
-         PreferenceField.Check check = this.tab.addCheckText(name, text, toolTip);
-         if (missingNetwork) {
-            check.setUnavailable();
-         }
-
-         field = check;
+         field = this.tab.addCheckText(name, text, toolTip);
       } else if (isInteger(value)) {
          field = this.tab.addNumberText(name, text, toolTip, Integer.MIN_VALUE, Integer.MAX_VALUE);
       } else {
          field = this.tab.addText(name, text, toolTip);
       }
 
+      if (unavailableKey != null) {
+         field.setUnavailable();
+      }
+
       Object change = this.hiddenChanges.remove(name);
-      if (change != null) {
+      if (change != null && field.isAvailable()) {
          field.show(change);
       }
    }
 
-   // The core has these options also for the networks that it was built without, and then they do nothing.
+   // The text that says why the option cannot be changed, or null if it can.
+   private String getUnavailableKey(Option option) {
+      return switch (option.getAvailability()) {
+         case AVAILABLE -> null;
+         case MISSING_NETWORK -> "p.missingNetwork";
+         case UNAVAILABLE -> "p.unavailable";
+         case UNKNOWN -> this.isMissingNetwork(option.getName()) ? "p.missingNetwork" : null;
+      };
+   }
+
+   // For the cores that do not say it: they have these options also for the networks that they were built without, and
+   // then they do nothing.
    private boolean isMissingNetwork(String name) {
       // Sancho does not know this network, and no core has it: they only keep its option.
       if (name.equalsIgnoreCase("enable_openft")) {

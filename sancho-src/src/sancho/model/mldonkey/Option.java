@@ -5,6 +5,15 @@ import sancho.model.mldonkey.enums.EnumTagType;
 import sancho.model.mldonkey.utility.MessageBuffer;
 
 public class Option extends AObject {
+   /** If the option does something in this core. Only the cores since protocol 45 say it, and only to administrators. */
+   public enum Availability {
+      UNKNOWN,
+      AVAILABLE,
+      // It is for a network that the core was built without.
+      MISSING_NETWORK,
+      UNAVAILABLE
+   }
+
    protected String description;
    protected String name;
    protected String plugin;
@@ -28,6 +37,15 @@ public class Option extends AObject {
       this.description = description;
       this.name = name;
       this.type = this.readType(buffer);
+   }
+
+   public Availability getAvailability() {
+      return Availability.UNKNOWN;
+   }
+
+   // True too if the core did not say it.
+   public boolean canChange() {
+      return this.getAvailability() == Availability.UNKNOWN || this.getAvailability() == Availability.AVAILABLE;
    }
 
    public String getDefaultValue() {

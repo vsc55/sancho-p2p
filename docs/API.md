@@ -21,7 +21,7 @@ service: it exposes no ports or routes. Its "interfaces" are:
 
 ## 4.2 MLDonkey GUI protocol
 
-TCP client, **little-endian**, version negotiated up to `44` (`MLDonkeyCore.MAX_PROTOCOL = 44`).
+TCP client, **little-endian**, version negotiated up to `45` (`MLDonkeyCore.MAX_PROTOCOL = 45`).
 
 ### 4.2.1 Framing
 

@@ -34,7 +34,7 @@ import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.AbstractTab;
 
 public class MLDonkeyCore extends MyObservable implements ICore {
-   protected static final int MAX_PROTOCOL = 44;
+   protected static final int MAX_PROTOCOL = 45;
    protected int activeProtocol;
    protected AbstractTab activeTab;
    protected CollectionFactory collectionFactory;

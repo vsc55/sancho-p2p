@@ -123,14 +123,14 @@ public class OptionCollection extends ACollection_Hash {
       return collector.getOptionList();
    }
 
-   // Trove forEachEntry: collect the names of every option holding an integer value.
+   // Trove forEachEntry: collect the names of every option holding an integer value that can be changed.
    private static class GetAllIntOptionsProcedure implements TObjectObjectProcedure {
       ArrayList stringList = new ArrayList();
 
       public boolean execute(Object key, Object value) {
          String name = (String)key;
          Option option = (Option)value;
-         if (this.isInt(option)) {
+         if (option.canChange() && this.isInt(option)) {
             this.stringList.add(name);
          }
 
