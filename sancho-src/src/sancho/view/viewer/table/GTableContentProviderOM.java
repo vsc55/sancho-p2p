@@ -60,8 +60,9 @@ public abstract class GTableContentProviderOM extends GTableContentProvider {
                         case 0:
                            if (objectMap.added()) {
                               GTableContentProviderOM.this.tableViewer.add(objectMap.getAndClearAdded());
-                              GTableContentProviderOM.this.updateHeaderLabel(objectMap.size());
                            }
+
+                           GTableContentProviderOM.this.showCount(objectMap);
                            break;
                         case 1:
                            if (objectMap.updated()) {
@@ -74,8 +75,9 @@ public abstract class GTableContentProviderOM extends GTableContentProvider {
                         case 2:
                            if (objectMap.removed()) {
                               GTableContentProviderOM.this.tableViewer.remove(objectMap.getAndClearRemoved());
-                              GTableContentProviderOM.this.updateHeaderLabel(objectMap.size());
                            }
+
+                           GTableContentProviderOM.this.showCount(objectMap);
                      }
                   }
                }
@@ -83,6 +85,13 @@ public abstract class GTableContentProviderOM extends GTableContentProvider {
          } else {
             this.needsRefresh = true;
          }
+      }
+   }
+
+   // Also when there is nothing to add or remove: a refresh of the whole table can have done it before, without the number.
+   private void showCount(ObjectMap objectMap) {
+      if (this.tableViewer.getInput() != null) {
+         this.updateHeaderLabel(objectMap.size());
       }
    }
 
