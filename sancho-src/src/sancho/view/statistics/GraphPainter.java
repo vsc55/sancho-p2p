@@ -4,11 +4,11 @@ import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
+import sancho.model.mldonkey.ClientStats;
 import sancho.utility.SwissArmy;
 import sancho.view.preferences.PreferenceLoader;
 
 public class GraphPainter {
-   private static final String S_KBS = " KB/s";
    private static final int START_X = 1;
    private Color backgroundColor;
    private GraphData graph;
@@ -171,8 +171,7 @@ public class GraphPainter {
          imageGc.drawLine(1, y, rightX, y);
       }
 
-      double newestRate = (double)this.graph.getNewestPoint() / 100.0;
-      String label = newestRate + " KB/s";
+      String label = ClientStats.toKBs(this.graph.getNewestPoint() / 100.0F, false);
       int pointY = (int)((float)baseY - (float)(this.graph.getNewestPoint() / 10) * scale);
       int lineY = pointY;
       int labelY = pointY - 6;

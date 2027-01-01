@@ -1,6 +1,7 @@
 package sancho.model.mldonkey;
 
 import gnu.trove.TIntArrayList;
+import gnu.trove.TIntObjectHashMap;
 import gnu.trove.TIntObjectProcedure;
 import gnu.trove.TLongIntHashMap;
 import gnu.trove.TObjectProcedure;
@@ -16,6 +17,9 @@ public class ClientCollection extends ACollection_Int {
    private ObjectMap pendingWeakMap = new ObjectMap(true);
    private ObjectMap uploadersWeakMap = new ObjectMap(true);
    private volatile int uploaderCount = -1;
+   // The parts that the clients out of this collection have, by client and by file. The core only sends them when it
+   // learns them, and a client can leave the collection and come back.
+   private final TIntObjectHashMap keptAvailabilities = new TIntObjectHashMap();
 
    ClientCollection(ICore core) {
       super(core);
@@ -27,8 +31,12 @@ public class ClientCollection extends ACollection_Int {
          this.cleanHistoryMap.put(System.currentTimeMillis(), ids.length);
       }
 
-      this.retainEntries(new CleanIntMap(new TIntArrayList(ids)));
+      CleanIntMap validClients = new CleanIntMap(new TIntArrayList(ids));
+      this.retainEntries(validClients);
       this.cleanDeadClients();
+      synchronized (this) {
+         this.keptAvailabilities.retainEntries(validClients);
+      }
    }
 
    public void cleanDeadClients() {
@@ -123,6 +131,10 @@ public class ClientCollection extends ACollection_Int {
          client.read(id, buffer);
       } else {
          client = this.core.getCollectionFactory().getClient();
+         synchronized (this) {
+            client.setAvailabilities((TIntObjectHashMap)this.keptAvailabilities.remove(id));
+         }
+
          client.read(id, buffer);
          this.put(id, client);
       }
@@ -134,6 +146,18 @@ public class ClientCollection extends ACollection_Int {
       int id = buffer.getInt32();
       if (this.containsKey(id)) {
          this.getClient(id).readUpdate(buffer);
+      }
+   }
+
+   public synchronized Object remove(int id) {
+      Client client = (Client)super.remove(id);
+      this.keepAvailabilities(client);
+      return client;
+   }
+
+   private synchronized void keepAvailabilities(Client client) {
+      if (client != null && client.getAvailabilities() != null) {
+         this.keptAvailabilities.put(client.getId(), client.getAvailabilities());
       }
    }
 
@@ -151,6 +175,16 @@ public class ClientCollection extends ACollection_Int {
       Client client = (Client)this.get(clientId);
       if (client != null && file != null) {
          client.putAvail(fileId, avail);
+      } else if (file != null) {
+         synchronized (this) {
+            TIntObjectHashMap availabilities = (TIntObjectHashMap)this.keptAvailabilities.get(clientId);
+            if (availabilities == null) {
+               availabilities = new TIntObjectHashMap();
+               this.keptAvailabilities.put(clientId, availabilities);
+            }
+
+            availabilities.put(fileId, avail);
+         }
       }
    }
 
@@ -193,10 +227,15 @@ public class ClientCollection extends ACollection_Int {
    private class CleanDeadClients implements TIntObjectProcedure {
       public boolean execute(int id, Object value) {
          Client client = (Client)value;
-         return client.countObservers() != 0
+         boolean used = client.countObservers() != 0
             || ClientCollection.this.friendsWeakMap.containsKey(client)
             || ClientCollection.this.uploadersWeakMap.containsKey(client)
             || ClientCollection.this.pendingWeakMap.containsKey(client);
+         if (!used) {
+            ClientCollection.this.keepAvailabilities(client);
+         }
+
+         return used;
       }
    }
 

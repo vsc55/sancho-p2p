@@ -31,6 +31,10 @@ public class ClientTableContentProvider extends GTableContentProviderOM {
       }
    }
 
+   protected ObjectMap getObjectMap(Object input) {
+      return input instanceof File ? ((File)input).getClientWeakMap() : null;
+   }
+
    public void inputChanged(Viewer viewer, Object oldInput, Object newInput) {
       super.inputChanged(viewer, oldInput, newInput);
       this.inputElementFile = null;

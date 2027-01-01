@@ -1,6 +1,7 @@
 package sancho.view.preferences;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -273,6 +274,12 @@ class MLDonkeyPreferencePage extends CPreferencePage {
 
    // The core has these options also for the networks that it was built without, and then they do nothing.
    private boolean isMissingNetwork(String name) {
+      // Sancho does not know this network, and no core has it: they only keep its option.
+      if (name.equalsIgnoreCase("enable_openft")) {
+         return this.networkCollection.size() > 0
+            && Arrays.stream(this.networkCollection.getNetworks()).noneMatch(network -> network.getName().equalsIgnoreCase("OpenFT"));
+      }
+
       EnumNetwork network = ENABLE_OPTIONS.get(name.toLowerCase());
       return network != null && this.networkCollection.size() > 0 && this.networkCollection.getByEnum(network) == null;
    }

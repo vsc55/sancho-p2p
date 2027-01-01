@@ -301,11 +301,11 @@ public class StatisticTab extends AbstractTab implements MyObserver {
                buffer.append(" ");
                buffer.append(RS_TOTAL);
                buffer.append(", ");
-               buffer.append((double)graphData.getAvg() / 100.0);
+               buffer.append(ClientStats.toKBs(graphData.getAvg() / 100.0F, true));
                buffer.append(" ");
                buffer.append(RS_AVG);
                buffer.append(", ");
-               buffer.append((double)graphData.getMax() / 100.0);
+               buffer.append(ClientStats.toKBs(graphData.getMax() / 100.0F, true));
                buffer.append(" ");
                buffer.append(RS_MAX);
                if (StatisticTab.this.updateDelay > 0) {

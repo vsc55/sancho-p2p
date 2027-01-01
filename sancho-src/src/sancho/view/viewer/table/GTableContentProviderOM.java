@@ -26,10 +26,7 @@ public abstract class GTableContentProviderOM extends GTableContentProvider {
 
    public void setActive(boolean active) {
       if (active && this.needsRefresh) {
-         Object input = this.gView.getViewer().getInput();
-         if (input != null && input instanceof ObjectMap) {
-            this.updateHeaderLabel(((ObjectMap)input).size());
-         }
+         this.refreshHeaderLabel();
       }
 
       super.setActive(active);
@@ -37,13 +34,22 @@ public abstract class GTableContentProviderOM extends GTableContentProvider {
 
    public void setVisible(boolean visible) {
       if (visible && this.needsRefresh) {
-         Object input = this.gView.getViewer().getInput();
-         if (input != null && input instanceof ObjectMap) {
-            this.updateHeaderLabel(((ObjectMap)input).size());
-         }
+         this.refreshHeaderLabel();
       }
 
       super.setVisible(visible);
+   }
+
+   private void refreshHeaderLabel() {
+      ObjectMap objectMap = this.getObjectMap(this.gView.getViewer().getInput());
+      if (objectMap != null) {
+         this.updateHeaderLabel(objectMap.size());
+      }
+   }
+
+   // The objects that the table shows for that input, or null.
+   protected ObjectMap getObjectMap(Object input) {
+      return input instanceof ObjectMap ? (ObjectMap)input : null;
    }
 
    public void update(MyObservable observable, Object arg, int type) {

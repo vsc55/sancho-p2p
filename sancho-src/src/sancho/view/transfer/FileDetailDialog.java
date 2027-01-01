@@ -18,6 +18,7 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.AccountCollection;
+import sancho.model.mldonkey.ClientStats;
 import sancho.model.mldonkey.File;
 import sancho.model.mldonkey.Network;
 import sancho.model.mldonkey.enums.EnumFileState;
@@ -309,7 +310,7 @@ public class FileDetailDialog extends AbstractDetailDialog {
       setFact(this.clMagic, this.file.getMagic());
       setFact(this.clRemaining, this.file.getRemainingString());
       if (this.file.getFileStateEnum() != EnumFileState.PAUSED && this.file.getFileStateEnum() != EnumFileState.QUEUED) {
-         setFact(this.clRate, (double)Math.round(100.0 * (double)(this.file.getRate() / 1000.0F)) / 100.0 + " KB/s");
+         setFact(this.clRate, ClientStats.toKBs(this.file.getRate() / 1000.0F, false));
       } else {
          setFact(this.clRate, this.file.getFileStateEnum().getName());
       }

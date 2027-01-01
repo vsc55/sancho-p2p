@@ -79,8 +79,22 @@ public class Client extends AObjectO {
       return (TIntObjectHashMap)this.avail;
    }
 
+   // Null if the core has not sent any.
+   synchronized TIntObjectHashMap getAvailabilities() {
+      return (TIntObjectHashMap)this.avail;
+   }
+
+   synchronized void setAvailabilities(TIntObjectHashMap availabilities) {
+      this.avail = availabilities;
+   }
+
    public String getClientActivity() {
-      return this.getStateEnum() == EnumHostState.CONNECTED_DOWNLOADING ? RS_TRANSFERRING : RS_RANK + this.getStateRank();
+      if (this.getStateEnum() == EnumHostState.CONNECTED_DOWNLOADING) {
+         return RS_TRANSFERRING;
+      }
+
+      // Only the clients with us in their queue have a rank, and 0 is an unknown one.
+      return this.getStateRank() > 0 ? RS_RANK + " " + this.getStateRank() : this.getStateEnum().getName();
    }
 
    public THashMap getClientFilesMap() {

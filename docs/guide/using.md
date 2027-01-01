@@ -74,8 +74,9 @@ the complete ones, show the clients, and close or open all the branches.
 
 ![The downloads with their clients, and the uploaders](../img/transfers-clients.png)
 
-*Toggle clients table* shows at the right the clients of the download that you choose. Each one has its program, what it has
-sent you and the parts that it has. Double-click a download to see them below it, in the same list.
+*Toggle clients table* shows the clients of the download that you choose, between the downloads and the uploaders. Each one has its
+program, what it has sent you and the parts that it has. To have them at the right, as before, right-click the title of the table
+and choose *Flip sash*. Double-click a download to see them below it, in the same list.
 
 Below are the **Uploaders**, the ones who download from you. The red button stops updating that list, for a slow connection.
 

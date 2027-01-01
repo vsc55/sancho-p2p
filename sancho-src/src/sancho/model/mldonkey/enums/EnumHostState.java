@@ -61,6 +61,8 @@ public class EnumHostState extends AbstractEnum {
          return SResources.getImage("ep_connecting");
       } else if (this == CONNECTED_AND_QUEUED || this == NOT_CONNECTED_WAS_QUEUED) {
          return SResources.getImage("ep_asking");
+      } else if (this == CONNECTED) {
+         return SResources.getImage("ep_connected");
       } else {
          return this == BLACKLISTED ? SResources.getImage("ep_noneeded") : SResources.getImage("ep_unknown");
       }

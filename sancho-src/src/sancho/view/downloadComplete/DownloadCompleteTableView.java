@@ -1,13 +1,10 @@
 package sancho.view.downloadComplete;
 
-import java.io.BufferedReader;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import org.eclipse.swt.widgets.Composite;
-import sancho.utility.VersionInfo;
+import sancho.utility.DownloadLog;
 import sancho.view.utility.SResources;
 import sancho.view.viewFrame.ViewFrame;
 import sancho.view.viewer.table.GTableView;
@@ -60,18 +57,12 @@ public class DownloadCompleteTableView extends GTableView {
 
    protected void parseList() {
       try {
-         BufferedReader reader = new BufferedReader(new FileReader(VersionInfo.getDownloadLogFile()));
-
-         String line;
-         while ((line = reader.readLine()) != null) {
+         for (String line : DownloadLog.readLines()) {
             DownloadCompleteItem item = new DownloadCompleteItem();
             if (item.parseLine(line)) {
                this.itemList.add(item);
             }
          }
-
-         reader.close();
-      } catch (FileNotFoundException fileNotFoundException) {
       } catch (IOException ioException) {
       }
    }
