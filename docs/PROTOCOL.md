@@ -571,7 +571,7 @@ opcode 36.
 | users | `int64`. `int32` before 28 | |
 | files | `int64`. `int32` before 28 | |
 | state | structure of §7.4.2 | |
-| name | `string` | |
+| name | `string`. If it is not known, empty or `<unknown>`, according to the network | |
 | description | `string` | |
 | preferred | `bool` | 29 |
 | version | `string` | 40 |
