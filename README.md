@@ -140,7 +140,7 @@ The steps are in the [guide](docs/guide/links.md). Silent-install options and th
   run with `mvn exec:java` or `java -cp target/classes:<deps> sancho.core.Sancho`.
 
 Sancho needs a reachable **MLDonkey core** to do anything useful; configure the
-host/port and login in Preferences (or via the setup wizard on first run).
+host/port and login in the window of the first start, or later in *Tools → Host manager*.
 
 ## 🧩 Original software & license
 

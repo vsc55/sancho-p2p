@@ -12,7 +12,7 @@ The first time, Sancho opens a window with three steps:
    close it when you exit. Leave it empty if the core runs on its own.
 3. **Connection.** The details of your core:
 
-![The last step, with the details of the core](../img/host-manager.png)
+![The last step, with the details of the core](../img/first-start.png)
 
 | Field | What to type |
 |---|---|
@@ -25,7 +25,11 @@ The first time, Sancho opens a window with three steps:
 > **The core is on another computer?** MLDonkey only accepts connections from its own computer until you
 > add yours to its `allowed_ips` option.
 
+*Test connection* logs in to the core and says what is wrong, without leaving the window.
+
 ## Several cores
+
+![The host manager, with the connections at the left](../img/host-manager.png)
 
 Open *Tools → Host manager*. Your cores are at the left, and the details of the selected one at the
 right. Press *Add* and type the details of each core. *Use always* chooses the one used when Sancho
@@ -43,13 +47,20 @@ fine on your own computer or a network you trust. Over the Internet, use an SSH 
    Leave *SSH server* empty if it is the same computer; fill it in only to go through another one.
 3. To log in with a key, choose its file in *Private key*: the private one, not the one that ends in `.pub`. The
    password is then the one of the key, and can be empty.
+
+    ![The tab of the SSH tunnel](../img/ssh-tunnel.png)
+
 4. Press *Test tunnel* to check that Sancho gets to the core, and *Test connection* to also log in to it.
 
 When the SSH server is the computer of the core, the core sees the connection as one of its own computer, so you do not
 need to change `allowed_ips`. A connection with a tunnel saved by an older version is converted when Sancho starts.
 
 The first time, Sancho shows the fingerprint of the SSH server. Go on only if it is the one that its administrator
-gave you. If Sancho says later that the key of the server is not the one of the last time, ask before you go on.
+gave you:
+
+![The question about a server that Sancho does not know yet](../img/ssh-fingerprint.png)
+
+If Sancho says later that the key of the server is not the one of the last time, ask before you go on.
 
 Without a file in *Private key*, Sancho tries the keys `id_ed25519`, `id_ecdsa`, `id_rsa` and `id_dsa` of your
 `.ssh` folder, with the password of the *SSH tunnel* tab as their passphrase, and then the password itself.
@@ -66,6 +77,6 @@ automatically, waits until then. This needs a core with GUI protocol 42 or newer
 
 ## Start the core with Sancho
 
-If you want Sancho to start the core, choose its program in *Optional core executable*, in the same
+If you want Sancho to start the core, choose its *Program* in *Core on this computer*, in the same
 preferences page. By default Sancho closes that core when you exit. Leave it empty if the core already
 runs on its own.

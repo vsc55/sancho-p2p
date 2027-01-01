@@ -90,6 +90,7 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   have the file, its names, its sources and its history, from [ed2k-stats](https://ed2k.shortypower.org/). Bitzi, Filehash,
   Razorback2 and Emugle are no longer there: they have closed, and some of their addresses now belong to others. The
   sites that you add in the preferences are still in the menu.
+- **More errors stand out in the console.** The texts that say that an address cannot be used are also in orange.
 - **Questions and notices.** They have the same look, and their buttons say what they do instead of *Yes* and *No*.
   To cancel several downloads, the question has the list of them. The one to kill the core says what happens.
 - **When Sancho cannot connect.** The notice says why, with the address, and has *Try again*, *Change connection...*
@@ -179,6 +180,7 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   that are not allowed, such as `:`, no longer fails.
 - **Password on the screen.** If a download from the web interface of the core failed, the message had the
   address with the password in it.
+- **Find in the console.** The Enter key searched twice, so it skipped every other result.
 - **Core log.** Saving the window removed the words that it did not know from the setting of the core.
 - **Default columns.** The *Default* button also showed the columns that are hidden by default.
 - **"&" in the details and in the information of a search result.** A name or a comment with this sign was shown

@@ -96,8 +96,8 @@ Subpackage `sancho.view.mainWindow`: `MenuBar` (File/View/Tools/Help menus, rebu
 |---|---|
 | `TransferTab` | Downloads as a **tree** (file + per-chunk availability), their sources/clients, uploads, pending, comments, sub-files. `setUploadsHidden` hides uploads and pending if `AccountCollection.canSeeUploads` says that the user cannot see them |
 | `SearchTab` | Query editors (`SearchTab_Simple/_Advanced/_Audio` ← `ASearchTab`, which creates the fields and copies the common ones between tabs; the last two through `ASearchTab2`, with the limits of size, sources and results) + results per query (`ResultTableView`) |
-| `ServerTab` | Known servers + users of the selected server |
-| `SharesTab` | Shared/uploaded files (`UploadTableView`). `MainWindow.updateTabs` removes it if `AccountCollection.canUseShares` says that the user can neither list nor add them (`TAB_PERMISSIONS` has the tabs that need a permission). `SharedFileDetailDialog` asks for the clients that download a file (opcode 57) while it is open, and finds them by network and name |
+| `ServerTab` | Known servers + users of the selected server. `AddServerDialog` adds one by its address, in a network that has servers |
+| `SharesTab` | Shared/uploaded files (`UploadTableView`). `MainWindow.updateTabs` removes it if `AccountCollection.canUseShares` says that the user can neither list nor add them (`TAB_PERMISSIONS` has the tabs that need a permission). `SharedFileDetailDialog` asks for the clients that download a file (opcode 57) while it is open, and finds them by network and name; `FileUploadersViewFrame` is their table. `ShareFolderDialog` shares a folder of the core, or stops sharing it |
 | `StatisticTab` | Bandwidth graphs (`GraphCanvas`) + per-network tables |
 | `ConsoleTab` | MLDonkey text console; its text is in a `ConsoleBuffer` of `MainWindow`, which it shares with the one of the status bar (`StatusConsole`) and which highlights the lines of errors, refused requests and warnings. The chats use the same class `Console`, each one with its own buffer. SWT shares the text of several `StyledText`, but not its styles, so the buffer sets them in each one. Both are hidden if `AccountCollection.canUseConsole` says so; `ConsoleMessage` still reads the texts and shows its notices |
 | `FriendsTab` | Friends + their dirs/files + private messages |
@@ -221,6 +221,10 @@ These windows have the common look of `sancho.view.utility.dialogs`, which all o
   connection or leave. While the login is locked it counts the time that is left. `CoreFactory` opens it.
 - `BandwidthDialog` — the limits of the core and the saved options (`BandwidthPreset`). `addToMenu` builds the
   bandwidth menu of the tray, the status bar and the drop box.
+  `BandwidthOptionsDialog` chooses which options of the core it has.
+- `CancelDownloadsDialog` (`sancho.view.transfer`) — the question before downloads are cancelled, for the menu and for the
+  details of a file. `PriorityDialog` (`sancho.view.transfer.downloads`) — the priority of downloads, or how much to change it.
+- `VersionDialog` — there is a newer release. `VersionChecker` opens it.
 - `DialogIcon` — the icons, drawn as lines so that they are sharp at any size.
 - `LineIcon` (`sancho.view.utility`) — a picture made with the lines of `DialogIcon`, for the places that need one
   (tables, menus, tabs, tool bars). It is calculated for each display scaling, and can have a mark at the bottom right.

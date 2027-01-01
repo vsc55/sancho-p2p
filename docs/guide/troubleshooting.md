@@ -2,6 +2,8 @@
 
 ## Sancho does not connect
 
+![The notice when the core is not found](../img/core-not-found.png)
+
 The message says why. *Try again* repeats it, *Change connection...* opens your
 [connections](connect.md), and Sancho goes on as soon as one works.
 
@@ -15,6 +17,8 @@ The message says why. *Try again* repeats it, *Change connection...* opens your
 *Try again* asks for another password, only for this time. To save it, use *Change connection...*. A new core has the user `admin` without a password.
 
 ## "Access locked for..."
+
+![The notice while the access is locked](../img/access-locked.png)
 
 There were too many wrong passwords. Wait for the time shown: *Try again* is then enabled.
 
