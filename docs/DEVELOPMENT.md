@@ -280,6 +280,8 @@ which Git ignores.
 
 - **User pages** are in `docs/guide/`, and **images** in `docs/img/`. Screenshots use made-up example data:
   never publish one with the real files, addresses or users of somebody.
+- **A new option** of the preferences needs its row in `docs/guide/options.md`, with its default value, and a new picture of
+  its tab.
 - **A new page** must be added to `nav` in `mkdocs.yml`.
 - **Home page:** `docs/README.md`, which is also what GitHub shows when you open the folder.
 - **Changelog page:** `tools/docs/hooks.py` creates it from `CHANGELOG.md`, so there is nothing to copy.

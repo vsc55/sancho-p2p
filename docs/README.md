@@ -12,6 +12,7 @@ manage it.
 1. [Install Sancho](guide/install.md) on Windows, Linux or macOS.
 2. [Connect it to your core](guide/connect.md).
 3. [Take a look around](guide/using.md): downloads, searches, servers and the console.
+4. [Follow an example](guide/examples.md), from the image of a Linux to a core on a NAS.
 
 ## Guide
 
@@ -19,10 +20,15 @@ manage it.
 |---|---|
 | [Install](guide/install.md) | Packages for each system, updates and where the settings are |
 | [Connect to a core](guide/connect.md) | First start, several cores, SSH tunnel, reconnection |
-| [Everyday use](guide/using.md) | Downloads, links, searches, servers, console |
+| [How it works](guide/how-it-works.md) | What Sancho and the core do, the life of a download and of a link, and the words that you find |
+| [Everyday use](guide/using.md) | Each tab: downloads, search, servers, shares, console, statistics, friends, status |
+| [Customize the window](guide/views.md) | Tabs, columns, filters, status bar, drop box, tray and keys |
+| [Examples](guide/examples.md) | Complete tasks, step by step |
 | [Users and groups](guide/users.md) | Accounts of the core, passwords, owner of a download |
 | [Links and .torrent files](guide/links.md) | Open links from the web browser with Sancho |
-| [Preferences](guide/preferences.md) | Sancho's own settings, core options, language |
+| [Preferences](guide/preferences.md) | How the window works, certificates, language |
+| [All the options of Sancho](guide/options.md) | Every option, with its value when Sancho is new and a picture of each page |
+| [Options of the core](guide/core-options.md) | The most useful ones of MLDonkey, and the ports to open |
 | [Command line](guide/command-line.md) | Options, and sending links without opening the window |
 | [Troubleshooting](guide/troubleshooting.md) | Common problems and what to do |
 

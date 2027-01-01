@@ -3,6 +3,9 @@
 On Windows, Sancho can open `ed2k:`, `magnet:`, `sig2dat:` and `sfdl:` links and `.torrent` files. When you
 click one, it goes to your core without opening the window of Sancho.
 
+The same happens with the links that you [drop or paste](views.md#drag-and-drop) in Sancho. What it does with each kind is in
+[How it works](how-it-works.md#what-happens-with-a-link).
+
 `sig2dat:` links only work if your core has the Fasttrack network. If it does not, Sancho tells you and does
 not send the link.
 
@@ -15,6 +18,18 @@ not send the link.
 
 When Sancho starts, it checks them and offers to register the missing ones. You can turn this off in the
 same message.
+
+![The page of the links in the preferences](../img/options-registry.png)
+
+## Try it
+
+Paste this link, of an example file that does not exist, in the address bar of your web browser:
+
+```text
+magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=example
+```
+
+The browser asks if you want to open Sancho, and the download appears in *Transfers*. You can cancel it there.
 
 ## Which core gets the link
 

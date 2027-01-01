@@ -44,10 +44,15 @@ nav:
   - Guide:
       - Install: guide/install.md
       - Connect to a core: guide/connect.md
+      - How it works: guide/how-it-works.md
       - Everyday use: guide/using.md
+      - Customize the window: guide/views.md
+      - Examples: guide/examples.md
       - Users and groups: guide/users.md
       - Links and .torrent files: guide/links.md
       - Preferences: guide/preferences.md
+      - All the options of Sancho: guide/options.md
+      - Options of the core: guide/core-options.md
       - Command line: guide/command-line.md
       - Troubleshooting: guide/troubleshooting.md
   - Developers:
