@@ -10,8 +10,10 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFileAttributeView;
 import java.security.GeneralSecurityException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -19,7 +21,6 @@ import java.util.Locale;
 import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.jface.window.Window;
 import org.eclipse.swt.widgets.Shell;
@@ -44,8 +45,12 @@ class SettingsStore extends PreferenceStore {
    private static final int MAX_COPIES = 5;
    private static final DateTimeFormatter COPY_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss", Locale.ROOT);
    // With a number if there are several in the same second.
-   private static final String COPY_TIME_PATTERN = "(\\d{4}-\\d\\d-\\d\\d(?:_\\d\\d-\\d\\d-\\d\\d)?)(?:-(\\d+))?";
-   static final int USE_COPY = IDialogConstants.CLIENT_ID;
+   private static final String COPY_TIME_PATTERN = "(\\d{4}-\\d\\d-\\d\\d(?:_\\d\\d-\\d\\d-\\d\\d)?)(?:-(\\d{1,9}))?";
+   private static final DateTimeFormatter SHOWN_DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+   private static final DateTimeFormatter SHOWN_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+   // The answers about newer settings. The other ones are the number of the copy.
+   static final int OPEN_ANYWAY = -1;
+   static final int QUIT = -2;
    private static final Pattern PASSWORD_NAMES = Pattern.compile("hm_\\d+_(password|ssh_pass|ssh_proxy_pass)");
 
    private enum Problem {
@@ -67,6 +72,26 @@ class SettingsStore extends PreferenceStore {
 
    private interface Content {
       void writeTo(OutputStream output) throws IOException;
+   }
+
+   // One that can be used. The version is "0" if it is not known.
+   record Copy(File file, String version, String time, int number) {
+      private boolean isNewerThan(Copy other) {
+         return VersionInfo.isNewer(this.version, other.version);
+      }
+
+      private String getShownVersion() {
+         return this.version.equals("0") ? SResources.getString("dlg.newer.unknown") : this.version;
+      }
+
+      private String getShownTime() {
+         try {
+            // The first ones had only the day.
+            return this.time.contains("_") ? LocalDateTime.parse(this.time, COPY_TIME).format(SHOWN_TIME) : LocalDate.parse(this.time).format(SHOWN_DAY);
+         } catch (DateTimeParseException exception) {
+            return this.time;
+         }
+      }
    }
 
    private final File file;
@@ -104,14 +129,14 @@ class SettingsStore extends PreferenceStore {
       }
 
       if (canAsk && VersionInfo.isNewer(this.getString(VERSION), version)) {
-         File copy = this.findCopyFor(version);
-         int answer = this.askAboutNewer(this.getString(VERSION), version, copy);
-         if (answer == Window.CANCEL) {
+         List<Copy> copies = this.findCopiesFor(version);
+         int answer = this.askAboutNewer(this.getString(VERSION), version, copies);
+         if (answer == QUIT) {
             return false;
          }
 
-         if (answer == USE_COPY) {
-            this.useCopy(copy);
+         if (answer != OPEN_ANYWAY) {
+            this.useCopy(copies.get(answer).file());
          }
       }
 
@@ -125,8 +150,8 @@ class SettingsStore extends PreferenceStore {
       return true;
    }
 
-   // Returns USE_COPY, Window.OK to open them anyway, or Window.CANCEL to quit.
-   int askAboutNewer(String fileVersion, String version, File copy) {
+   // Returns the number of the copy to use, OPEN_ANYWAY or QUIT.
+   int askAboutNewer(String fileVersion, String version, List<Copy> copies) {
       // It is the first window, before anything else is loaded.
       SResources.initialize();
       QuestionDialog dialog = new QuestionDialog(
@@ -135,52 +160,52 @@ class SettingsStore extends PreferenceStore {
          DialogIcon.CLOCK,
          SResources.getString("dlg.newer.heading"),
          HeaderDialog.format("dlg.newer.info", fileVersion, version),
-         SResources.getString(copy == null ? "b.openAnyway" : "b.useCopy")
+         SResources.getString(copies.isEmpty() ? "b.openAnyway" : "b.useCopy")
       );
-      dialog.withText(copy == null ? SResources.getString("dlg.newer.text") : HeaderDialog.format("dlg.newer.copyText", copy.getName()));
       dialog.withCancel("b.quit");
-      if (copy == null) {
-         return dialog.open() == Window.OK ? Window.OK : Window.CANCEL;
+      if (copies.isEmpty()) {
+         return dialog.withText(SResources.getString("dlg.newer.text")).open() == Window.OK ? OPEN_ANYWAY : QUIT;
+      }
+
+      if (copies.size() == 1) {
+         dialog.withText(HeaderDialog.format("dlg.newer.copyText", copies.get(0).file().getName()));
+      } else {
+         dialog.withText(SResources.getString("dlg.newer.chooseText"));
+         List<List<String>> rows = new ArrayList<>();
+         copies.forEach(copy -> rows.add(List.of(copy.getShownVersion(), copy.getShownTime())));
+         dialog.withRows(List.of("servers.version", "status.time"), rows);
       }
 
       int answer = dialog.withOther("b.openAnyway").open();
-      return answer == Window.OK ? USE_COPY : answer == QuestionDialog.OTHER ? Window.OK : Window.CANCEL;
+      return answer == Window.OK ? dialog.getSelectedRow() : answer == QuestionDialog.OTHER ? OPEN_ANYWAY : QUIT;
    }
 
-   // The last copy of this version or, if there is none, of the one before it that is closest.
-   private File findCopyFor(String version) {
-      File found = null;
-      String foundVersion = "";
+   // The ones of this version and, after them, the ones of the versions before it. The last ones go first.
+   private List<Copy> findCopiesFor(String version) {
+      List<Copy> copies = new ArrayList<>();
 
-      for (File copy : this.getCopies()) {
-         String copyVersion = this.getCopyVersion(copy);
-         if (copyVersion != null && !VersionInfo.isNewer(copyVersion, version)) {
-            boolean isSame = !VersionInfo.isNewer(copyVersion, foundVersion) && !VersionInfo.isNewer(foundVersion, copyVersion);
-            if (found == null || VersionInfo.isNewer(copyVersion, foundVersion) || isSame && getCopyOrder(copy).compareTo(getCopyOrder(found)) > 0) {
-               found = copy;
-               foundVersion = copyVersion;
-            }
+      for (File copyFile : this.getCopies()) {
+         Copy copy = this.readName(copyFile);
+         if (copy != null && !VersionInfo.isNewer(copy.version(), version)) {
+            copies.add(copy);
          }
       }
 
-      return found;
+      Comparator<Copy> byVersion = (copy, other) -> copy.isNewerThan(other) ? 1 : other.isNewerThan(copy) ? -1 : 0;
+      copies.sort(byVersion.thenComparing(Copy::time).thenComparingInt(Copy::number).reversed());
+      return copies;
    }
 
    // Null for the damaged files and the ones with passwords that could not be read.
-   private String getCopyVersion(File copy) {
-      Matcher matcher = this.getCopyNames().matcher(copy.getName());
+   private Copy readName(File copyFile) {
+      Matcher matcher = this.getCopyNames().matcher(copyFile.getName());
       if (!matcher.matches()) {
          return null;
       }
 
-      String version = matcher.group(1);
-      return version.equals(NO_VERSION) ? "0" : Character.isDigit(version.charAt(0)) ? version : null;
-   }
-
-   // The time, and the number of the copy in that second.
-   private static String getCopyOrder(File copy) {
-      Matcher matcher = Pattern.compile(COPY_TIME_PATTERN + Pattern.quote(EXTENSION) + "$").matcher(copy.getName());
-      return matcher.find() ? matcher.group(1) + String.format("%09d", matcher.group(2) == null ? 1 : Integer.parseInt(matcher.group(2))) : "";
+      String version = matcher.group(1).equals(NO_VERSION) ? "0" : matcher.group(1);
+      int number = matcher.group(3) == null ? 1 : Integer.parseInt(matcher.group(3));
+      return Character.isDigit(version.charAt(0)) ? new Copy(copyFile, version, matcher.group(2), number) : null;
    }
 
    // The newer settings are kept as another copy.

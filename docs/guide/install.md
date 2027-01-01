@@ -72,11 +72,17 @@ To go back:
 
 | Button | What it does |
 |---|---|
-| Use the copy | Goes back to the settings that you had in that version or, if there is no copy of it, in the closest one before. The newer ones are kept in `backup` |
+| Use the copy | Goes back to the settings of the copy. The newer ones are kept in `backup` |
 | Open anyway | Opens the newer settings, after making a copy. What that version does not know is not used, and something may not work |
 | Quit | Closes Sancho without changing anything |
 
-Without a copy that can be used, the first button is not there.
+If there are several copies that can be used, choose one in the list:
+
+- It has the ones of the version that you opened and the ones of the versions before it, with the day and the time.
+- The last copy of the version that you opened is selected or, if there is none, the last one of the closest version before.
+- The copies of newer versions are not in the list, because this one may not understand them.
+
+With only one copy, there is no list: the question says its name. Without any, the button *Use the copy* is not there.
 
 **Versions before 0.9.20 do not ask**, and cannot read the encrypted passwords. Before you open one of them, copy the file
 `sancho-unknown-version-...` from `backup` to the folder above, with the name `sancho.pref`.

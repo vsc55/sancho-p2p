@@ -3,17 +3,22 @@ package sancho.view.utility.dialogs;
 import java.util.ArrayList;
 import java.util.List;
 import org.eclipse.jface.dialogs.IDialogConstants;
+import org.eclipse.jface.layout.TableColumnLayout;
+import org.eclipse.jface.viewers.ColumnWeightData;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Table;
+import org.eclipse.swt.widgets.TableColumn;
+import org.eclipse.swt.widgets.TableItem;
 import sancho.view.utility.SResources;
 
 /**
- * Asks what to do. The question is in the header, and it can have an explanation, a list of names and a check. The
- * buttons say what they do. It can have one more answer, OTHER, between the usual ones.
+ * Asks what to do. The question is in the header, and it can have an explanation, a list of names, a table to choose one
+ * of its rows and a check. The buttons say what they do. It can have one more answer, OTHER, between the usual ones.
  */
 public class QuestionDialog extends HeaderDialog {
    public static final int OTHER = IDialogConstants.CLIENT_ID + 1;
@@ -21,6 +26,9 @@ public class QuestionDialog extends HeaderDialog {
    private static final int VISIBLE_NAMES = 8;
    private final String acceptText;
    private final List<String> names = new ArrayList<>();
+   private final List<String> columnKeys = new ArrayList<>();
+   private final List<List<String>> rows = new ArrayList<>();
+   private int selectedRow;
    private String text = "";
    private String checkKey;
    private boolean checked;
@@ -41,6 +49,13 @@ public class QuestionDialog extends HeaderDialog {
 
    public QuestionDialog withNames(List<String> shownNames) {
       this.names.addAll(shownNames);
+      return this;
+   }
+
+   // The first row is selected.
+   public QuestionDialog withRows(List<String> shownColumnKeys, List<List<String>> shownRows) {
+      this.columnKeys.addAll(shownColumnKeys);
+      this.rows.addAll(shownRows);
       return this;
    }
 
@@ -74,12 +89,16 @@ public class QuestionDialog extends HeaderDialog {
       return this.checked;
    }
 
+   public int getSelectedRow() {
+      return this.selectedRow;
+   }
+
    protected String getAcceptText() {
       return this.acceptText;
    }
 
    protected Control createDialogArea(Composite parent) {
-      if (this.text.isEmpty() && this.names.isEmpty() && this.checkKey == null) {
+      if (this.text.isEmpty() && this.names.isEmpty() && this.rows.isEmpty() && this.checkKey == null) {
          this.createHeader(parent);
          return parent;
       }
@@ -98,6 +117,10 @@ public class QuestionDialog extends HeaderDialog {
          list.setLayoutData(gridData);
       }
 
+      if (!this.rows.isEmpty()) {
+         this.createTable(composite);
+      }
+
       if (this.checkKey != null) {
          Button check = new Button(composite, SWT.CHECK);
          check.setText(SResources.getString(this.checkKey));
@@ -106,6 +129,39 @@ public class QuestionDialog extends HeaderDialog {
       }
 
       return composite;
+   }
+
+   private void createTable(Composite composite) {
+      Composite area = new Composite(composite, SWT.NONE);
+      TableColumnLayout layout = new TableColumnLayout();
+      area.setLayout(layout);
+      Table table = new Table(area, SWT.BORDER | SWT.SINGLE | SWT.FULL_SELECTION | SWT.V_SCROLL);
+      table.setHeaderVisible(true);
+
+      for (String columnKey : this.columnKeys) {
+         TableColumn column = new TableColumn(table, SWT.LEFT);
+         column.setText(SResources.getString(columnKey));
+         layout.setColumnData(column, new ColumnWeightData(1, 60));
+      }
+
+      for (List<String> row : this.rows) {
+         new TableItem(table, SWT.NONE).setText(row.toArray(new String[0]));
+      }
+
+      table.setSelection(this.selectedRow);
+      table.addListener(SWT.Selection, event -> {
+         // A click below the rows selects none.
+         if (table.getSelectionIndex() == -1) {
+            table.setSelection(this.selectedRow);
+         } else {
+            this.selectedRow = table.getSelectionIndex();
+         }
+      });
+      table.addListener(SWT.DefaultSelection, event -> this.okPressed());
+      GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1);
+      gridData.widthHint = this.convertWidthInCharsToPixels(TEXT_WIDTH);
+      gridData.heightHint = table.getHeaderHeight() + Math.min(VISIBLE_NAMES, this.rows.size()) * table.getItemHeight() + 2 * table.getBorderWidth();
+      area.setLayoutData(gridData);
    }
 
    protected void createButtonsForButtonBar(Composite parent) {

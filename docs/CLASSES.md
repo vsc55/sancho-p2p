@@ -219,8 +219,8 @@ These windows have the common look of `sancho.view.utility.dialogs`, which all o
   tables, and only *Close*. `AbstractDetailDialog` (`sancho.view.transfer`) adds the bars of chunks and the live
   update. `ChunkBar` paints those bars and the ones of the table with the real pixels of the screen.
 - `TextDialog` and `HostDialog` — ask for one text, or for a host and a port, without a class for each case.
-- `QuestionDialog` — a question with buttons that say what they do. It can have a text, a list of names, a check and a
-  third button. `ConfirmDialog` is the red one, before something that cannot be undone, and `NoticeDialog` only
+- `QuestionDialog` — a question with buttons that say what they do. It can have a text, a list of names, a table to
+  choose one of its rows, a check and a third button. `ConfirmDialog` is the red one, before something that cannot be undone, and `NoticeDialog` only
   tells something. They replace `MessageBox` and JFace's `MessageDialog`.
 - `ConnectionProblemDialog` (`sancho.view.utility.setupWizard`) — why there is no connection: try again, change the
   connection or leave. While the login is locked it counts the time that is left. `CoreFactory` opens it.
