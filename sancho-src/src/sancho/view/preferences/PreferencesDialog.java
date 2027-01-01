@@ -29,7 +29,7 @@ public class PreferencesDialog extends HeaderDialog {
    private static final int NAVIGATION_WIDTH = 200;
    private static final int NAVIGATION_ROW_HEIGHT = 26;
    private static final int NAVIGATION_ICON_SIZE = 16;
-   private static final int PAGE_WIDTH = 760;
+   private static final int PAGE_WIDTH = 800;
    private static final int PAGE_HEIGHT = 470;
    // The window opens with the last page.
    private static String lastTitle = "";

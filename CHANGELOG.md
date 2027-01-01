@@ -103,6 +103,9 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   what they do.
 - **Pages for Overnet and Kademlia.** They are below *Donkey*, with a core that sends their options, such as the
   port. The cores up to now do not send them.
+- **Translations.** The 13 languages that were incomplete have all their texts, and the old texts that no longer matched
+  the English ones are updated. They are translated with AI and not reviewed by native speakers, so corrections are
+  welcome.
 - **Error report.** Sancho no longer adds the folder of its settings or the SSH server to the text, because the
   report is public. The same button copies it and opens the form.
 

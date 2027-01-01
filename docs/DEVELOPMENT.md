@@ -243,8 +243,10 @@ Sancho opens `bug_report.yml` by its name, so do not rename that file.
   tools that rewrite to UTF-8.
 - UI marshalling: any widget update from the core thread must be inside `asyncExec` and re-check
   `isDisposed()`.
-- New i18n keys: add them at least to `sancho.properties` (English base) and, where relevant, to
-  `sancho_es_ES.properties`; the other locales fall back to the base.
+- New i18n keys: add them at least to `sancho.properties` (English base) and `sancho_es_ES.properties`. The other
+  locales are complete since 0.9.20 (translated with AI, not reviewed): a key that they do not have is shown in English.
+  If you change the meaning of an English text, change its translations too. `p.node.section.*` (the sections of the
+  core) are only in the locales: in English the name comes from the core.
 
 **Add support for a new protocol opcode:** a `case` in `MLDonkeyCore.processMessage`
 (`sancho/core/MLDonkeyCore.java`) routing to the matching collection, and/or a `send((short)N, …)`
