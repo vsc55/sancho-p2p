@@ -96,6 +96,28 @@ public class VersionInfo {
       return VERSION;
    }
 
+   // Both are numbers separated by dots, and the last one can go after a hyphen.
+   public static boolean isNewer(String version, String current) {
+      String[] parts = version.split("[.-]");
+      String[] currentParts = current.split("[.-]");
+      for (int i = 0; i < Math.max(parts.length, currentParts.length); i++) {
+         int difference = getNumber(parts, i) - getNumber(currentParts, i);
+         if (difference != 0) {
+            return difference > 0;
+         }
+      }
+
+      return false;
+   }
+
+   private static int getNumber(String[] parts, int index) {
+      try {
+         return index < parts.length ? Integer.parseInt(parts[index]) : 0;
+      } catch (NumberFormatException notNumber) {
+         return 0;
+      }
+   }
+
    public static String getBrand() {
       return "";
    }

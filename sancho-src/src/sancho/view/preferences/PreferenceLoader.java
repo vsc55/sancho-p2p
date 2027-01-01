@@ -75,7 +75,8 @@ public class PreferenceLoader {
       return prefFileName;
    }
 
-   public static void initialize() throws IOException {
+   // Returns false if the user prefers to quit, because the settings are from a newer version.
+   public static boolean initialize(boolean canAsk) throws IOException {
       if (preferenceStore == null) {
          prefFileName = VersionInfo.getName() + ".pref";
          if (new File(prefFileName).exists()) {
@@ -92,7 +93,7 @@ public class PreferenceLoader {
          }
       }
 
-      preferenceStore.open(VersionInfo.getVersion());
+      return preferenceStore.open(VersionInfo.getVersion(), canAsk);
    }
 
    // Tells if the settings could not be read, or could not be copied before changing the version.
