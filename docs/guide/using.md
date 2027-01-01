@@ -30,10 +30,19 @@ Right-click one or more downloads to pause, resume or cancel them, change their 
 see their details. If your core does not move the finished downloads to their final folder by itself, *Commit selected*
 does it.
 
-*File details* has the progress, the sources and the hash. Its other tabs have its name and the ones that the sources give to the
-file, where you can rename it, its comments and the files inside it:
+*File details* has the progress, the sources and the hash. Its other tabs have its clients, its name and the ones that the
+sources give to the file, where you can rename it, its comments and the files inside it:
 
 ![The details of a download](../img/download-details.png)
+
+*Clients* has the ones that have the file, with their program, what they are doing and what they have sent and taken. The
+title of the tab says how many are connected and how many there are. The ones that are sending you something are the first:
+
+![The clients of a download](../img/download-clients.png)
+
+It is the same table as the one of clients in the Transfers tab, with the same menu: right-click a client to see its
+details or to add it to your friends. Its columns, its order and its filter are its own: what you change here does not
+change the other one.
 
 *Edit MP3 tags*, only for MP3 files, changes the title, the artist, the album and the other tags.
 

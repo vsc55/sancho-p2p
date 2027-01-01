@@ -8,6 +8,7 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CLabel;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
+import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Combo;
@@ -26,6 +27,7 @@ import sancho.model.mldonkey.enums.EnumFileState;
 import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.utility.SwissArmy;
 import sancho.view.preferences.PreferenceLoader;
+import sancho.view.transfer.clients.FileClientsViewFrame;
 import sancho.view.transfer.fileComments.FileCommentsViewFrame;
 import sancho.view.transfer.fileDialog.SubfilesViewFrame;
 import sancho.view.utility.SResources;
@@ -34,6 +36,7 @@ import sancho.view.utility.dialogs.DialogIcon;
 
 /** The details of a download, in tabs: what is known of it, the names it can have, its comments and the files inside. */
 public class FileDetailDialog extends AbstractDetailDialog {
+   private static final int TABS_CHARS = 125;
    private static final int TABLE_HEIGHT = 200;
    private final File file;
    private final boolean openComments;
@@ -57,6 +60,8 @@ public class FileDetailDialog extends AbstractDetailDialog {
    private List nameList;
    private Text renameText;
    private Button renameButton;
+   private CTabItem clientsTab;
+   private FileClientsViewFrame clientsViewFrame;
    private CTabItem namesTab;
    private CTabItem commentsTab;
    private FileCommentsViewFrame fileCommentsViewFrame;
@@ -71,6 +76,12 @@ public class FileDetailDialog extends AbstractDetailDialog {
       this.openComments = openComments;
       this.fileName = file.getName();
       this.setHeader(DialogIcon.FILE, this.fileName, this.getOwnerText());
+   }
+
+   // The tabs need more width with the fonts of some Linux desktops.
+   protected Point getInitialSize() {
+      Point size = super.getInitialSize();
+      return new Point(Math.max(size.x, this.convertWidthInCharsToPixels(TABS_CHARS)), size.y);
    }
 
    // Old cores have no owner, and a download can have no group.
@@ -96,6 +107,10 @@ public class FileDetailDialog extends AbstractDetailDialog {
          this.createMirrorRow(generalPage);
       }
 
+      Composite clientsPage = createPage(tabFolder, DialogIcon.USERS, SResources.getString("l.clients"));
+      this.clientsTab = tabFolder.getItem(tabFolder.getItemCount() - 1);
+      this.clientsViewFrame = new FileClientsViewFrame(createTableArea(clientsPage, TABLE_HEIGHT), this.file, this::updateClientsTab);
+      this.updateClientsTab();
       Composite namesPage = createPage(tabFolder, DialogIcon.LIST, SResources.getString("dd.f.alternativeFilenames"));
       this.namesTab = tabFolder.getItem(tabFolder.getItemCount() - 1);
       this.createNames(namesPage);
@@ -119,6 +134,11 @@ public class FileDetailDialog extends AbstractDetailDialog {
       this.updateLabels();
       this.file.addObserver(this);
       return composite;
+   }
+
+   private void updateClientsTab() {
+      String count = this.clientsViewFrame.getConnected() + " / " + this.clientsViewFrame.getCount();
+      this.clientsTab.setText(SResources.getString("l.clients") + " (" + count + ")");
    }
 
    private String getCommentsText() {

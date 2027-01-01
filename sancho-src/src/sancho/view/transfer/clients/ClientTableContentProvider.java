@@ -19,9 +19,8 @@ public class ClientTableContentProvider extends GTableContentProviderOM {
    }
 
    public Object[] getElements(Object element) {
-      if (element instanceof File) {
-         File file = (File)element;
-         ObjectMap clientMap = file.getClientWeakMap();
+      ObjectMap clientMap = this.getObjectMap(element);
+      if (clientMap != null) {
          synchronized (clientMap) {
             clientMap.clearAllLists();
             return clientMap.getKeyArray();
@@ -32,22 +31,21 @@ public class ClientTableContentProvider extends GTableContentProviderOM {
    }
 
    protected ObjectMap getObjectMap(Object input) {
-      return input instanceof File ? ((File)input).getClientWeakMap() : null;
+      return input instanceof File ? ((ClientTableView)this.gView).getClients((File)input) : null;
    }
 
    public void inputChanged(Viewer viewer, Object oldInput, Object newInput) {
       super.inputChanged(viewer, oldInput, newInput);
       this.inputElementFile = null;
       if (oldInput != null && oldInput instanceof File) {
-         File oldFile = (File)oldInput;
-         oldFile.getClientWeakMap().deleteObserver(this);
+         this.getObjectMap(oldInput).deleteObserver(this);
       }
 
       if (newInput != null && newInput instanceof File) {
-         File newFile = (File)newInput;
-         this.inputElementFile = newFile;
-         newFile.getClientWeakMap().addObserver(this);
-         this.updateHeaderLabel(newFile.getClientWeakMap().size());
+         this.inputElementFile = (File)newInput;
+         ObjectMap clientMap = this.getObjectMap(newInput);
+         clientMap.addObserver(this);
+         this.updateHeaderLabel(clientMap.size());
       } else if (newInput == null) {
          this.updateHeaderLabel();
       }

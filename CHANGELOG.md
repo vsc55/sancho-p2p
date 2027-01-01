@@ -157,6 +157,9 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   each have their own tab, and the window can be resized. The values can still be copied with the right button.
   *Rename* is only enabled with a different name. The list of names always has the one of now, also if the core
   does not know any other, and it is updated while the window is open.
+- **The clients of a download, in its details.** The new *Clients* tab has the same table as the Transfers tab, with its
+  menu, and its title says how many are connected and how many there are. It is updated each second. Its columns, its order
+  and its filter are its own, so the ones of the Transfers tab do not change.
 - **Deleting the history asks first.** Both the download history and the graph history.
 - **Graph history.** Two bars for each hour, average and maximum, with the time of the clock. It opens at the
   last hours.

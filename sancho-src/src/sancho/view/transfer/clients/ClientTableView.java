@@ -2,8 +2,10 @@ package sancho.view.transfer.clients;
 
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Table;
+import sancho.model.mldonkey.File;
 import sancho.model.mldonkey.enums.AbstractEnum;
 import sancho.model.mldonkey.enums.EnumHostState;
+import sancho.utility.ObjectMap;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.viewFrame.ViewFrame;
 import sancho.view.viewer.table.GTableView;
@@ -24,9 +26,17 @@ public class ClientTableView extends GTableView {
    public static final int SUI = 12;
    public static final int COUNTRY = 13;
 
+   private final ObjectMap ownClients;
+
    public ClientTableView(ViewFrame viewFrame) {
+      this(viewFrame, "client", null);
+   }
+
+   // With its own list of the clients of the download, for a second table of the same one.
+   ClientTableView(ViewFrame viewFrame, String preferenceString, ObjectMap ownClients) {
       super(viewFrame);
-      this.preferenceString = "client";
+      this.ownClients = ownClients;
+      this.preferenceString = preferenceString;
       this.columnLabels = new String[]{
          "client.network",
          "client.name",
@@ -44,7 +54,7 @@ public class ClientTableView extends GTableView {
          "client.country"
       };
       this.columnAlignment = new int[]{16384, 16384, 16384, 131072, 131072, 131072, 131072, 131072, 16384, 16384, 16384, 131072, 16384, 16384};
-      this.columnDefaultWidths = new int[]{100, 100, 75, 75, 75, 75, 100, 75, 75, 150, 75, 75, 75, 100};
+      this.columnDefaultWidths = new int[]{100, 100, 100, 75, 75, 75, 120, 75, 75, 150, 75, 75, 75, 100};
       this.validStates = new AbstractEnum[]{
          EnumHostState.BLACKLISTED,
          EnumHostState.CONNECTED,
@@ -72,6 +82,10 @@ public class ClientTableView extends GTableView {
       super.updateDisplay();
       Table table = this.getTable();
       table.setForeground(PreferenceLoader.loadColor("downloadsAvailableColor"));
+   }
+
+   ObjectMap getClients(File file) {
+      return this.ownClients != null ? this.ownClients : file.getClientWeakMap();
    }
 
    public void setInput() {

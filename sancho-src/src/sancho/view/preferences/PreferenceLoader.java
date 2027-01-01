@@ -433,6 +433,10 @@ public class PreferenceLoader {
       store.setDefault("pollUploaders", true);
       store.setDefault("fileUploadersTableColumns", "BCDFGJ");
       store.setDefault("fileUploadersTableColumnsOff", "AEHIKL");
+      store.setDefault("fileClientsTableColumns", "BCJEDGL");
+      store.setDefault("fileClientsTableColumnsOff", "AFHIKMN");
+      store.setDefault("fileClientsLastSortColumn", "J");
+      store.setDefault("fileClientsLastSortOrder", true);
       store.setDefault("pollPending", false);
       store.setDefault("pollDelay", 5);
       store.setDefault("requestFileInfoDelay", 300);
