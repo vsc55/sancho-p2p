@@ -2,7 +2,6 @@ package sancho.view.utility.dialogs;
 
 import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Composite;
@@ -12,12 +11,13 @@ import org.eclipse.swt.widgets.Link;
 import org.eclipse.swt.widgets.Shell;
 import sancho.core.Sancho;
 import sancho.utility.VersionInfo;
+import sancho.view.utility.Banner;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WebLauncher;
 
 public class AboutDialog extends DetailDialog {
-   // The part of the picture with the logo and the name.
-   private static final int PICTURE_HEIGHT = 150;
+   private static final int PICTURE_WIDTH = 470;
+   private static final int PICTURE_HEIGHT = 110;
 
    public AboutDialog(Shell shell) {
       super(shell, SResources.getString("dlg.about.title"), 0, false);
@@ -49,17 +49,12 @@ public class AboutDialog extends DetailDialog {
    }
 
    private void createPicture(Composite parent) {
-      Image image = SResources.getImage("about");
-      int width = image.getBounds().width;
       Canvas canvas = new Canvas(parent, SWT.NO_FOCUS | SWT.DOUBLE_BUFFERED);
       GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
-      gridData.widthHint = width;
+      gridData.widthHint = PICTURE_WIDTH;
       gridData.heightHint = PICTURE_HEIGHT;
       canvas.setLayoutData(gridData);
-      canvas.addPaintListener(event -> {
-         // A window wider than the picture, because of a big font, stretches it.
-         event.gc.drawImage(image, 0, 0, width, PICTURE_HEIGHT, 0, 0, canvas.getSize().x, PICTURE_HEIGHT);
-      });
+      canvas.addPaintListener(event -> Banner.draw(event.gc, canvas.getClientArea()));
    }
 
    private void createPanelFact(Composite panel, String key, String value) {

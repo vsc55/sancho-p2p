@@ -1,5 +1,6 @@
 package sancho.view.utility;
 
+import java.util.Map;
 import org.eclipse.jface.resource.ImageRegistry;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.RGB;
@@ -32,6 +33,18 @@ final class InterfaceIcons {
    private static final RGB LIGHT_NEUTRAL = new RGB(205, 208, 212);
    private static final RGB[] RATING_COLORS = {GRAY, RED, ORANGE, YELLOW, LIGHT_GREEN, GREEN};
 
+   private static final Map<String, DialogIcon> TAB_ICONS = Map.of(
+      "tab.transfers", DialogIcon.MIRROR,
+      "tab.search", DialogIcon.SEARCH,
+      "tab.servers", DialogIcon.SERVER,
+      "tab.shares", DialogIcon.SHARE,
+      "tab.console", DialogIcon.TERMINAL,
+      "tab.statistics", DialogIcon.BARS,
+      "tab.friends", DialogIcon.USERS,
+      "tab.rooms", DialogIcon.CHAT,
+      "tab.webbrowser", DialogIcon.GLOBE
+   );
+
    private final ImageRegistry registry;
    private final RGB neutral;
 
@@ -57,24 +70,17 @@ final class InterfaceIcons {
       icons.putFileTypes();
    }
 
-   private void putTabs() {
-      this.putTab("statistics", DialogIcon.BARS);
-      this.putTab("console", DialogIcon.TERMINAL);
-      this.putTab("transfers", DialogIcon.MIRROR);
-      this.putTab("search", DialogIcon.SEARCH);
-      this.putTab("servers", DialogIcon.SERVER);
-      this.putTab("friends", DialogIcon.USERS);
-      this.putTab("shares", DialogIcon.SHARE);
-      this.putTab("rooms", DialogIcon.CHAT);
-      this.putTab("webbrowser", DialogIcon.GLOBE);
+   static DialogIcon getTabIcon(String tabId) {
+      return TAB_ICONS.get(tabId);
    }
 
-   private void putTab(String name, DialogIcon icon) {
-      String key = "tab." + name;
-      this.put(key + ".button", new LineIcon(TAB_SIZE).draw(icon, this.neutral, TAB_LINE_WIDTH));
-      this.put(key + ".buttonActive", new LineIcon(TAB_SIZE).draw(icon, GREEN, TAB_LINE_WIDTH));
-      this.put(key + ".buttonSmall", icon, this.neutral);
-      this.put(key + ".buttonSmallActive", icon, GREEN);
+   private void putTabs() {
+      TAB_ICONS.forEach((tabId, icon) -> {
+         this.put(tabId + ".button", new LineIcon(TAB_SIZE).draw(icon, this.neutral, TAB_LINE_WIDTH));
+         this.put(tabId + ".buttonActive", new LineIcon(TAB_SIZE).draw(icon, GREEN, TAB_LINE_WIDTH));
+         this.put(tabId + ".buttonSmall", icon, this.neutral);
+         this.put(tabId + ".buttonSmallActive", icon, GREEN);
+      });
    }
 
    private void putActions() {

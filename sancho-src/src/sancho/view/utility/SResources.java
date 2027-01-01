@@ -249,15 +249,10 @@ public class SResources {
 
    private static void createImageRegistry() {
       ImageRegistry registry = getImageRegistry();
-      registry.put("splashScreen", createRawImage("splash.png"));
-      registry.put("splashHighlight", createRawImage("splash-hl.png"));
-      registry.put("about", createRawImage("about.png"));
       registry.put("ProgramIcon", createRawImage("icon.png"));
       registry.put("ProgramIcon-12", createRawImage("icon-12.png"));
       registry.put("ProgramIcon-128", createRawImage("icon-128.png"));
-      registry.put("tray-16", createRawImage("tray-16.png"));
       registry.put("tray-22", createRawImage("tray-22.png"));
-      registry.put("tray-icon", createRawImage("sancho.ico"));
       InterfaceIcons.register(registry);
       createNetworksIcons(registry);
       createLogoIcons(registry);
@@ -284,17 +279,14 @@ public class SResources {
          "bitspirit",
          "bittornado",
          "bittyrant",
-         "bitzi",
          "blizzard",
          "btuga",
          "cdonkey",
          "deluge",
          "edonkey",
-         "emugle",
          "emule",
          "etomi",
          "exeem",
-         "filehash",
          "flashget",
          "foxtorrent",
          "g3",
@@ -303,7 +295,6 @@ public class SResources {
          "hybrid",
          "hydranode",
          "imesh",
-         "jigle",
          "kazaa",
          "ktorrent",
          "libtorrent",
@@ -318,7 +309,6 @@ public class SResources {
          "osprey",
          "pando",
          "qbittorrent",
-         "razorback2",
          "retriever",
          "rufus",
          "shareaza",

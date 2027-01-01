@@ -10,6 +10,7 @@ import org.eclipse.jface.action.Separator;
 import org.eclipse.jface.viewers.ICustomViewer;
 import org.eclipse.jface.viewers.SelectionChangedEvent;
 import org.eclipse.jface.window.Window;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.events.DisposeEvent;
 import org.eclipse.swt.events.DisposeListener;
@@ -414,13 +415,13 @@ public class ResultTableMenuListener extends GTableMenuListener {
                   downloadSingleFile(result);
                }
             });
-            this.toolBar = new ToolBar(toolBarComposite, 8388608);
+            this.toolBar = new ToolBar(toolBarComposite, SWT.FLAT | SWT.RIGHT);
             this.setColors(this.toolBar);
             this.toolBar.setLayoutData(new GridData(128));
             if (VersionInfo.useWebServices()) {
-               this.addToolItem("bitzi", "mi.web.bitzi", 1);
-               this.addToolItem("edonkey", "mi.web.filedonkey", 2);
-               this.addToolItem("razorback2", "mi.web.razorback2", 5);
+               this.addWebService("mi.web.bitzi", 1);
+               this.addWebService("mi.web.filehash", 2);
+               this.addWebService("mi.web.razorback2", 5);
             }
          }
 
@@ -441,10 +442,10 @@ public class ResultTableMenuListener extends GTableMenuListener {
          control.setForeground(control.getDisplay().getSystemColor(28));
       }
 
-      public void addToolItem(String imageName, String tooltipKey, final int serviceId) {
+      private void addWebService(String textKey, int serviceId) {
          ToolItem toolItem = new ToolItem(this.toolBar, 0);
-         toolItem.setImage(SResources.getImage(imageName));
-         toolItem.setToolTipText(SResources.getString(tooltipKey));
+         toolItem.setImage(SResources.getImage("web-link"));
+         toolItem.setText(SResources.getString(textKey));
          toolItem.addSelectionListener(new SelectionAdapter() {
             public void widgetSelected(SelectionEvent arg0) {
                WebServicesAction.launch(serviceId, md4, ed2k, fileSize);
@@ -543,13 +544,13 @@ public class ResultTableMenuListener extends GTableMenuListener {
                               tipWidget = null;
                            } else {
                               tipLabelImage.setImage(result.getFileTypeImage());
-                              tipLabelTitle.setText(result.getName());
+                              tipLabelTitle.setText(result.getName().replace("&", "&&"));
                               md4 = "";
                               ed2k = "";
                               md4 = result.getMD4().toUpperCase();
                               ed2k = result.getED2K();
                               fileSize = result.getSize();
-                              tipLabelText.setText(result.getToolTipContent());
+                              tipLabelText.setText(result.getToolTipContent().replace("&", "&&"));
                               namesList.removeAll();
                               namesList.pack();
                               GridData gridData = new GridData();

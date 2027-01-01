@@ -23,29 +23,25 @@ public class WebServicesAction extends Action {
       this.md4 = md4;
       this.ed2k = ed2k;
       this.size = size;
+      this.setImageDescriptor(SResources.getImageDescriptor("web-link"));
       switch (type) {
          case 1:
             this.setText(SResources.getString("mi.web.bitzi"));
-            this.setImageDescriptor(SResources.getImageDescriptor("bitzi"));
             break;
          case 2:
             this.setText(SResources.getString("mi.web.filehash"));
-            this.setImageDescriptor(SResources.getImageDescriptor("filehash"));
             break;
          case 3:
          case 4:
          default:
             int serviceNumber = Math.abs(type);
             this.setText(PreferenceLoader.loadString("webServiceName" + serviceNumber));
-            this.setImageDescriptor(SResources.getImageDescriptor("web-link"));
             break;
          case 5:
             this.setText(SResources.getString("mi.web.razorback2"));
-            this.setImageDescriptor(SResources.getImageDescriptor("razorback2"));
             break;
          case 6:
             this.setText(SResources.getString("mi.web.emugle"));
-            this.setImageDescriptor(SResources.getImageDescriptor("emugle"));
       }
    }
 
