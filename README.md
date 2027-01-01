@@ -10,8 +10,8 @@
 **Sancho** is a Java/SWT desktop GUI for the **MLDonkey** peer-to-peer client
 (eDonkey2000, Kademlia, BitTorrent and more), originally developed by
 Rutger M. Ovidius in the mid-2000s. It monitors and controls an MLDonkey core:
-transfers, search, servers, friends, shares, the users of the core and a built-in
-web browser.
+transfers, search, servers, friends, shares, the users and the status of the core,
+and a built-in web browser.
 
 **📖 Documentation: <https://vsc55.github.io/sancho-p2p/>**
 
@@ -21,6 +21,20 @@ This repository (`sancho-p2p`) **revives** it — the source has been recovered 
 ported to build and run on a **current JDK (17+)** against modern SWT/JFace, with
 reproducible Maven builds, native packages for **Windows and Linux**, and
 automated releases.
+
+## ✨ Features
+
+- **Downloads and shared files** with their details: who sends you each download and who takes
+  each shared file, the chunks, the names, the comments and the hashes.
+- **Search** in all the networks of the core, and links and `.torrent` files that go straight to it.
+- **Status of the core:** version, speeds, networks, disks, ports and the last notices.
+- **Users and groups** of the core. Each user sees what the core lets them use.
+- **Remote cores**, also through an SSH tunnel, with a password or a private key.
+- **Settings kept safe:** saved passwords are encrypted, and there are copies when the version
+  changes and scheduled ones.
+- **15 languages.** It works with cores that speak GUI protocol 16 or newer.
+
+What each part does is in the [user guide](docs/README.md).
 
 ## ⚙️ Status
 
@@ -73,8 +87,9 @@ Sancho used a `0.9.4-NN` snapshot scheme, now plain-incrementing (`0.9.5`, `0.9.
 - `docs/` — user guide and technical documentation; `mkdocs.yml` turns it into the website
 - `pom.xml` — Maven build
 - `local-repo/` — signature-stripped JFace (see dependencies)
-- `tools/` — `build-app.ps1` (native packages), `unsign-libs.ps1` and `docs/` (website)
-- `packaging/` — per-OS app icons (windows/linux/macos)
+- `tools/` — `build-app.ps1` (native packages), `wix-multilang.ps1` (languages of the `.msi`),
+  `unsign-libs.ps1`, `linux-test/` (tests of the Linux packages) and `docs/` (website)
+- `packaging/` — app icons and what each package needs (Windows installer, Debian control files)
 - `.github/workflows/` — build, release and website automation
 - `appimage/` — AppDir used to build the legacy Linux AppImage
 - `CHANGELOG.md`, `ToDo.md`, `LICENSE`
@@ -138,7 +153,7 @@ The steps are in the [guide](docs/guide/links.md). Silent-install options and th
 ## 🖥 Running
 
 - **Windows:** `sancho.exe` (from a Release or `tools/build-app.ps1`), or
-  `java -jar target/sancho-<version>.jar`.
+  `java -jar target/sancho-<version>-all.jar`.
 - **Linux / macOS:** `mvn clean package` picks your platform's SWT automatically;
   run with `mvn exec:java` or `java -cp target/classes:<deps> sancho.core.Sancho`.
 
@@ -153,7 +168,7 @@ but preserved via the Internet Archive:
 <https://web.archive.org/web/20190304231314/http://sancho.awardspace.com/>
 
 Bundled/used third-party components remain under their own licenses: Eclipse
-SWT/JFace (EPL/CPL), GNU Trove (LGPL) and JSch (BSD-style). See
+SWT/JFace (EPL/CPL), GNU Trove (LGPL), JSch (BSD-style) and JNA (Apache 2.0 / LGPL). See
 [LICENSE](LICENSE) and [sancho-src/CPL.txt](sancho-src/CPL.txt).
 The upstream project's original changelog (2004–2006) is preserved at
 [`appimage/usr/bin/distrib/ChangeLog`](appimage/usr/bin/distrib/ChangeLog).
