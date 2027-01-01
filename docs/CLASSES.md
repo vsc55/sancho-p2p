@@ -299,7 +299,7 @@ classDiagram
 **Protocol-version factories** (never `new` at call sites):
 
 - `CollectionFactory` — picks the entity subclass by `protocolVersion` (`getFile()` → `File41/…/File18/
-  File`, etc.) and is a **singleton** that also owns/caches every collection.
+  File`, etc.) and also owns/caches every collection. `MLDonkeyCore` makes one for each connection.
 - `UtilityFactory` — picks protocol variants of wire helpers (`Addr38/34/Addr`, `Kind39/Kind`,
   `HostState21/HostState`).
 
@@ -393,7 +393,7 @@ All extend `AbstractEnum` (`int value` bit-flag + localized `name`; `getIntValue
 ```mermaid
 flowchart TB
     K(["MLDonkey core"]) -->|opcodes| PM["MLDonkeyCore.processMessage"]
-    CFAC["CollectionFactory (singleton, per-version)"]
+    CFAC["CollectionFactory (one per connection, per-version)"]
     PM --> CFAC
 
     CFAC --> FC["FileCollection (id to File)"]

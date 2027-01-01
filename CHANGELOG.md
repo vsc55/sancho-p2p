@@ -159,6 +159,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Ed25519 keys in the SSH tunnel.** The installers and the self-contained jar could not use them, neither yours nor the
   one of the server.
 - **Minimum sources in the *Audio* tab of the searches.** The filter did nothing there.
+- **Connecting again.** If you disconnected and connected at once, Sancho could go on with the data of the old connection,
+  and what you did then, such as pausing a download, did not reach the core.
 - **Bar of chunks.** It was blurred with a display scaling over 100 %, and could skip some chunks. With more
   than 200 chunks, the one of the table could show only the first ones, about half of the file in the worst case. The
   one of the details did not change when a chunk was completed until the availability changed too.

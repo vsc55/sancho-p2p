@@ -83,7 +83,7 @@ flowchart TB
 | Pattern | Where | Note |
 |---|---|---|
 | **Observer** (custom) | `MyObservable`/`MyObserver`; collections, entities and `ObjectMap` are observable; `MainWindow` observes `CoreFactory` (`MainWindow.java`); every content provider observes its `ObjectMap` | `update(MyObservable, Object arg, int flags)` — the `int flags` carries the change code (e.g. `Client.CONNECTED`, `File.CHANGED_*`, `ObjectMap.ADDED/UPDATED/REMOVED`) |
-| **Factory** | `CoreFactory`/`SSHCoreFactory` (create the `ICore`); `CollectionFactory`/`UtilityFactory` (protocol-version variants); `WidgetFactory` (SWT widgets); `SResources` (string/image registry) | `CollectionFactory` is a **mutable singleton** (limitation: prevents concurrent cores) |
+| **Factory** | `CoreFactory`/`SSHCoreFactory` (create the `ICore`); `CollectionFactory`/`UtilityFactory` (protocol-version variants); `WidgetFactory` (SWT widgets); `SResources` (string/image registry) | Each connection has its own `CollectionFactory`: the reader thread of the last one can end when the next one has started |
 | **Template method** | `GView.createContents()` fixes the wiring sequence; `AbstractTab.createContents()`; `ViewFrame`/`ViewListener` | Subclasses fill in `createColumns`, `getContentProvider`, `_compare`, `getColumnText`… |
 | **Provider (JFace MVC)** | `GTableContentProvider`/`GTableLabelProvider`/`GSorter`/`GTableMenuListener` and their 17–21 concretions | The model (`ObjectMap` collection) feeds the virtual viewer |
 | **Adapter** | `MLDonkeyPreferenceStore` adapts the core's `OptionCollection` to JFace's `IPreferenceStore` | Editing a "core" page mutates the core, not the local file |
