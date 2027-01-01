@@ -27,7 +27,6 @@ public class SResources {
    private static ImageRegistry imageRegistry;
    private static Locale locale;
    private static Hashtable stringRegistry;
-   private static Hashtable ext2NameRegistry;
    private static final String miscDirectory = "m/";
    private static final String flagDirectory = "f/";
    public static final Class imagesClass = SResources.class$sancho$view$MainWindow == null
@@ -51,15 +50,6 @@ public class SResources {
    public static final String S_0 = "0";
    public static final String S_00 = "00";
    public static final String S_PNG = ".png";
-   public static final String S_FTICON_UNKNOWN = "ft_unknown";
-   public static final String S_FTICON_PDF = "ft_pdf";
-   public static final String S_FTICON_INFO = "ft_info";
-   public static final String S_FTICON_ARCHIVE = "ft_archive";
-   public static final String S_FTICON_VIDEO = "ft_video";
-   public static final String S_FTICON_DOCUMENT = "ft_document";
-   public static final String S_FTICON_IMAGE = "ft_image";
-   public static final String S_FTICON_SOUND = "ft_sound";
-   public static final String S_FTICON_APPLICATION = "ft_application";
    private static final HashMap ppHashMap = new HashMap();
    // $VF: synthetic field
    static Class class$sancho$view$MainWindow;
@@ -113,101 +103,29 @@ public class SResources {
       }
    }
 
-   public static String getDefaultIconString(String extension) {
-      if (extension.equals("pdf")) {
-         return "ft_pdf";
-      } else if (extension.equals("nfo")) {
-         return "ft_info";
-      } else {
-         EnumExtension extType = EnumExtension.GET_EXT(extension);
-         if (extType == EnumExtension.ARCHIVE) {
-            return "ft_archive";
-         } else if (extType == EnumExtension.VIDEO) {
-            return "ft_video";
-         } else if (extType == EnumExtension.DOCUMENT) {
-            return "ft_document";
-         } else if (extType == EnumExtension.IMAGE) {
-            return "ft_image";
-         } else if (extType == EnumExtension.AUDIO) {
-            return "ft_sound";
-         } else {
-            return extType == EnumExtension.PROGRAM ? "ft_application" : "ft_unknown";
-         }
+   // The icon is the one of the type of file, never the one of the program of Windows, which only comes in one size.
+   private static String getFileTypeKey(String extension) {
+      extension = extension.toLowerCase(Locale.ROOT);
+
+      switch (extension) {
+         case "pdf":
+            return "ft_pdf";
+         case "nfo":
+            return "ft_info";
+         case "torrent":
+            return "ft_torrent";
+         default:
+            EnumExtension type = EnumExtension.GET_EXT(extension);
+            return (type == null ? EnumExtension.UNKNOWN : type).getIconKey();
       }
    }
 
-   public static synchronized Image getFileTypeImage(String extension) {
-      extension = extension.toLowerCase();
-      String programName = getProgramName(extension);
-      if (programName == null) {
-         programName = updateExt2NameRegistry(extension);
-      }
-
-      if (programName.equals("")) {
-         return getImage(getDefaultIconString(extension));
-      } else {
-         Image image = getImage(programName);
-         return image == null ? getImage(getDefaultIconString(extension)) : image;
-      }
+   public static Image getFileTypeImage(String extension) {
+      return getImage(getFileTypeKey(extension));
    }
 
-   public static synchronized ImageDescriptor getFileTypeImageDescriptor(String extension) {
-      extension = extension.toLowerCase();
-      String programName = getProgramName(extension);
-      if (programName == null) {
-         programName = updateExt2NameRegistry(extension);
-      }
-
-      if (programName.equals("")) {
-         return getImageDescriptor(getDefaultIconString(extension));
-      } else {
-         ImageDescriptor descriptor = getImageDescriptor(programName);
-         return descriptor == null ? getImageDescriptor(getDefaultIconString(extension)) : descriptor;
-      }
-   }
-
-   public static String getProgramName(String extension) {
-      if (ext2NameRegistry == null) {
-         ext2NameRegistry = new Hashtable();
-      }
-
-      return (String)ext2NameRegistry.get(extension.toLowerCase());
-   }
-
-   public static void putProgramName(String extension, String name) {
-      if (ext2NameRegistry == null) {
-         ext2NameRegistry = new Hashtable();
-      }
-
-      ext2NameRegistry.put(extension.toLowerCase(), name);
-   }
-
-   public static String updateExt2NameRegistry(String extension) {
-      String programName = null;
-      Program program = null;
-      if (!extension.equals("")) {
-         program = Program.findProgram(extension);
-      }
-
-      if (program != null) {
-         programName = program.getName();
-         if (getImage(programName) == null) {
-            ImageData imageData = program.getImageData();
-            if (imageData != null) {
-               if (imageData.height != 16 && imageData.width != 16) {
-                  imageData = imageData.scaledTo(16, 16);
-               }
-
-               ResourcesImageDescriptor descriptor = new ResourcesImageDescriptor(programName, new Image(null, imageData));
-               putImage(programName, descriptor);
-            }
-         }
-      } else {
-         programName = "";
-      }
-
-      putProgramName(extension, programName);
-      return programName;
+   public static ImageDescriptor getFileTypeImageDescriptor(String extension) {
+      return getImageDescriptor(getFileTypeKey(extension));
    }
 
    public static synchronized Image getImage(String name) {

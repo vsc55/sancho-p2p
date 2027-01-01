@@ -66,6 +66,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   windows, and they are sharp with any display scaling. Green is for what adds or is right, red for what deletes or is
   wrong, and amber for what waits. The active tab is green. Each network has its icon and color, and the mark for a
   network without servers, or with few, is still there. The country flags and the logos of other programs are the same.
+- **Icons of the files.** Each type of file has its own icon: video, sound, picture, document, archive, disc image,
+  program or torrent. Before, it was the one of the program of Windows that opens it, which was blurred with a display
+  scaling over 100 %. Many current formats are now recognised, such as `webm`, `opus`, `docx`, `epub`, `xz`, `webp` or
+  `deb`, also in the filter of the downloads by type.
 - **New start window and *About*.** They keep the logo and the lettering of Sancho, now on white and sharp with any
   display scaling. The start window has the icons of the tabs, which turn green as each one is ready.
 - **Web sites in the information of a search result.** The buttons have the name of each site. The second one said
