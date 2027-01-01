@@ -60,8 +60,9 @@ public class ToolButton {
    }
 
    public void resetImage() {
-      this.setHotImage(this.useSmallButtons ? this.smallActiveImage : this.bigActiveImage);
-      this.setImage(this.useSmallButtons ? this.smallInactiveImage : this.bigInactiveImage);
+      Image activeImage = this.useSmallButtons ? this.smallActiveImage : this.bigActiveImage;
+      this.setHotImage(activeImage);
+      this.setImage(this.active ? activeImage : this.useSmallButtons ? this.smallInactiveImage : this.bigInactiveImage);
    }
 
    public void resetItem(ToolBar toolBar) {
@@ -71,12 +72,12 @@ public class ToolButton {
       this.setToolTipText(this.toolTipText);
       this.setActive(this.active);
       this.addSelectionListener(this.listener);
-      this.resetImage();
    }
 
    public void setActive(boolean active) {
       this.toolItem.setSelection(active);
       this.active = active;
+      this.resetImage();
    }
 
    public void setBigActiveImage(Image image) {

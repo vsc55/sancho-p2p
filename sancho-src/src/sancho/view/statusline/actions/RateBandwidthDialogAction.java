@@ -10,7 +10,7 @@ public class RateBandwidthDialogAction extends Action {
 
    public RateBandwidthDialogAction(Shell shell) {
       super(SResources.getString("l.bandwidthSettings"));
-      this.setImageDescriptor(SResources.getImageDescriptor("down_arrow_green"));
+      this.setImageDescriptor(SResources.getImageDescriptor("speed"));
       this.shell = shell;
    }
 

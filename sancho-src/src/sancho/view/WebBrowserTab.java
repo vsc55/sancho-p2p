@@ -697,7 +697,7 @@ public class WebBrowserTab extends AbstractTab {
          }
 
          this.setText(WebBrowserTab.this.formatTitle(title));
-         this.setImageDescriptor(SResources.getImageDescriptor("web-link-m"));
+         this.setImageDescriptor(SResources.getImageDescriptor("bookmark"));
       }
 
       public void run() {
@@ -713,7 +713,7 @@ public class WebBrowserTab extends AbstractTab {
 
       public ADRBookmark(String name, String url) {
          this.setText(WebBrowserTab.this.formatTitle(name));
-         this.setImageDescriptor(SResources.getImageDescriptor("web-link-o"));
+         this.setImageDescriptor(SResources.getImageDescriptor("bookmark"));
          this.URL = url;
       }
 

@@ -20,7 +20,7 @@ public class TransferAction extends Action {
 
    public TransferAction(Shell shell, IPreview[] previews, int[] subFiles) {
       super(SResources.getString("td.menuText"));
-      this.setImageDescriptor(SResources.getImageDescriptor("down_arrow_green"));
+      this.setImageDescriptor(SResources.getImageDescriptor("download"));
       this.shell = shell;
       this.iPreviewArray = previews;
       this.subFiles = subFiles;

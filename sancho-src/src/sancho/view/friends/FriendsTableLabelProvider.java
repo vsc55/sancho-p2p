@@ -22,7 +22,7 @@ public class FriendsTableLabelProvider extends GTableLabelProvider {
       switch (this.cViewer.getColumnIDs()[columnIndex]) {
          case 0:
             if (client.isConnected()) {
-               return SResources.getImage(client.hasFiles() ? "FriendsButtonSmallPlus" : "tab.friends.buttonSmall");
+               return SResources.getImage(client.hasFiles() ? "FriendsButtonSmallPlus" : "FriendsButtonSmall");
             }
 
             return SResources.getImage(client.hasFiles() ? "FriendsButtonSmallBWPlus" : "FriendsButtonSmallBW");

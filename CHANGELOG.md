@@ -62,9 +62,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   have a header that says what the window is for, and the button says what it does (*Add*, *Save*,
   *Delete*...) instead of *Ok*. In most of them, *Save* is only enabled when something changes. In the windows
   that delete something, the Enter key cancels.
-- **Icons of the networks.** They have the same style as the ones of the windows, each with its color, in the tables, the
-  statistics and the status bar. The mark for a network without servers, or with few, is still there. They are sharp
-  with any display scaling.
+- **New icons.** The menus, the tool bars, the tabs, the tables and the status bar have the same style of icons as the
+  windows, and they are sharp with any display scaling. Green is for what adds or is right, red for what deletes or is
+  wrong, and amber for what waits. The active tab is green. Each network has its icon and color, and the mark for a
+  network without servers, or with few, is still there. The country flags and the logos of other programs are the same.
 - **Questions and notices.** They have the same look, and their buttons say what they do instead of *Yes* and *No*.
   To cancel several downloads, the question has the list of them. The one to kill the core says what happens.
 - **When Sancho cannot connect.** The notice says why, with the address, and has *Try again*, *Change connection...*

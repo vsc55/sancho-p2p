@@ -289,7 +289,7 @@ public class Console {
             MainWindow.copyToClipboard(infoDisplay.getSelectionText());
          }
       });
-      this.addMenuItem(menu, "mi.selectAll", "plus", new SelectionAdapter() {
+      this.addMenuItem(menu, "mi.selectAll", "select-all", new SelectionAdapter() {
          public void widgetSelected(SelectionEvent event) {
             infoDisplay.selectAll();
          }
@@ -299,7 +299,7 @@ public class Console {
             infoDisplay.replaceTextRange(0, infoDisplay.getText().length(), "");
          }
       });
-      this.addMenuItem(menu, "l.find", "refine", new SelectionAdapter() {
+      this.addMenuItem(menu, "l.find", "search_small", new SelectionAdapter() {
          public void widgetSelected(SelectionEvent event) {
             new FindDialog().open();
          }

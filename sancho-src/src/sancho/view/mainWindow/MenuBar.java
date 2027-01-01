@@ -129,7 +129,7 @@ public class MenuBar implements Runnable {
             }
 
             if (Sancho.getCoreFactory().isConnected()) {
-               MenuBar.this.createMenuItem(fileMenu, "&" + SResources.getString("menu.file.inputLink"), "tab.transfers.buttonSmall", new Listener() {
+               MenuBar.this.createMenuItem(fileMenu, "&" + SResources.getString("menu.file.inputLink"), "link", new Listener() {
                   public void handleEvent(Event event) {
                      String link = new TextDialog(
                            MenuBar.this.mainWindow.getShell(),
@@ -147,7 +147,7 @@ public class MenuBar implements Runnable {
                   }
                });
                MenuBar.this.createMenuItem(
-                  fileMenu, "&" + SResources.getString("menu.file.loadTorrents") + "\tCTRL+T", "tab.transfers.buttonSmall", new Listener() {
+                  fileMenu, "&" + SResources.getString("menu.file.loadTorrents") + "\tCTRL+T", "torrent", new Listener() {
                      public void handleEvent(Event event) {
                         MenuBar.this.mainWindow.sendTorrentsFromHD();
                      }
@@ -265,7 +265,7 @@ public class MenuBar implements Runnable {
       this.menuItem.setText("&" + SResources.getString("menu.tools"));
       this.subMenu = new Menu(this.shell, 4);
       this.menuItem.setMenu(this.subMenu);
-      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.tools.downloadHistory"), "tab.transfers.buttonSmall", new Listener() {
+      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.tools.downloadHistory"), "history", new Listener() {
          public void handleEvent(Event event) {
             File logFile = new File(VersionInfo.getDownloadLogFile());
             if (!logFile.exists()) {
@@ -277,12 +277,12 @@ public class MenuBar implements Runnable {
             }
          }
       });
-      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.tools.debug"), "info", new Listener() {
+      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.tools.debug"), "bug", new Listener() {
          public void handleEvent(Event event) {
             new DebugDialog(MenuBar.this.shell).open();
          }
       });
-      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.tools.coreVerbosity"), "info", new Listener() {
+      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.tools.coreVerbosity"), "tab.console.buttonSmall", new Listener() {
          public void handleEvent(Event event) {
             if (Sancho.hasCollectionFactory()) {
                new CoreVerbosityDialog(MenuBar.this.shell).open();
@@ -363,7 +363,7 @@ public class MenuBar implements Runnable {
             new VersionChecker(MenuBar.this.shell, MenuBar.this.mainWindow.getStatusline(), 0, true);
          }
       });
-      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.help.about"), "commit_question", new Listener() {
+      this.createMenuItem(this.subMenu, "&" + SResources.getString("menu.help.about"), "help", new Listener() {
          public void handleEvent(Event event) {
             new AboutDialog(MenuBar.this.shell).open();
          }

@@ -202,7 +202,7 @@ public class ResultTableMenuListener extends GTableMenuListener {
    private class DownloadAction extends Action {
       public DownloadAction() {
          super(SResources.getString("s.r.download"));
-         this.setImageDescriptor(SResources.getImageDescriptor("down_arrow_green"));
+         this.setImageDescriptor(SResources.getImageDescriptor("download"));
       }
 
       public void run() {
@@ -407,7 +407,7 @@ public class ResultTableMenuListener extends GTableMenuListener {
             gridData.heightHint = 1;
             spacerComposite.setLayoutData(gridData);
             ToolItem downloadToolItem = new ToolItem(downloadToolBar, 0);
-            downloadToolItem.setImage(SResources.getImage("down_arrow_green"));
+            downloadToolItem.setImage(SResources.getImage("download"));
             downloadToolItem.setToolTipText(SResources.getString("s.download"));
             downloadToolItem.addSelectionListener(new SelectionAdapter() {
                public void widgetSelected(SelectionEvent event) {
