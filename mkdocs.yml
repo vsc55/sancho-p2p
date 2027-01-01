@@ -55,6 +55,7 @@ nav:
       - Architecture: ARCHITECTURE.md
       - Classes: CLASSES.md
       - Protocol and API: API.md
+      - GUI protocol reference: PROTOCOL.md
       - Development: DEVELOPMENT.md
   - Changes:
       - Changelog: changelog.md

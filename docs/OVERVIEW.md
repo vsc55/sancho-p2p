@@ -12,6 +12,7 @@ To install and use Sancho, see the [guide](README.md). The technical documentati
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Package structure, modules, design patterns, general and execution flow, improvement areas |
 | [CLASSES.md](CLASSES.md) | Components by package and class, and the data model (entities, collections, wire DTOs, enumerations) |
 | [API.md](API.md) | MLDonkey protocol (opcodes), command-line arguments and outbound HTTP calls. **There is no REST API** |
+| [PROTOCOL.md](PROTOCOL.md) | Every message of the MLDonkey GUI protocol, with its fields in order |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Configuration, dependencies and how to build, run, test and extend |
 | [HISTORY.md](HISTORY.md) | Version lineage and decompilation provenance |
 

@@ -90,6 +90,7 @@ Read it on the **[website](https://vsc55.github.io/sancho-p2p/)**, which has a s
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Package structure, design patterns, general & execution flow, improvement areas |
 | [docs/CLASSES.md](docs/CLASSES.md) | Components by package/class and the data model |
 | [docs/API.md](docs/API.md) | MLDonkey protocol (opcodes), command-line arguments (no REST API) |
+| [docs/PROTOCOL.md](docs/PROTOCOL.md) | Every message of the MLDonkey GUI protocol, with its fields in order |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Configuration, dependencies, and how to build/run/test/extend |
 | [docs/HISTORY.md](docs/HISTORY.md) | Version lineage and decompilation provenance |
 

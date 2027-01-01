@@ -14,8 +14,8 @@ service: it exposes no ports or routes. Its "interfaces" are:
 3. Two **outbound HTTP calls** to GitHub (update check).
 4. The **Windows registry import** (associations), explained in the [guide](guide/links.md).
 
-- _Not deducible from code:_ no formal MLDonkey protocol spec lives in this tree; each opcode's layout
-  is only inferable from the **order of `read*`/`send` calls**.
+- There is no official specification of the MLDonkey protocol. In the code, the layout of each message is only the
+  **order of the `read*`/`send` calls**; the [GUI protocol reference](PROTOCOL.md) writes it down.
 
 ---
 
@@ -70,48 +70,8 @@ directions). **Caveat:** the `OpCodes` constants are essentially unused; the act
 (`processMessage`) and the `send`s use **numeric literals**, a maintenance risk (see
 [ARCHITECTURE §2.7](ARCHITECTURE.md#27-improvement-areas)).
 
-#### Incoming (core → GUI, `R_*`)
-
-| Opcode | Constant | Effect (collection / action) |
-|---:|---|---|
-| 0 | `R_CORE_PROTOCOL` | `readCoreProtocol`: negotiate protocol, build `CollectionFactory`, send password/version, start `Timer` |
-| 1 | `R_OPTIONS_INFO` | options + `notifyInitialized` |
-| 4 / 5 / 6 | `R_RESULT_INFO` / `R_SEARCH_RESULT` | `ResultCollection` |
-| 15 / 16 / 18 | `R_CLIENT_INFO` | `ClientCollection` |
-| 19 | `R_CONSOLE` | console |
-| 20 / 59 | `R_NETWORK_INFO` / `R_STATS` | `NetworkCollection` / network stats |
-| 21 | — | users |
-| 23 / 24 / 31 / 32 | `R_ROOM_INFO` … | rooms |
-| 26 / 13 | `R_SERVER_INFO` | `ServerCollection` |
-| 27 | — | `ClientMessage` (private message; notified directly) |
-| 34 / 35 / 48 | `R_SHARED_FILE_INFO` | `SharedFileCollection` |
-| 46 | `R_FILE_DOWNLOAD_UPDATE` | `FileCollection.update` |
-| 47 | `R_BAD_PASSWORD` | login rejected / disconnect. Since protocol 42 it carries an `int32` (see §4.2.4) |
-| 49 | — | client statistics (bandwidth) |
-| 51 | `R_CLEAN_TABLES` | prune clients/servers/files |
-| 52 / 53 | — / `R_DOWNLOADING_LIST` | file add / full list |
-| 58 | — | MLDonkey version string |
-| 60 | — | `RefusedRequest`: the core refused a request. Since protocol 43 (see §4.2.5) |
-| 61 / 62 | — | `AccountCollection`: users and groups, and the result of a change. Since protocol 44 (see §4.2.6) |
-
-#### Outgoing (GUI → core, `S_*`)
-
-| Opcode | Constant | Use |
-|---:|---|---|
-| 0 | `S_CORE_PROTOCOL` | announce GUI protocol version (44) |
-| 8 | `S_DLLINK` | **download by link** (ed2k/magnet/sig2dat/torrent) |
-| 9 | `S_REMOVE_SERVER` | remove server |
-| 13 | `S_SAVE_FILE_AS` | save as |
-| 14 | `S_ADD_CLIENT_FRIEND` | add friend |
-| 20 | `S_CONNECT_ALL` | connect to all |
-| 23 | `S_SWITCH_DOWNLOAD` | pause/resume |
-| 28 / 29 | `S_SET_OPTION` / `S_CONSOLE_MESSAGE` | option / console command |
-| 34 | `S_GET_FILE_LOCATIONS` | request sources |
-| 42 | `S_SEARCH_QUERY` | run search |
-| 50 / 51 | `S_DOWNLOAD` / `S_SET_FILE_PRIO` | download / priority |
-| 52 | `S_PASSWORD` | login `{password, username}` |
-| 64 / 65 | `S_INTERESTED_IN_SOURCES` / `S_GET_VERSION` | handshake |
-| 69–78 | — | manage users and groups. Since protocol 44 (see §4.2.6) |
+The messages of both directions, with their fields in order and the version that added each one, are in the
+[GUI protocol reference](PROTOCOL.md).
 
 Examples of sends from entities (with **literals**): `File.saveFileAs` → `send((short)13,…)`
 (`File.java`); `Server.setState` maps to 22/9/21 (`Server.java`); `FileCollection.dllink` →

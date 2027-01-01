@@ -418,7 +418,7 @@ flowchart TB
 
 Opcode routing: op 46/52/53 → `FileCollection`; 15/16/18 → `ClientCollection`; 13/26 →
 `ServerCollection`; 4/5/6 → `ResultCollection`; 23/24/31/32 → `RoomCollection`; 21 → `UserCollection`;
-34/35/48 → `SharedFileCollection`; 20/59 → `NetworkCollection`. See [API §4.2.3](API.md#423-opcodes).
+34/35/48 → `SharedFileCollection`; 20/59 → `NetworkCollection`. See the [GUI protocol reference](PROTOCOL.md).
 
 **Observation flow:** the core writes fields → `object.setChanged()/notifyObservers(arg, flags)` and/or
 `collection.setChanged()+addToUpdated` → throttled `sendUpdate()` → incremental JFace table refresh
