@@ -80,7 +80,10 @@ jobs:
         include:
           - os: windows-latest
           - os: ubuntu-latest
-          - os: macos-latest
+          # No macOS package for now: GitHub does not assign a macOS runner to the job, which
+          # waits in the queue until it is cancelled and leaves the whole run as failed.
+          # Uncomment to build it again; the steps below still support it.
+          # - os: macos-latest
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout

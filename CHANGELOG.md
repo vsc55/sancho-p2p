@@ -162,6 +162,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 - **Options that did nothing.** The folder of the Internet Explorer favorites never had an effect. The program of
   the web browser is now only shown on Linux, because Windows and macOS always use the one of the system.
+- **The macOS package, for now.** GitHub does not assign a machine to build it, so the releases since 0.9.14 do not have it.
+  It is no longer tried. The last release with the package is 0.9.13.
 
 - **No old pages in the web browser.** The buttons 1 to 4 of the *WebBrowser* tab went to four torrent sites of the time of
   the first Sancho. They closed years ago, and one of the addresses was taken by others. The buttons are now empty: write

@@ -19,15 +19,15 @@ web browser.
 
 This repository (`sancho-p2p`) **revives** it — the source has been recovered and
 ported to build and run on a **current JDK (17+)** against modern SWT/JFace, with
-reproducible Maven builds, native packages for **Windows, Linux and macOS**, and
+reproducible Maven builds, native packages for **Windows and Linux**, and
 automated releases.
 
 ## ⚙️ Status
 
 - ✅ Builds and runs on **JDK 17+** against **SWT 3.124 / JFace 3.31**; CI builds on
-  **Linux, Windows and macOS**.
+  **Linux and Windows**.
 - ✅ Every tag publishes native packages via `jpackage` — Windows `.msi` + portable `.zip`,
-  Linux `.deb` + `.rpm`, macOS `.dmg` (plus a plain jar) — with **VS Code** F5 run
+  Linux `.deb` + `.rpm` (plus a plain jar) — with **VS Code** F5 run
   config and a reproducible **Maven** build.
 - 📄 Changes are tracked in **[CHANGELOG.md](CHANGELOG.md)**; downloads are on the
   **[Releases](../../releases)** page.
@@ -45,14 +45,15 @@ Grab the latest build from the **[Releases](../../releases)** page:
 | Windows (portable) | `sancho-<ver>-win64.zip` | Unzip anywhere, run `sancho.exe` (portable, bundled JRE) |
 | Debian / Ubuntu | `sancho-<ver>-linux-x86_64.deb` | `sudo apt install ./sancho-*.deb` |
 | Fedora / RHEL | `sancho-<ver>-linux-x86_64.rpm` | `sudo dnf install ./sancho-*.rpm` |
-| macOS (Apple Silicon) | `sancho-<ver>-macos-arm64.dmg` | Open the `.dmg`, drag **Sancho** to Applications |
+| macOS (Apple Silicon), only up to `0.9.13` | `sancho-<ver>-macos-arm64.dmg` | Open the `.dmg`, drag **Sancho** to Applications |
 | With your own JRE | `sancho-<ver>-<platform>.jar` | `java -jar sancho-<ver>-<platform>.jar` — self-contained, one file (pick your platform) |
 
 The native packages bundle their own Java runtime; the `sancho-<ver>-<platform>.jar`
 is a self-contained uber-jar (all dependencies inside) that needs only an installed
 JRE. The macOS `.dmg` is **unsigned**, so Gatekeeper will warn — right-click →
 **Open** the first time (or `xattr -dr com.apple.quarantine /Applications/sancho.app`).
-Some releases have no macOS package; in that case take it from the latest one that does.
+There is no macOS package for now: the last release that has it is
+[0.9.13](https://github.com/vsc55/sancho-p2p/releases/tag/0.9.13).
 Sancho needs a reachable **MLDonkey core**: see [Connect to a core](docs/guide/connect.md).
 
 ## 🏷 Version history
@@ -97,7 +98,7 @@ Read it on the **[website](https://vsc55.github.io/sancho-p2p/)**, which has a s
 ## 🔧 Building
 
 Requires **JDK 17+** and Maven; the pom auto-selects the SWT fragment for your OS/arch
-(verified in CI on Windows, Linux and macOS). Building the Windows `.msi` installer
+(verified in CI on Windows and Linux). Building the Windows `.msi` installer
 additionally needs **JDK 25** and **WiX 6** — see
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the packaging toolchain.
 

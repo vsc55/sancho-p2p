@@ -214,7 +214,7 @@ java -cp target/sancho-<version>-all.jar tools/MakeIcons.java
 | Workflow | Trigger | Does |
 |---|---|---|
 | `build.yml` | push to `main` (ignores `**.md`, `appimage/**` and the documentation; skips `Release …` commits), PRs, manual | `mvn -B -ntp clean package` on Ubuntu/JDK 25 (regression guard) |
-| `release.yml` | push of tag `v*` or `[0-9]*`; `test*` tag or manual = dry run | Creates the release with `CHANGELOG.md` notes, a Win/Linux/macOS matrix (JDK 25; Windows also installs the WiX 6 dotnet tool) packaging the multilingual MSI + ZIP/DEB/RPM/DMG + uber-jars, a multilingual-MSI check + MSI smoke-test, and uploads 8 assets |
+| `release.yml` | push of tag `v*` or `[0-9]*`; `test*` tag or manual = dry run | Creates the release with `CHANGELOG.md` notes, a Win/Linux matrix (macOS is commented out for now, because GitHub does not assign a runner to it; JDK 25; Windows also installs the WiX 6 dotnet tool) packaging the multilingual MSI + ZIP/DEB/RPM + uber-jars, a multilingual-MSI check + MSI smoke-test, and uploads 6 assets |
 | `docs.yml` | push to `main` or PR that touches `docs/`, `CHANGELOG.md`, `mkdocs.yml` or `tools/docs/`, manual | Builds the documentation site and, from `main`, publishes it on GitHub Pages (see §5.3.7) |
 
 **Dry-running a packaging change:** push a tag starting with `test` (`git tag -f test && git push -f origin test`).

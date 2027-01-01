@@ -9,7 +9,7 @@ Download the file for your system from the
 | Windows, portable | `sancho-<version>-win64.zip` | Unzip it anywhere and run `sancho.exe` |
 | Debian, Ubuntu | `sancho-<version>-linux-x86_64.deb` | `sudo apt install ./sancho-<version>-linux-x86_64.deb` |
 | Fedora, RHEL | `sancho-<version>-linux-x86_64.rpm` | `sudo dnf install ./sancho-<version>-linux-x86_64.rpm` |
-| macOS (Apple Silicon) | `sancho-<version>-macos-arm64.dmg` | Open it and drag **Sancho** to Applications |
+| macOS (Apple Silicon), only up to 0.9.13 | `sancho-<version>-macos-arm64.dmg` | Open it and drag **Sancho** to Applications |
 | Any, with your own Java | `sancho-<version>-<system>.jar` | `java -jar sancho-<version>-<system>.jar` |
 
 Only the `.jar` needs Java installed (version 17 or newer). The other packages include it.
@@ -23,8 +23,9 @@ The packages install Sancho in `/opt/sancho`. Start it with `/opt/sancho/bin/san
 
 ## macOS
 
-- Some releases do not have the macOS package. In that case, take it from the latest
-  [release](https://github.com/vsc55/sancho-p2p/releases) that has it.
+- There is no macOS package for now. The last release that has it is
+  [0.9.13](https://github.com/vsc55/sancho-p2p/releases/tag/0.9.13). To use a newer version, build it
+  on the Mac: see [Development](../DEVELOPMENT.md).
 - The package is not signed, so macOS blocks it the first time. Right-click **Sancho** and choose
   *Open*, or run `xattr -dr com.apple.quarantine /Applications/sancho.app`.
 
