@@ -35,7 +35,8 @@ If *Disk full* stays when there is space, connect again. The core does not say t
 ## "... is complete, but the core cannot save it"
 
 There is no space in the folder of the finished downloads, which can be on another disk. Delete or move files there. The
-download is not lost: it stays in *Transfers* until the core can save it.
+download is not lost: it stays in *Transfers*, and the core tries again every 10 seconds. If its option `auto_commit` is off,
+save it yourself with *Commit selected*, in its menu.
 
 ## "Users and groups" is not in the Tools menu
 

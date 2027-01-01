@@ -186,10 +186,16 @@ lists), `logdirectory ...`, or `shuts down`, which has no second text. With `hdd
 `smtp_server` or `smtp_port`, only the texts of the last row come, so Sancho cannot know that there is space again until
 the next connection.
 
-If a complete download does not fit in any folder of the finished ones, the text is `WARNING: <folder> is full, all incoming
-dirs are full, can not commit download <n>`, at most once in those hours for all the downloads. Nothing says later that it was
-saved, except its state (opcode 52, *shared*). So `ConsoleMessage` only shows it in the status bar (`sl.disk.incoming`) if the
-download is there and is not shared yet.
+If a complete download does not fit in any folder of the finished ones, there are two texts, and `ConsoleMessage` shows any of
+them in the status bar (`sl.disk.incoming`):
+
+| Text | When |
+|---|---|
+| `Failure: could not commit download <n> (<file>): all incoming directories are full` | once, to the users who can see the download |
+| `WARNING: <folder> is full, all incoming dirs are full, can not commit download <n>` | at most once every `hdd_send_warning_interval` hours for all the downloads, and only with `smtp_server` and `smtp_port` |
+
+The core tries again every 10 seconds, or only with opcode 13 if `auto_commit` is off. Nothing says later that it was saved, except
+its state (opcode 52, *shared*), so the texts are not shown if the download is not there or is shared already.
 
 ### 4.2.6 Users and groups
 

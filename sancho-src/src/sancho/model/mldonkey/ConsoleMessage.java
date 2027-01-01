@@ -35,9 +35,10 @@ public class ConsoleMessage extends MyObservable implements IObject {
    );
    private static final Pattern QUEUED_TORRENT = Pattern.compile("^Error: Torrent (.*) is already in download queue", Pattern.MULTILINE);
    private static final Pattern REDIRECTED = Pattern.compile("^Failure: (http://\\S+) redirects to https: ", Pattern.MULTILINE | Pattern.CASE_INSENSITIVE);
-   // At most once an hour while it lasts, for all the downloads together.
+   // The first one needs a mail server in the options of the core. The second one comes once for each download.
    private static final Pattern NOT_SAVED = Pattern.compile(
-      "^WARNING: .*is full, all incoming dirs are full, can not commit download (\\d+)", Pattern.MULTILINE
+      "^(?:WARNING: .*is full, all incoming dirs are full, can not commit download (\\d+)"
+         + "|Failure: could not commit download (\\d+) \\(.*\\): all incoming directories are full)", Pattern.MULTILINE
    );
    // The core repeats its last texts in each connection: this has the ones that came since Sancho started.
    private static final Set<String> SHOWN_NOTICES = Collections.synchronizedSet(new HashSet<>());
@@ -141,7 +142,7 @@ public class ConsoleMessage extends MyObservable implements IObject {
       Matcher matcher = NOT_SAVED.matcher(chunk);
       while (matcher.find()) {
          // An old text can be about a download that the core has saved since then.
-         File file = this.getDownload(matcher.group(1));
+         File file = this.getDownload(matcher.group(1) != null ? matcher.group(1) : matcher.group(2));
          if (file != null && file.getFileStateEnum() != EnumFileState.SHARED) {
             Sancho.showNotice(HeaderDialog.format("sl.disk.incoming", file.getName()));
          }
