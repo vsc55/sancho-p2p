@@ -5,8 +5,8 @@
 Every message between Sancho and the MLDonkey core, with its fields in order, for the protocols 16 to 44.
 
 **Where this comes from.** There is no official specification. This page is taken from the code of Sancho that reads and
-writes each message, so it describes what Sancho understands, not everything that a core can send. When Sancho reads a
-field but does not use it, or its name does not explain it, the page says so instead of guessing.
+writes each message, and was compared with the code of the published core 3.2.2, without running it. Other versions of the
+core can behave differently. What is only true for one of the two is said.
 
 ---
 
@@ -15,6 +15,7 @@ field but does not use it, or its name does not explain it, the page says so ins
 - The **number** of a message is its opcode. The same number means different things in each direction.
 - The fields go one after another, in the order of the table, without names or separators. A reader that gets one of them
   wrong reads all the following ones wrong.
+- *Not used* means that Sancho reads the field only to get to the next one.
 - **Since** is the first protocol version that has the field. Empty means that it is in all the versions of this page.
 - The version that counts is the one agreed in the connection (§7.2), not the one of the core.
 
@@ -27,6 +28,7 @@ sequenceDiagram
     participant S as Sancho
     participant C as MLDonkey core
 
+    Note over S,C: the connection opens
     S->>C: 0 highest version of Sancho (44)
     C-->>S: 0 highest version of the core
     Note over S,C: both use the lower one
@@ -35,24 +37,38 @@ sequenceDiagram
     S->>C: 65 version of the core (since 30)
     S->>C: 69 users and groups (since 44)
     alt the login is right
-        C-->>S: 1 options, and the rest of its data
+        C-->>S: 20 each network
+        C-->>S: 19 welcome text
+        C-->>S: 1 options
+        C-->>S: 36, 38 where each option goes (only administrators)
         C-->>S: 58 version of the core
         C-->>S: 61 users and groups
+        C-->>S: 52, 15, 26, 48, 10 downloads, clients, servers, shared files, sources
+        C-->>S: 19 last texts of the console
     else the login is wrong or locked
         C-->>S: 47 refused, with the seconds to wait (since 42)
-        Note over S: closes the connection
+        Note over S,C: the connection closes
     end
 ```
 
 1. Sancho opens the TCP connection (port 4001 by default) and sends opcode 0 with the highest version that it knows, 44.
-2. The core answers with opcode 0 and its own highest version. Both use **the lower of the two**.
+2. The core sends opcode 0 with its own highest version as soon as the connection opens: it does not wait for the one of
+   Sancho. Both use **the lower of the two**.
 3. Sancho sends, without waiting: the login (opcode 52), whether it wants the sources (64, since 27), the request for the
    version of the core (65, since 30) and for the users and groups (69, since 44).
 4. If the login is right, the core sends its data. Sancho takes the first opcode 1 or 49 as a login that was accepted.
-   If not, the core sends opcode 47.
+   If not, the core sends opcode 47 and closes the connection.
 
-From then on, both sides send messages at any time. A request has no answer of its own, except the ones of users and
-groups: what changes comes in the same messages as always. Since protocol 43, a refused request gets opcode 60.
+Before the login, the core only reads the opcodes 0, 5, 47, 52 and 64, and drops the others. The answers to 65 and 69 can come
+at any point after the options.
+
+From then on, both sides send messages at any time. The core does not send a change at once: it joins the changes of each
+second (its option `update_gui_delay`) and sends them together, always in this order: downloads, users, clients, servers,
+rooms, results, shared files, networks, and then what happened (9, 10, 50, 5, 18 and the texts about downloads). If
+something changed several times, it comes once, as it is at that moment.
+
+So most requests have no answer of their own: what changes comes with the other changes. These have one, and it comes at once:
+65 (58), 68 (59), 57 (55), 58 (56) and the ones of users and groups.
 
 The next diagrams only have the messages of each task. Others can come in between, in any order.
 
@@ -68,12 +84,17 @@ sequenceDiagram
     S->>C: 23 pause the download
     alt the user can do it
         C-->>S: 52 the download, with its new state
+    else nothing to change
+        Note over S,C: no answer
     else not allowed, since 43
+        C-->>S: 19 a text in the console
         C-->>S: 60 refused, with the reason
     else not allowed, before 43
         C-->>S: 19 only a text in the console
     end
 ```
+
+For example, a download that is paused already, or is complete, cannot be paused: nothing comes.
 
 ### 7.2.3 A download
 
@@ -85,17 +106,21 @@ sequenceDiagram
     S->>C: 8 link, or 50 search result
     C-->>S: 52 the new download
     loop while it downloads
-        C-->>S: 15 a client
+        C-->>S: 46 downloaded and speed, or 52 if something else changed
+        C-->>S: 15 a new client
         C-->>S: 10 that client is a source of the download
         C-->>S: 9 parts that the source has
-        C-->>S: 46 downloaded and speed
     end
     C-->>S: 52 state 2, complete
-    Note over C: moves the file to its folder
+    Note over C: tries to move the file to its folder, every 10 s
     C-->>S: 52 state 3, shared
 ```
 
-A source or its parts only count for Sancho if the client came before.
+- A source or its parts only count for Sancho if the client came before, and the core sends them in that order.
+- State 2 can be missing, if the core moves the file in the same second. If its option `auto_commit` is off, the download
+  stays in it until opcode 13.
+- The shared file does not come by itself: it comes in opcode 48 after an opcode 49 from the GUI, or in the next login.
+- Direct Connect sends neither 10 nor 9.
 
 ### 7.2.4 A search
 
@@ -109,7 +134,9 @@ sequenceDiagram
         C-->>S: 4 the data of the result
         C-->>S: 5 number of the search and of the result
     end
-    C-->>S: 6 how many are still to answer
+    opt 60 seconds after the search
+        C-->>S: 6 always 0
+    end
     opt download one
         S->>C: 50 the result
         C-->>S: 52 the new download
@@ -117,11 +144,13 @@ sequenceDiagram
     S->>C: 53 closes the search
 ```
 
-Sancho needs the data of a result (4) before its number (5). If they come the other way round, it drops the result.
+Sancho needs the data of a result (4) before its number (5). If they come the other way round, it drops the result. The
+core sends them in this order: if several results come together, first all their 4 and then all their 5. It sends the 4 to
+all the connected programs, and the 5 only to the one that searched. A result comes again if its data change.
 
 ### 7.2.5 Users and groups
 
-Since protocol 44. These are the only requests with a number, and with an answer of their own.
+Since protocol 44. These are the only requests with a number, which comes back in the answer.
 
 ```mermaid
 sequenceDiagram
@@ -130,10 +159,13 @@ sequenceDiagram
 
     S->>C: 70 to 78 a change, with the number of the request
     C-->>S: 62 result of that request
-    opt something changed
+    opt the result is 0 or 18 (done)
         C-->>S: 61 the whole list again
     end
 ```
+
+The list also comes without a request, when something changed in another way. It only comes to who asked for it with
+opcode 69.
 
 ### 7.2.6 What Sancho asks for from time to time
 
@@ -144,7 +176,7 @@ sequenceDiagram
 
     loop with the Shares tab open
         S->>C: 49 uploads of the shared files
-        C-->>S: 34 uploaded and requests of each file
+        C-->>S: 34 or 48 the files that changed
     end
     loop with the Transfers tab open
         S->>C: 57 who is downloading
@@ -158,7 +190,7 @@ sequenceDiagram
     end
 ```
 
-How often is in §7.8.
+How often is in §7.8. If the user may not see the uploads, 49, 57 and 58 get nothing, not even a refusal.
 
 ## 7.3 Data types
 
@@ -173,7 +205,7 @@ and the fields, not itself.
 | `int32` | 4 | number with sign. Identifiers are of this type |
 | `int64` | 8 | number, for sizes and counters |
 | `string` | 2 + n | `int16` length in bytes, and the text in UTF-8. If the length is `65535`, an `int32` follows with the real length |
-| `float` | 2 + n | a `string` with the number as text, with a point: `12.5` |
+| `float` | 2 + n | a `string` with the number as text, with a point: `12.5`. The core 3.2.2 writes two decimals but drops the first if it is zero, so 12.05 comes as `12.5` |
 | `hash` | 16 | 16 bytes as they are. All zero means none |
 | `ip` | 4 | the four numbers of an IPv4 address, in order |
 | list of X | 2 + … | `int16` count, and then that many X |
@@ -194,7 +226,7 @@ Groups of fields that appear in several messages.
 | blocked | `bool` | 34 |
 
 The country goes before *blocked*, although it is newer. Some messages have only an **IP address**: the `ip`, and the country
-since 38, without the first and the last field.
+since 38, without the first and the last field. If the address is a name, the country is always 0.
 
 ### 7.4.2 State of a host
 
@@ -212,8 +244,10 @@ For servers and clients.
 | 1 | connecting | 7 | removed: Sancho takes it out of its lists |
 | 2 | connected, starting | 8 | blacklisted |
 | 3 | connected, downloading | 9 | not connected, was in the queue |
-| 4 | connected | 10 | connected; Sancho keeps rank `-2` for it, and `-1` for 4 |
+| 4 | connected. An eDonkey server, with Low ID | 10 | eDonkey server connected with High ID. Since 22; before, it is 4 |
 | 5 | connected, in the queue | | |
+
+Rank 0 means that the place in the queue is not known. Direct Connect uses state 5 with rank 0 for any connected user.
 
 ### 7.4.3 Tag
 
@@ -259,7 +293,7 @@ Sancho uses these names in search results: `length`, `time` or `seconds`; `codec
 | 1, generic | `string` extension, `string` kind |
 | 2, AVI | `string` codec, `int32` width, `int32` height, `int32` frames per second, `int32` rate |
 | 3, MP3 | `string` title, `string` artist, `string` album, `string` year, `string` comment, `int32` track, `int32` genre |
-| 4, OGx | list of streams: `int32` number, `int8` type, and a list of OGx tags |
+| 4, OGx (since 32) | list of streams: `int32` number, `int8` type, and a list of OGx tags |
 | other | nothing |
 
 An **OGx tag** is an `int8` type and its value. Sancho reads them to get to the next field and does not use them:
@@ -294,7 +328,7 @@ Sancho sends the types 0, 1, 2 and 4 to 12. The label is `Keyword` for the keywo
 
 ## 7.5 From the core to Sancho
 
-Sancho ignores the messages 2, 3, 7, 8, 11, 14, 17, 22, 25, 28, 29, 30, 33, 37, 39 to 45, 54 and 57, so their fields are not here.
+The messages that Sancho ignores are in §7.5.10.
 
 ### 7.5.1 Connection and core
 
@@ -303,23 +337,23 @@ Sancho ignores the messages 2, 3, 7, 8, 11, 14, 17, 22, 25, 28, 29, 30, 33, 37, 
 | Field | Type | Since |
 |---|---|---|
 | highest version of the core | `int32` | |
-| highest opcode from the core to the GUI | `int32` | 30 |
-| highest opcode from the GUI to the core | `int32` | 30 |
+| highest opcode that the core knows, from the core to the GUI | `int32` | 26 |
+| highest opcode that the core knows, from the GUI to the core | `int32` | 26 |
 
-Sancho keeps the last two and does not use them; their meaning is the one of the names in its code, `max_to_gui` and
-`max_from_gui`.
+The core 3.2.2 sends 60 and 68. Sancho reads the last two since 30 and does not use them.
 
-**47 — Login refused.** `int32` seconds until the core accepts a login again, `0` if only the password is wrong. Since 42; empty
-before. See [Authentication](API.md#424-authentication).
+**47 — Login refused.** `int32` seconds until the core accepts a login again, `0` if only the user or the password is
+wrong. Since 42; empty before. See [Authentication](API.md#424-authentication).
 
-**58 — Version of the core.** `string`.
+**58 — Version of the core.** `string`. The answer to opcode 65.
 
 **60 — Refused request.** Since 43. See [Refused requests](API.md#425-refused-requests).
 
-**19 — Text of the console.** `string`. The answers to the commands, and the notices of the core. It has no mark to tell them
-apart.
+**19 — Text of the console.** `string`. The answers to the commands, and the notices of the core. The answer to a command
+starts with a line of hyphens and `Eval command: <command>`; the notices have no mark.
 
-**51 — Clean.** List of `int32` clients and list of `int32` servers that are still valid. Sancho forgets the others.
+**51 — Clean.** List of `int32` clients and list of `int32` servers that are still valid. Sancho forgets the others. It comes
+every 30 minutes.
 
 **61, 62 — Users and groups.** Since 44. See [Users and groups](API.md#426-users-and-groups).
 
@@ -332,8 +366,9 @@ apart.
 | name | `string` |
 | value | `string`, also for numbers and booleans |
 
-**36 — An option of a section**, and **38 — an option of a plugin.** They say where an option goes in the preferences. Both
-have the same fields:
+**36 — An option of a section**, and **38 — an option of a plugin.** They say where an option goes in the preferences.
+Both have the same fields, and the core only sends them to administrators. In 38, the names of the options of a network
+have a prefix, such as `BT-`:
 
 | Field | Type | Since |
 |---|---|---|
@@ -346,9 +381,9 @@ have the same fields:
 | default value | `string` | 17 |
 | advanced | `bool` | 17 |
 
-Sancho knows the types `String`, `Int`, `Integer`, `Bool`, `Float`, `Int64`, `Ip`, `Addr`, `Md4`, `Sha1`, `Ip List`, `Int List` and
-`String List`, without regard to case. It treats any other as text. It ignores the message if the option did not come in
-opcode 1 before.
+Sancho knows the types `String`, `Int`, `Integer`, `Bool`, `Float`, `Int64`, `Ip`, `Addr`, `Md4`, `Sha1`, `Ip List`, `Int
+List` and `String List`, without regard to case. It treats any other as text. It ignores the message if the option did not
+come in opcode 1 before.
 
 ### 7.5.3 Networks and statistics
 
@@ -371,17 +406,21 @@ opcode 1 before.
 | 1 | rooms | 5 | chat |
 | 2 | downloads from several networks | 6 | supernodes |
 | 3 | virtual: Sancho does not show it | 7 | uploads |
+| | | 65535 | statistics (opcode 59). Sancho does not use it |
 
-The identifiers are not fixed, so Sancho recognizes a network by its name: `Donkey`, `BitTorrent`, `Fasttrack`, `Soulseek`, `Overnet`,
-`Gnutella`, `Gnutella2` or `G2`, `Direct Connect`, `Open Napster` or `OpenNapster`, `MultiNet` and `FileTP`.
+The identifiers are not fixed, so Sancho recognizes a network by its name: `Donkey`, `BitTorrent`, `Fasttrack`,
+`Soulseek`, `Overnet`, `Gnutella`, `Gnutella2` or `G2`, `Direct Connect`, `Open Napster` or `OpenNapster`, `MultiNet` and
+`FileTP`. The core 3.2.2 has `Donkey`, `BitTorrent`, `Direct Connect`, `Gnutella`, `G2`, `FileTP`, `Fasttrack` if it was
+compiled with it, and a virtual one, `Global Shares`. In it, the traffic of a network is 0 except for Donkey and
+BitTorrent.
 
-**49 — General statistics.** The core sends it from time to time.
+**49 — General statistics.** The core sends it every second.
 
 | Field | Type | Since |
 |---|---|---|
 | uploaded | `int64` bytes | |
 | downloaded | `int64` bytes | |
-| size of the shared files | `int64` bytes | |
+| size of the shared files | `int64` bytes. Always 0 in the core 3.2.2 | |
 | shared files | `int32` | |
 | upload, TCP | `int32` bytes per second | |
 | download, TCP | `int32` bytes per second | |
@@ -389,9 +428,9 @@ The identifiers are not fixed, so Sancho recognizes a network by its name: `Donk
 | download, UDP | `int32` bytes per second | |
 | active downloads | `int32` | |
 | complete downloads | `int32` | |
-| connected networks | list of `int32` network. Since 18 each one also has `int32` connected servers | |
+| networks, also the disabled ones | list of `int32` network. Since 18 each one also has `int32` connected servers | |
 
-**59 — Statistics of a network.** Since 41, as the answer to opcode 68.
+**59 — Statistics of a network.** Since 41, as the answer to opcode 68. The list is empty if the network has none.
 
 | Field | Type |
 |---|---|
@@ -413,7 +452,7 @@ Each row, usually one for each client program:
 ### 7.5.4 Downloads
 
 **52 — A download**, new or with changes, and **53 — all the downloads**, which is a list of the same. 53 replaces everything
-that Sancho had.
+that Sancho had; the core only sends it as the answer to opcode 45, which Sancho never sends.
 
 | Field | Type | Since |
 |---|---|---|
@@ -424,7 +463,7 @@ that Sancho had.
 | size | `int64` bytes. `int32` without sign before 25 | |
 | downloaded | `int64` bytes. `int32` without sign before 25 | |
 | sources | `int32` | |
-| clients | `int32` | |
+| active sources | `int32` | |
 | state | `int8`. With state 6, a `string` with the reason follows | |
 | parts | `string`, one character for each part | |
 | availability | `string`. Since 18, list of: `int32` network and `string` | |
@@ -435,8 +474,8 @@ that Sancho had.
 | name | `string`: the one that it has in the core | |
 | last time seen complete | `int32` seconds ago. `8640000` is never | |
 | priority | `int32` with sign, `0` is normal | |
-| comment | `string` | 24 |
-| identifiers | list of `string`: `urn:ed2k:…`, `urn:sha1:…` | 31 |
+| comment | `string`. Sancho only reads it since 24 | 22 |
+| identifiers | list of `string`: `urn:ed2k:…`, `urn:btih:…` and others | 31 |
 | files inside | list of: `string` name, `int64` bytes, and since 41 `string` format | 36 |
 | format, as text | `string` | 41 |
 | comments of other users | list of: IP address, `string` name, `int8` rating, `string` comment | 41 |
@@ -450,9 +489,18 @@ that Sancho had.
 | 2 | complete, not saved yet | 6 | aborted |
 | 3 | shared | 7 | queued |
 
-- **Parts:** `0` is missing, `1` has something, `2` is complete and `3` is complete too, with another color.
-- **Availability:** the number of each character is how many sources have that part. For a download from several networks, the
-  one of `MultiNet` is the total.
+- **Parts:** `0` has nothing, `1` is partly downloaded, `2` is downloaded but not verified yet, and `3` is verified. Empty
+  if the core does not know.
+- **Availability:** the number of each character is how many sources have that part, 200 at most.
+- **Sources:** for eDonkey, all the known ones, and the ones in the active queues. For BitTorrent, all the peers, and the ones
+  that are sending now. For FileTP, the same number twice. For Direct Connect and Gnutella, 0 and 0.
+- **Age of a part:** seconds since a source with that part was seen; 0 if it is verified. With Direct Connect and Gnutella
+  it has no meaning.
+- **Last time seen complete:** the oldest age of the missing parts. `8640000`, 100 days, is also for anything older. Direct
+  Connect and Gnutella always send 0.
+- **Identifiers:** the prefixes of the core 3.2.2 are `urn:ed2k:`, `urn:btih:`, `urn:sha1:`, `urn:bitprint:`,
+  `urn:tree:tiger:`, `urn:sig2dat:`, `urn:md5:` and `urn:filetp:`. A shared file of BitTorrent has its `urn:btih:` also as
+  `urn:sha1:`: it is not the SHA-1 of the file.
 
 **46 — Progress of a download**
 
@@ -465,8 +513,9 @@ that Sancho had.
 
 **10 — New source**, and **50 — source removed.** `int32` download, `int32` client.
 
-**9 — Parts that a source has.** `int32` download, `int32` client, `string` with one character for each part: `1` has it, `2` is a part
-that Sancho paints in another color, `0` does not.
+**9 — Parts that a source has.** `int32` download, `int32` client, `string` with one character for each part: `1` has it,
+`0` does not. For FileTP and Gnutella, `1` means that it has something of that part. Sancho also knows a `2`, which the
+core 3.2.2 never sends.
 
 ### 7.5.5 Clients
 
@@ -489,16 +538,21 @@ The users of each network: sources, uploads and friends.
 | downloaded | `int64` bytes | 19 |
 | uploaded | `int64` bytes | 19 |
 | file that it is downloading from you | `string`, empty if none | 19 |
-| time connected | `int32` seconds | 20 |
+| time connected | `int32` seconds. Before 24, the Unix time of the start minus 1,000,000,000 | 20 |
 | eMule mod | `string` | 21 |
 | version of the program | `string`. Sancho writes it after the program | 33 |
-| identity check | `int8`: `0` failed, `1` passed, other unknown | 35 |
+| identity check | `int8`: `0` failed, `1` passed, `2` unknown | 35 |
+
+The traffic is the one of the current session. A huge time connected means that it is not connected. BitTorrent always sends
+the name of the torrent as the file that it is downloading from you, even if nothing is being sent.
 
 **16 — State of a client.** `int32` client, and the structure of §7.4.2.
 
-**18 — A file of a client.** `int32` client, `string` folder, `int32` search result. The result comes in opcode 4.
+**18 — A file of a client.** `int32` client, `string` folder, `int32` search result. The result comes in opcode 4. The
+folder is always empty for eDonkey.
 
-**55 — Who is downloading**, and **56 — who is waiting.** List of `int32` client. Sancho then asks for each one with opcode 36.
+**55 — Who is downloading**, and **56 — who is waiting.** List of `int32` client. Sancho then asks for each one with
+opcode 36.
 
 **27 — Private message.** `int32` client, `string` text.
 
@@ -554,17 +608,18 @@ The users of each network: sources, uploads and friends.
 | result | `int32` identifier | |
 | network | `int32` | |
 | names | list of `string` | |
-| hash | `hash`, only before 27 | |
-| identifiers | list of `string`: `urn:ed2k:…` | 27 |
+| hash | `hash`, only before 27. All zero in the core 3.2.2 | |
+| identifiers | list of `string`, as in opcode 52 | 27 |
 | size | `int64` bytes. `int32` without sign before 25 | |
 | format | `string` | |
 | type | `string` | |
 | tags | list of tags | |
 | comment | `string` | |
 | already downloaded | `bool` | |
-| not used | `int32`. Sancho reads and drops it | 27 |
+| age | `int32` seconds since the core found it. Not used | 27 |
 
-**6 — Waiting.** `int32` search, `int32` how many are still to answer.
+**6 — Waiting.** `int32` search, `int32`. The core 3.2.2 sends it once, 60 seconds after
+each search, and it is always 0.
 
 ### 7.5.8 Shared files
 
@@ -574,7 +629,7 @@ The users of each network: sources, uploads and friends.
 |---|---|---|
 | file | `int32` identifier | |
 | network | `int32` | |
-| name | `string`, with its folder | |
+| name | `string`. With its folder only if eDonkey has not calculated its hash yet | |
 | size | `int64` bytes. `int32` without sign before 25 | |
 | uploaded | `int64` bytes | |
 | requests | `int32` | |
@@ -585,9 +640,12 @@ The users of each network: sources, uploads and friends.
 
 **34 — Upload of a shared file.** `int32` file, `int64` bytes uploaded, `int32` requests.
 
-**35 — No longer shared.** `int32` file.
+**35 — No longer shared.** `int32` file. The core 3.2.2 never sends it.
 
 ### 7.5.9 Rooms
+
+No network of the core 3.2.2 has rooms. It only sends a closed room with number 0 and network 0, `Default Room`, after the
+login.
 
 **31 — A room.** `int32` room, `int32` network, `string` name, `int8` state (`0` open, `1` closed, `2` paused), `int32` users.
 
@@ -602,6 +660,20 @@ The users of each network: sources, uploads and friends.
 | from | `int32` user, only if it is not from the server |
 | text | `string` |
 
+### 7.5.10 Messages that Sancho ignores
+
+| Opcode | Content | When the core 3.2.2 sends it |
+|---:|---|---|
+| 3 | search forms, list of: `string` name, query (§7.4.6) | after the login |
+| 11 | `int32` server, `int64` users, `int64` files (`int32` before 28) | never |
+| 17 | `int32` client, `int8` type | never |
+| 28 | list of servers, each one as in opcode 26 | as the answer to opcode 44 |
+| 54 | complete downloads that are not saved yet, list as in 53 | as the answer to opcode 46 |
+| 57 | a search: `int32` number of the core, `string` query, `int32` maximum results, `int8` where, `int32` network | as the answer to opcodes 59 and 60 |
+
+7, 8, 14, 22, 25, 29, 30, 33, 37 and 39 to 45 are older forms of other messages, for protocols before 16. Opcode 2 does
+not exist.
+
 ## 7.6 From Sancho to the core
 
 *Nothing* means that the message only has its number.
@@ -614,7 +686,7 @@ The users of each network: sources, uploads and friends.
 | 52 | logs in | `string` password, `string` user. They travel in clear | |
 | 64 | whether it wants the sources | `bool` | 27 |
 | 65 | asks for the version of the core | nothing | 30 |
-| 47 | turns extensions on or off | list of: `int32` extension, `bool` on. Sancho only sends extension 1, in the mode that asks for the changes instead of waiting for them | |
+| 47 | turns extensions on or off | list of: `int32` extension, `bool` on. Sancho only sends extension 1, in the mode that asks for the changes instead of waiting for them. The core then sends no options (1, 36, 38) | |
 | 29 | runs a command of the console | `string` command (§7.7) | |
 | 28 | changes an option | `string` name, `string` value | |
 | 3 | closes the core | nothing | |
@@ -640,7 +712,7 @@ Sancho uses 63 only with BitTorrent. The content starts with an `int16`:
 | Opcode | What it does | Fields | Since |
 |---:|---|---|---|
 | 8 | downloads a link | `string` link: ed2k, magnet, sig2dat, or the `http` address of a `.torrent` | |
-| 50 | downloads a search result | list of `string` names, `int32` result, `bool` also if it was downloaded already | |
+| 50 | downloads a search result | list of `string` names, `int32` result, `bool` also if it was downloaded already. The core 3.2.2 ignores the names and the `bool` | |
 | 23 | pauses or resumes | `int32` download, `bool` resume | |
 | 11 | cancels | `int32` download | |
 | 13 | saves a complete download with a name | `int32` download, `string` name | |
@@ -658,10 +730,10 @@ Sancho uses 63 only with BitTorrent. The content starts with an `int16`:
 | Opcode | What it does | Fields | Since |
 |---:|---|---|---|
 | 36 | asks for a client | `int32` client. The answer is opcode 15 | |
-| 33 | asks for its files | `int32` client. They come in opcodes 18 and 4 | |
+| 33 | asks for its files | `int32` client. They come in opcodes 18 and 4. Only the ones that the core knows already | |
 | 61 / 62 | connects / disconnects | `int32` client | 23 |
 | 14 | makes a friend of a client | `int32` client | |
-| 15 | makes a friend of a user of a server | `int32` user | |
+| 15 | makes a friend of a user of a server | `int32` user. Only eDonkey | |
 | 16 | removes a friend | `int32` client | |
 | 17 | removes all the friends | nothing | |
 | 43 | sends a private message | `int32` client, `string` text | |
@@ -674,10 +746,10 @@ Sancho uses 63 only with BitTorrent. The content starts with an `int16`:
 |---:|---|---|---|
 | 21 / 22 | connects / disconnects | `int32` server | |
 | 9 | removes | `int32` server | |
-| 54 | adds | `int32` network, `ip` address, `int16` port | |
+| 54 | adds, and connects | `int32` network, `ip` address, `int16` port | |
 | 1 | connects to more servers | nothing | |
 | 2 | removes the old ones | nothing | |
-| 32 | asks for its users | `int32` server. They come in opcodes 12 and 21 | |
+| 32 | asks for its users | `int32` server. They come in opcodes 12 and 21. Only the ones that the core knows already | |
 | 66 | renames | `int32` server, `string` name | 32 |
 | 67 | sets whether it is preferred | `int32` server, `bool` | 32 |
 
@@ -687,24 +759,48 @@ Sancho uses 63 only with BitTorrent. The content starts with an `int16`:
 
 | Field | Type |
 |---|---|
-| search | `int32` number, which Sancho chooses. The results come with it |
+| search | `int32` number, which Sancho chooses. The results come with it. Opcodes 57 and 60 use another number, of the core |
 | query | structure of §7.4.6 |
-| maximum results | `int32` |
+| maximum results | `int32`. Only eDonkey uses it |
 | where | `int8`: `0` local, `1` normal, `2` subscription |
 | network | `int32`, `0` for all |
+
+BitTorrent and FileTP do not search. Direct Connect asks its hubs whatever *where* says, and a local search finds nothing
+in eDonkey and Gnutella.
 
 | Opcode | What it does | Fields |
 |---:|---|---|
 | 4 | asks for more results | nothing |
-| 53 | closes a search | `int32` search, `bool`. Sancho always sends `1` |
+| 53 | closes a search | `int32` search, `bool` `1` to delete it from the core, `0` to keep it. Sancho always sends `1` |
 
 ### 7.6.7 Shared files and rooms
 
 | Opcode | What it does | Fields |
 |---:|---|---|
-| 49 | asks for the uploads of the shared files | nothing. They come in opcode 34 |
+| 49 | asks for the uploads of the shared files | nothing. The files that changed since the last time come in opcode 34, or in 48 if they are new or of BitTorrent or Direct Connect. The first time after the login, all of them |
 | 48 | opens or closes a room | `int32` room, `int8` state: `0` open, `1` closed, `2` paused |
-| 39 | writes in a room | `int32` room, `int8` `1` (public), `int32` `0`, `string` text |
+| 39 | writes in a room | `int32` room, `int8` `1` (public), `int32` `0`, `string` text. With `2` (private) and room 0, the number is the client who gets it, as in opcode 43 |
+
+### 7.6.8 Messages that Sancho never sends
+
+The core 3.2.2 understands them too.
+
+| Opcode | What it does | Fields |
+|---:|---|---|
+| 5, 6, 7 | old login, search and download | |
+| 10 | changes several options and saves them | list of: `string` name, `string` value |
+| 12, 19 | asks a server for its users | `int32` server |
+| 18 | finds a user in the connected servers | `string` |
+| 25 | reads the format of a download again. The answer is opcode 52 | `int32` download |
+| 27 | the same as 53 with `1` | `int32` search |
+| 31 | the same as 61 | `int32` client |
+| 35 | asks for a server. The answer is opcode 26 | `int32` server |
+| 38 | asks for a user. The answer is opcode 21 | `int32` user |
+| 41 | asks for the files of a user. No network of 3.2.2 does it | `int32` user |
+| 44, 45, 46 | ask for the servers, the downloads, and the complete downloads. The answers are 28, 53 and 54 | nothing |
+| 55 | changes the version of some messages | list of: `int16` opcode, `bool` from the GUI, `int32` version |
+| 59 | asks for your searches. The answer is one opcode 57 for each one | nothing |
+| 60 | asks for a search again. The answer is opcode 57 and its results | `int32` search, with the number of the core |
 
 ## 7.7 Commands of the console
 
@@ -740,12 +836,12 @@ commands that the user sets: by default `cs`, `version`, `??`, `log` and `sysinf
 | 37, each active download | every 5 minutes |
 | 36, each client | when it comes in opcode 55 or 56 |
 
-The times are the default values of the preferences `pollDelay`, `statsDelay` and `requestFileInfoDelay`. The first two rows can also be
-turned off.
+The times are the default values of the preferences `pollDelay`, `statsDelay` and `requestFileInfoDelay`. The first two
+rows can also be turned off.
 
 ## 7.9 Changes of each version
 
-Only the versions that change something for Sancho.
+The version in which the core changed each thing.
 
 | Version | What changes |
 |---:|---|
@@ -754,16 +850,17 @@ Only the versions that change something for Sancho.
 | 19 | program, traffic and file of a client (15) |
 | 20 | time connected (15); rename a download (56) |
 | 21 | the download of a client (§7.4.2); eMule mod (15) |
+| 22 | comment of a download (52); connected with High ID (§7.4.2) |
 | 23 | connect to a client (61, 62); ask who downloads and who waits (57, 58) |
-| 24 | ages as numbers; comment of a download (52) |
+| 24 | ages as numbers (52); time connected as a duration (15) |
 | 25 | sizes of 64 bits (4, 46, 48, 52) |
-| 26 | `.torrent` files sent by the GUI (63) |
-| 27 | identifiers of a result (4); wish for the sources (64) |
+| 26 | highest opcodes (0); `.torrent` files sent by the GUI (63) |
+| 27 | identifiers and age of a result (4); wish for the sources (64) |
 | 28 | users and files of a server with 64 bits (26) |
 | 29 | preferred servers (26) |
-| 30 | highest opcodes (0); version of the core (65) |
+| 30 | version of the core (58, 65) |
 | 31 | identifiers of downloads and shared files (48, 52) |
-| 32 | rename a server and set it as preferred (66, 67) |
+| 32 | OGx format (§7.4.5); rename a server and set it as preferred (66, 67) |
 | 33 | version of the program of a client (15) |
 | 34 | blocked addresses (§7.4.1) |
 | 35 | identity check of a client (15) |
@@ -776,8 +873,6 @@ Only the versions that change something for Sancho.
 | 42 | seconds of a locked login (47) |
 | 43 | refused requests (60) |
 | 44 | users and groups (61, 62, 69–78) |
-
-These are the versions in which **Sancho** starts to use each thing.
 
 ## 7.10 Where it is in the code
 
@@ -795,5 +890,4 @@ These are the versions in which **Sancho** starts to use each thing.
 | addresses, states, tags, formats, queries | `utility.Addr`, `HostState`, `Tag`, `Format`, `Query` |
 | values of the codes | `enums` |
 
-`utility.OpCodes` has names for the opcodes, also for some that Sancho neither sends nor reads: 10, 25, 27, 31, 44, 45, 46, 55, 59
-and 60 towards the core. If you need one of them, look for its fields in the code of the core.
+`utility.OpCodes` has names for the opcodes, which the code does not use: it has the numbers.
