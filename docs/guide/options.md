@@ -5,7 +5,7 @@ Every option of *Tools → Preferences*, page by page, with its value when Sanch
 
 - The options with `*` are applied when you open Sancho again. The others, as soon as you save.
 - They are saved on this computer, in `sancho.pref` ([where it is](install.md#where-the-settings-are)). Each person who
-  uses Sancho has their own.
+  uses Sancho has their own. When you change the version of Sancho, it [keeps a copy](install.md#go-back-to-the-version-before).
 - *Restore defaults* goes back to the values of these tables.
 
 | Page | Tabs |

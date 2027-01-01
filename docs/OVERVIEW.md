@@ -67,6 +67,7 @@ Releases; **internationalization** in 15 languages; **system tray**.
 | JFace | 3.31.0 **unsigned** | Viewers/preferences (local unsigned artifact; see Architecture) (`pom.xml`) |
 | GNU Trove | 2.1.0 | Primitive collections (`TIntObjectHashMap`, …) (`pom.xml`) |
 | JSch (mwiede fork) | 0.2.23 | SSH tunnel to the core (`pom.xml`) |
+| JNA | 5.17.0 | Encryption of the saved passwords in Windows, with DPAPI (`pom.xml`) |
 | Maven | — | Build; `maven-shade` for the uber-jar; per-OS/arch profiles |
 | jpackage + WiX 6 | JDK (MSI needs JDK 25) | Native packaging (MSI/DEB/RPM/DMG/app-image) (`tools/build-app.ps1`) |
 | GitHub Actions | — | CI (`build.yml`), multi-platform releases (`release.yml`) and this site (`docs.yml`) |

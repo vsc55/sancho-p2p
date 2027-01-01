@@ -44,6 +44,21 @@ anything. The copies are in the `backup` folder, beside `sancho.pref`. The name 
 day of the copy, for example `sancho-0.9.20-2027-02-10.pref`. The ones from a version older than 0.9.20 are called
 `sancho-before-0.9.20-...`, because those versions did not write their number. Sancho keeps the last 5.
 
+```mermaid
+flowchart TD
+    A["You open Sancho"] --> B{"Is sancho.pref<br/>of this version?"}
+    B -- "Yes" --> G["Sancho opens"]
+    B -- "No" --> C["Copies it, as it is,<br/>to the backup folder"]
+    C --> D{"Was it copied?"}
+    D -- "No" --> E["Tells you, and goes on"]
+    D -- "Yes" --> F["Encrypts the passwords<br/>and converts what has changed"]
+    E --> F
+    F --> G
+```
+
+If the copy cannot be made, Sancho says so: see
+["Your settings could not be copied"](troubleshooting.md#your-settings-could-not-be-copied).
+
 To go back:
 
 1. Close Sancho and uninstall it. In Windows, the installer does not put an older version over a newer one.
@@ -63,6 +78,13 @@ Sancho keeps its settings in `sancho.pref`, in the `.sancho` folder of your home
 
 If there is a `sancho.pref` in the folder Sancho is started from, it uses that one instead.
 
+| In the folder | What it is |
+|---|---|
+| `sancho.pref` | The options of Sancho and the connections |
+| `backup` | The copies of `sancho.pref` of other versions. It is always beside `sancho.pref` |
+| `sancho.key` | Only in Linux and macOS: the key of the saved passwords |
+| `sancho.dls` | The history of the finished downloads |
+
 ### The saved passwords
 
 The passwords of the connections (the core, the SSH tunnel and its proxy) are encrypted in `sancho.pref`:
@@ -75,6 +97,8 @@ The encryption protects the passwords if somebody sees or receives the file. It 
 you run with your own user. If you do not want to save one, turn on *Ask for the password when connecting*.
 
 On another computer, or with another user, Sancho cannot read them: it says so, and you write them again.
+
+![The notice when the passwords are from another computer](../img/passwords-not-read.png)
 
 Versions before 0.9.20 saved the passwords without encryption. They are encrypted the first time that you open the new version, but
 the copy in the `backup` folder is exact, so it still has them as they were. When you are sure that you are not going back to that

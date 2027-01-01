@@ -55,16 +55,33 @@ The core is older than GUI protocol 44, so it cannot send the list of users. See
 
 If you do not see it, it did not close well the last time. Press *Open anyway*. If the message comes back, delete the `.lock` file in the [settings folder](install.md#where-the-settings-are).
 
+## "Your settings could not be copied"
+
+![The notice when the copy could not be made](../img/settings-not-copied.png)
+
+The settings are from another version of Sancho, and the [copy](install.md#go-back-to-the-version-before) that it makes before using
+them failed. Sancho works as usual and does not try again with these settings. If you go back to the other version, you may have to
+write your connections again. Check the free space of the disk and the permissions of the folder, so that the next copy can be made.
+
 ## "Your settings could not be read"
+
+![The notice when the settings could not be read](../img/settings-not-read.png)
 
 Sancho could not open `sancho.pref`, and starts with the default options. It leaves the file as it is and does not save
 what you change that time. Close Sancho, check that no other program is using the file and that you have permission, and open it
 again.
 
-If it says that the file is damaged, Sancho keeps it in the `backup` folder and starts a new one. You can go back to
-[one of the copies](install.md#go-back-to-the-version-before).
+## "The file of your settings is damaged"
+
+![The notice when the file is damaged](../img/settings-damaged.png)
+
+Sancho keeps the damaged file in the `backup` folder and starts with the default options. If there is a good copy in that folder,
+you can use it: close Sancho, and copy it over `sancho.pref`. See
+[Go back to the version before](install.md#go-back-to-the-version-before).
 
 ## "Your passwords could not be read"
+
+![The notice when the passwords could not be read](../img/passwords-not-read.png)
 
 `sancho.pref` is from another computer or another user, or Windows can no longer read what your account encrypted. Write the
 passwords again in *Tools → Host manager*. The file that you had is kept in the `backup` folder. See
