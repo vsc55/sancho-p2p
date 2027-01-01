@@ -112,7 +112,7 @@ public class PreferencesDialog extends HeaderDialog {
          }
       });
 
-      this.updateItems(null, this.pages);
+      this.updateItems();
       this.selectLast(this.tree.getItems());
       if (this.tree.getSelectionCount() == 0) {
          this.tree.setSelection(this.tree.getItem(0));
@@ -129,14 +129,26 @@ public class PreferencesDialog extends HeaderDialog {
       return new Image(tree.getDisplay(), imageData);
    }
 
+   private void updateItems() {
+      List<TreeItem> openedItems = new ArrayList<>();
+      this.updateItems(null, this.pages, openedItems);
+      // The parents first: GTK does not open an item while the one above it is closed.
+      openedItems.forEach(item -> item.setExpanded(true));
+   }
+
    // Adds the pages that are now visible and removes the ones that are not. Without a parent, the first level.
-   private void updateItems(TreeItem parent, List<CPreferencePage> levelPages) {
+   private void updateItems(TreeItem parent, List<CPreferencePage> levelPages, List<TreeItem> openedItems) {
       List<CPreferencePage> visiblePages = levelPages.stream().filter(this::isShown).toList();
       TreeItem[] items = parent == null ? this.tree.getItems() : parent.getItems();
       for (TreeItem item : items) {
          if (!visiblePages.contains(item.getData())) {
             item.dispose();
          }
+      }
+
+      // The ones that the user closed stay closed.
+      if (parent != null && items.length == 0 && !visiblePages.isEmpty()) {
+         openedItems.add(parent);
       }
 
       for (int i = 0; i < visiblePages.size(); i++) {
@@ -150,12 +162,7 @@ public class PreferencesDialog extends HeaderDialog {
             item.setData(page);
          }
 
-         this.updateItems(item, page.getChildren());
-      }
-
-      // The ones that the user closed stay closed.
-      if (parent != null && items.length == 0) {
-         parent.setExpanded(true);
+         this.updateItems(item, page.getChildren(), openedItems);
       }
    }
 
@@ -198,7 +205,7 @@ public class PreferencesDialog extends HeaderDialog {
 
    private void update() {
       if (!this.tree.isDisposed()) {
-         this.updateItems(null, this.pages);
+         this.updateItems();
          this.updateButtons();
       }
    }

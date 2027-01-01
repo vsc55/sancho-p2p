@@ -35,7 +35,7 @@ manage it.
 ## For developers
 
 [Overview](OVERVIEW.md) · [Architecture](ARCHITECTURE.md) · [Classes](CLASSES.md) ·
-[Protocol and API](API.md) · [GUI protocol reference](PROTOCOL.md) · [Development](DEVELOPMENT.md) · [Version history](HISTORY.md)
+[Protocol and API](API.md) · [GUI protocol reference](PROTOCOL.md) · [Development](DEVELOPMENT.md) · [Test in Linux](LINUX-TESTS.md) · [Version history](HISTORY.md)
 
 ## About the project
 

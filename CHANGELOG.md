@@ -201,6 +201,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ### Fixed
 
+- **The Linux packages did not start.** The `.deb` and the `.rpm` of 0.9.19 were installed, but Sancho closed at once, because of a Java
+  option that is only for Windows. They now also install GTK 3 if it is not there, can be installed in Debian 12 and in systems
+  without a desktop, and are in the menu of the desktop with the Internet programs.
+- **Selected tab in Linux.** In the servers, the search results and the web browser, its text was white on a white background.
 - **Accents in the download history.** The names saved by old versions had `�` in place of each accent. The file was right, and they are
   now read well.
 - **A tab that stopped.** If you chose in the *View* menu the tab that was already open, it was no longer updated until you changed to

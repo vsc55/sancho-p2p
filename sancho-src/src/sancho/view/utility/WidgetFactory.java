@@ -5,6 +5,7 @@ import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.preference.PreferenceConverter;
 import org.eclipse.jface.preference.PreferenceStore;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CLabel;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.SashForm;
@@ -39,7 +40,8 @@ public class WidgetFactory {
       CTabFolder cTabFolder = new CTabFolder(composite, style | 8388608);
       Display display = cTabFolder.getDisplay();
       Color selectionColor = display.getSystemColor(31);
-      if (PreferenceLoader.loadBoolean("useGradient")) {
+      // GTK does not paint the background of the selected tab, and its white text could not be read.
+      if (PreferenceLoader.loadBoolean("useGradient") && !SWT.getPlatform().equals("gtk")) {
          cTabFolder.setSelectionBackground(selectionColor);
          cTabFolder.setSelectionForeground(display.getSystemColor(30));
       }

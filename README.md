@@ -93,6 +93,7 @@ Read it on the **[website](https://vsc55.github.io/sancho-p2p/)**, which has a s
 | [docs/API.md](docs/API.md) | MLDonkey protocol (opcodes), command-line arguments (no REST API) |
 | [docs/PROTOCOL.md](docs/PROTOCOL.md) | Every message of the MLDonkey GUI protocol, with its fields in order |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Configuration, dependencies, and how to build/run/test/extend |
+| [docs/LINUX-TESTS.md](docs/LINUX-TESTS.md) | How to install and open the Linux packages in clean systems, with Docker |
 | [docs/HISTORY.md](docs/HISTORY.md) | Version lineage and decompilation provenance |
 
 ## 🔧 Building
