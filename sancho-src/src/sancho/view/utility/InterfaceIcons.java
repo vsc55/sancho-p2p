@@ -27,6 +27,7 @@ final class InterfaceIcons {
    private static final RGB AMBER = new RGB(214, 137, 0);
    private static final RGB YELLOW = new RGB(235, 190, 20);
    private static final RGB BLUE = new RGB(31, 111, 191);
+   private static final RGB TEAL = new RGB(0, 131, 143);
    private static final RGB PURPLE = new RGB(142, 68, 173);
    private static final RGB GRAY = new RGB(158, 158, 158);
    private static final RGB DARK_NEUTRAL = new RGB(78, 84, 92);
@@ -233,11 +234,14 @@ final class InterfaceIcons {
    private void putFileTypes() {
       this.put("ft_application", DialogIcon.APPLICATION, this.neutral);
       this.put("ft_archive", DialogIcon.ARCHIVE, AMBER);
+      this.put("ft_disc", DialogIcon.DISC, TEAL);
       this.put("ft_document", DialogIcon.DOCUMENT, BLUE);
       this.put("ft_image", DialogIcon.PICTURE, GREEN);
       this.put("ft_info", DialogIcon.INFO, BLUE);
+      this.put("ft_list", DialogIcon.LIST, this.neutral);
       this.put("ft_pdf", DialogIcon.DOCUMENT, RED);
       this.put("ft_sound", DialogIcon.MUSIC, PURPLE);
+      this.put("ft_torrent", DialogIcon.TORRENT, ORANGE);
       this.put("ft_unknown", DialogIcon.FILE, GRAY);
       this.put("ft_video", DialogIcon.VIDEO, BLUE);
    }

@@ -226,6 +226,7 @@ These windows have the common look of `sancho.view.utility.dialogs`, which all o
   (tables, menus, tabs, tool bars). It is calculated for each display scaling, and can have a mark at the bottom right.
 - `InterfaceIcons` — which icon and color each key of `SResources.getImage` has: actions, states and types of file. A new
   icon goes here, not in a picture file.
+- `EnumExtension` (`sancho.model.mldonkey.enums`) — the type of a file by its extension, with its icon.
 - `Splash` and `Banner` — the start window, and the logo with the name that it shares with `AboutDialog`. They are drawn too.
 - `NetworkIcon` — the icon of a network with its color and the mark of its state. `EnumNetwork` says which icon and color
   each network has.
