@@ -90,7 +90,7 @@ the content comes from the other users of BitTorrent.
 | What | Where |
 |---|---|
 | The connections, with their [encrypted passwords](install.md#the-saved-passwords), and the options of Sancho | `sancho.pref`, in the [`.sancho` folder](install.md#where-the-settings-are) of your computer |
-| The copies of `sancho.pref` of other versions | The folder [`backup`](install.md#go-back-to-the-version-before), beside it |
+| The [copies of `sancho.pref`](preferences.md#copies-of-the-settings) | The folder `backup`, beside it, or the one that you choose |
 | The download history, the sites with an allowed certificate, the columns and the filters | The same folder |
 | The users, the options of the core, the servers and the list of downloads | The folder of the core, in its computer |
 | The files | The folders `temp` and `incoming` of the core |

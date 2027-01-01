@@ -36,6 +36,11 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   If they are from a newer version, it asks if you want to go back to a copy, which you can choose, open them anyway or quit.
   The guide says how to go back to the version before. The copies are exact, so the ones of the versions before 0.9.20 have the
   passwords without encryption.
+- **Scheduled copies of the settings.** Sancho copies its settings when it closes and every 4 hours, if something has changed. The new
+  page *Copies* of the preferences has when they are made (also when it opens, or every so many hours, days or weeks), which ones
+  are kept (the last ones, and one of each day, week and month) and another folder for them, for example in another disk. They do not
+  affect the copies of a version change. Its *Saved copies* tab shows all of them in a line of time and in a table, to make one
+  now, delete them, or go back to one: Sancho restarts with it, and keeps the settings that you had.
 - **Notice of the torrents without useful trackers.** The core only uses `http` and `udp` trackers. If it says
   that a new torrent has none, the status bar shows it, with the name and if it can still find sources.
 - **Notice of the torrents that you have already.** If the core says that a torrent is downloaded already and that it
@@ -181,6 +186,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ### Fixed
 
+- **Dates of the installed Sancho in English.** The dates of the certificates and the format of the times were the English ones in the
+  installers, whatever the language was. The installed program also takes about 35 MB less.
 - **Settings that could be lost.** If the computer stopped while Sancho saved them, or the disk was full, the file could be left
   incomplete. The old one is now kept until the new one is complete. If the file cannot be read, Sancho says so and
   does not write over it, and a damaged file no longer stops Sancho from starting.

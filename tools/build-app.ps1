@@ -114,6 +114,18 @@ $jpArgs = @(
     "--java-options", "-Duser.dir=`$ROOTDIR"
 )
 
+# The names of the days and months, and the way to write the times, in the languages of
+# Sancho (the sancho_*.properties files): without this module they are only in English.
+# With --add-modules, jpackage only puts the modules of the list (ALL-DEFAULT does not work
+# with others), so a library that needs another one has to add it here.
+# The first options of jlink are the ones that jpackage uses if it is not given any.
+$languages = "ca,de,en,es,et,fr,gl,hu,it,nb,nl,no,pl,pt,ru,zh"
+$jpArgs += @(
+    "--add-modules", "java.se,jdk.management,jdk.net,jdk.security.auth,jdk.security.jgss,jdk.unsupported,jdk.zipfs,jdk.localedata",
+    "--jlink-options",
+    "--strip-native-commands --strip-debug --no-man-pages --no-header-files --include-locales=$languages"
+)
+
 # Windows installer (.msi / .exe): Start-menu + desktop shortcuts, a stable upgrade
 # UUID (which, together with the build-number-bumped $appVersion above, lets a new
 # release replace the installed one), and the custom WiX (packaging/windows/wix)

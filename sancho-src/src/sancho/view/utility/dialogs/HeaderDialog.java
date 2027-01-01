@@ -34,6 +34,7 @@ import sancho.view.utility.WidgetFactory;
 public abstract class HeaderDialog extends Dialog {
    public enum Tone {
       NORMAL(31, 122, 61),
+      INFORMATION(0, 99, 177),
       WARNING(138, 90, 0),
       DANGER(179, 38, 30);
 
@@ -327,7 +328,7 @@ public abstract class HeaderDialog extends Dialog {
    }
 
    // A gray box in the two columns of the content, for what is only shown. It has two columns too.
-   protected Composite createPanel(Composite parent, DialogIcon panelIcon, String panelTitle) {
+   public static Composite createPanel(Composite parent, DialogIcon panelIcon, String panelTitle) {
       Composite panel = new Composite(parent, SWT.NONE);
       panel.setLayout(WidgetFactory.createGridLayout(2, 12, 10, 20, 10, true));
       GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1);

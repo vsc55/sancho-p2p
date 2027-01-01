@@ -139,13 +139,24 @@ public class QuestionDialog extends HeaderDialog {
       table.setHeaderVisible(true);
 
       for (String columnKey : this.columnKeys) {
-         TableColumn column = new TableColumn(table, SWT.LEFT);
-         column.setText(SResources.getString(columnKey));
-         layout.setColumnData(column, new ColumnWeightData(1, 60));
+         new TableColumn(table, SWT.LEFT).setText(SResources.getString(columnKey));
       }
 
       for (List<String> row : this.rows) {
          new TableItem(table, SWT.NONE).setText(row.toArray(new String[0]));
+      }
+
+      // Each column has the space that its texts need, and its part of what is left.
+      int width = 2 * table.getBorderWidth();
+
+      for (TableColumn column : table.getColumns()) {
+         column.pack();
+         layout.setColumnData(column, new ColumnWeightData(column.getWidth(), column.getWidth()));
+         width += column.getWidth();
+      }
+
+      if (this.rows.size() > VISIBLE_NAMES) {
+         width += table.getVerticalBar().getSize().x;
       }
 
       table.setSelection(this.selectedRow);
@@ -159,7 +170,7 @@ public class QuestionDialog extends HeaderDialog {
       });
       table.addListener(SWT.DefaultSelection, event -> this.okPressed());
       GridData gridData = new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1);
-      gridData.widthHint = this.convertWidthInCharsToPixels(TEXT_WIDTH);
+      gridData.widthHint = Math.max(width, this.convertWidthInCharsToPixels(TEXT_WIDTH));
       gridData.heightHint = table.getHeaderHeight() + Math.min(VISIBLE_NAMES, this.rows.size()) * table.getItemHeight() + 2 * table.getBorderWidth();
       area.setLayoutData(gridData);
    }

@@ -211,6 +211,9 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
          this.updatePermissions();
       }
 
+      // Now there is a window to tell if they fail.
+      PreferenceLoader.startCopies(display);
+
       try {
          while (!this.shell.isDisposed()) {
             if (!display.readAndDispatch()) {
@@ -773,7 +776,7 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    }
 
    public void shellClosed(ShellEvent event) {
-      event.doit = this.minimizer.close();
+      event.doit = Sancho.isRestarting() || this.minimizer.close();
       this.setVisible(false);
    }
 
@@ -845,13 +848,13 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
          ((AbstractTab)iterator.next()).dispose();
       }
 
-      if (PreferenceLoader.loadBoolean("killSpawnedCoreOnExit") && (Sancho.getCoreConsole() != null || Sancho.spawnAborted)) {
+      if (PreferenceLoader.loadBoolean("killSpawnedCoreOnExit") && (Sancho.getCoreConsole() != null || Sancho.spawnAborted && !Sancho.isRestarting())) {
          Sancho.send((short)3);
          if (Sancho.getCoreConsole() != null) {
             this.getStatusline().setText(SResources.getString("menu.file.killCore"));
             Sancho.killCoreConsole();
          }
-      } else if (PreferenceLoader.loadBoolean("killCoreOnExit") && Sancho.getCoreFactory().isConnected()) {
+      } else if (PreferenceLoader.loadBoolean("killCoreOnExit") && !Sancho.isRestarting() && Sancho.getCoreFactory().isConnected()) {
          Sancho.send((short)3);
       }
 

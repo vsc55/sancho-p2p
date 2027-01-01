@@ -25,7 +25,12 @@ Two stores coexist:
   accessors `loadBoolean/Int/String/Color/Font/Rectangle/StringArray`. Persistence with `saveStore()`.
   The store is a `SettingsStore`: it writes its version in `settingsVersion`, and `open()` copies the file to `backup/` when
   another version wrote it, before `initialize2()` converts anything (the last 5 are kept, and they are exact copies: never
-  change them). If the version is newer, it asks first (`askAboutNewer`, with the copies of `findCopiesFor` to choose one), except when Sancho only sends links (`-l`). It saves to a temporary file and then moves it. A file that cannot be opened is never overwritten.
+  change them). If the version is newer, it asks first (`askAboutNewer`, with the copies of `SettingsCopies.getCopiesFor` to choose one), except when Sancho only sends links (`-l`). It saves to a temporary file and then moves it. A file that cannot be opened is never overwritten.
+  `SettingsCopies` has all the copies, whose type, version and time are only in the name of the file: `sancho-<version>-<time>.pref`,
+  `scheduled-sancho-...` and `manual-sancho-...`. `CopyScheduler` makes the scheduled ones, in another thread because the folder can be
+  in a computer that does not answer, and only if `hasSameSettings` says that something changed (it compares the values, because the file
+  has the date and encrypts the passwords in another way each time). `getRules` says which ones are kept. To go back to one,
+  `SettingsStore.restore` writes it, saves nothing else, and `Sancho.restart` opens the program again with the same arguments.
   The passwords (`hm_N_password`, `hm_N_ssh_pass`, `hm_N_ssh_proxy_pass`) are only encrypted in the file: the store has them in clear in
   memory. `PasswordCipher` uses DPAPI in Windows (`WindowsDataProtection`, prefix `{dpapi}`), and AES-GCM with the key of
   `sancho.key` in the others (prefix `{aes}`). A new preference with a password has to be added to `PASSWORD_NAMES`.
@@ -126,6 +131,10 @@ pwsh -File tools/build-app.ps1 -Type app-image   # portable
 pwsh -File tools/build-app.ps1 -Type msi         # Windows installer (custom WiX)
 pwsh -File tools/build-app.ps1 -Type deb         # / rpm / dmg / pkg / exe
 ```
+
+The script gives jpackage the list of Java modules (`--add-modules`), because the names of the days and months in other languages are
+in `jdk.localedata`, which is not one of the usual ones. Only the languages of Sancho are included. A new language has to be added to
+`$languages`, and a library that needs another module, to the list: `jdeps -s` says which ones it uses.
 
 jpackage's numeric version comes from the `pom` (**plain-incrementing** scheme, e.g. `0.9.6`) because
 the MSI major upgrade requires the ProductVersion to **increase** each release (otherwise error 1638).

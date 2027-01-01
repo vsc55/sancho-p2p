@@ -9,6 +9,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.List;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Listener;
@@ -45,6 +46,8 @@ public class Sancho {
    public static boolean startMinimized;
    public static boolean startTray;
    private static boolean deleteLockFile;
+   private static String[] arguments;
+   private static boolean restarting;
 
    public static boolean hasLoaded() {
       return bHasLoaded;
@@ -86,7 +89,12 @@ public class Sancho {
          PrintStream printStream = new PrintStream(out);
          printStream.close();
          out.close();
-         ourLockFile.deleteOnExit();
+         // When Sancho opens again, the file is already of the new one.
+         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            if (!restarting) {
+               ourLockFile.delete();
+            }
+         }));
       } catch (FileNotFoundException fileNotFound) {
       } catch (IOException ioException) {
       }
@@ -107,7 +115,44 @@ public class Sancho {
          display.dispose();
       }
 
+      if (restarting) {
+         openAgain();
+      }
+
       System.exit(code);
+   }
+
+   public static boolean isRestarting() {
+      return restarting;
+   }
+
+   // Closes the main window, and opens Sancho again with the same arguments.
+   public static void restart(Shell mainShell) {
+      restarting = true;
+      mainShell.close();
+   }
+
+   private static void openAgain() {
+      List<String> command = new ArrayList<>();
+      String program = System.getProperty("jpackage.app-path");
+      if (program != null) {
+         command.add(program);
+      } else {
+         command.add(System.getProperty("java.home") + File.separator + "bin" + File.separator + "java");
+         if (SWT.getPlatform().equals("cocoa")) {
+            command.add("-XstartOnFirstThread");
+         }
+
+         command.addAll(List.of("-cp", System.getProperty("java.class.path"), Sancho.class.getName()));
+      }
+
+      command.addAll(List.of(arguments));
+
+      try {
+         new ProcessBuilder(command).redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+      } catch (IOException ioException) {
+         ioException.printStackTrace();
+      }
    }
 
    public static ICore getCore() {
@@ -175,6 +220,7 @@ public class Sancho {
       if (noCore || coreFactory.interactiveConnect() == 0) {
          new MainWindow(display);
          PreferenceLoader.saveStore();
+         PreferenceLoader.stopCopies();
          PreferenceLoader.cleanUp();
          if (coreFactory.isConnected()) {
             coreFactory.disconnect();
@@ -189,6 +235,7 @@ public class Sancho {
    }
 
    public static void main(String[] args) {
+      arguments = args;
       // Note: tolerance for live model data mutating mid-sort now lives in
       // GSorter.sort() (a local stable merge sort), so the global
       // -Djava.util.Arrays.useLegacyMergeSort flag is no longer needed.

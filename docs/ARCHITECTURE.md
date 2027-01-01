@@ -147,7 +147,7 @@ Source: `Sancho.main` (`sancho/core/Sancho.java`).
    check on an empty file; no `FileLock` — see §2.7.)_
 9. `interactiveLaunch()`: shows `Splash`; if `coreExecutable` set → `spawnCore()` (waits
    up to ~59 s for `coreStarted()`); if `noCore` **or** `coreFactory.interactiveConnect() == 0` → `new
-   MainWindow(display)` (blocks running the event loop). On return: `saveStore()`, `cleanUp()`,
+   MainWindow(display)` (blocks running the event loop, and starts the scheduled copies of the settings). On return: `saveStore()`, the copy made on exit, `cleanUp()`,
    `disconnect()` if still connected, delete the lock, `Splash.dispose()`.
 
 ### 2.6.2 Connection establishment (threads involved)

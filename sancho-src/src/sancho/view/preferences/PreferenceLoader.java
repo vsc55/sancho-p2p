@@ -32,6 +32,7 @@ public class PreferenceLoader {
    private static List fontArray = new ArrayList();
    private static Map fontMap = new Hashtable();
    private static SettingsStore preferenceStore = null;
+   private static CopyScheduler copyScheduler;
    public static boolean customPrefFile;
    public static boolean customHomeDir;
    public static String jvm;
@@ -232,6 +233,24 @@ public class PreferenceLoader {
       }
    }
 
+   public static void startCopies(Display display) {
+      copyScheduler = new CopyScheduler(preferenceStore);
+      copyScheduler.start(display);
+   }
+
+   public static void stopCopies() {
+      copyScheduler.stop();
+   }
+
+   static SettingsStore getSettingsStore() {
+      return preferenceStore;
+   }
+
+   // Null before the main window.
+   static CopyScheduler getCopyScheduler() {
+      return copyScheduler;
+   }
+
    static void setDColor(IPreferenceStore store, Display display, String name, int colorId) {
       PreferenceConverter.setDefault(store, name, display.getSystemColor(colorId).getRGB());
    }
@@ -246,6 +265,15 @@ public class PreferenceLoader {
       Display display = Display.getDefault();
       FontData[] fontData = JFaceResources.getDefaultFont().getFontData();
       store.setDefault("initialized", false);
+      store.setDefault("copyOnOpen", false);
+      store.setDefault("copyOnClose", true);
+      store.setDefault("copyOnInterval", true);
+      store.setDefault("copyInterval", 4);
+      store.setDefault("copyIntervalUnit", "hours");
+      store.setDefault("copyKeepLast", 7);
+      store.setDefault("copyKeepDays", 7);
+      store.setDefault("copyKeepWeeks", 4);
+      store.setDefault("copyKeepMonths", 4);
       store.setDefault("windowMaximized", false);
       store.setDefault("windowAlpha", 255);
       store.setDefault("windowStartMinimized", false);
