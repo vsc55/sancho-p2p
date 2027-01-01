@@ -835,7 +835,7 @@ with `Eval command: ` and the command, and does not show it in the console.
 | What | When |
 |---|---|
 | 49, uploads | every 5 seconds, with the *Shares* tab open |
-| 57, who downloads | every 5 seconds, with the *Transfers* tab or the *Status* tab open |
+| 57, who downloads | every 5 seconds, with the *Transfers*, *Shares* or *Status* tab open |
 | 58, who waits | every 5 seconds, with the *Transfers* tab open |
 | 68, statistics of each network | when it appears, and every 10 minutes |
 | 37, each active download | every 5 minutes |

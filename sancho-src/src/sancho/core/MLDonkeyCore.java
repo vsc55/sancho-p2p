@@ -239,7 +239,7 @@ public class MLDonkeyCore extends MyObservable implements ICore {
       }
 
       boolean transfers = this.activeTab instanceof TransferTab;
-      if (transfers || this.activeTab instanceof StatusTab) {
+      if (transfers || this.activeTab instanceof StatusTab || this.activeTab instanceof SharesTab) {
          if (this.getProtocol() >= 23) {
             if (this.pollUploaders) {
                this.send((short)57);
@@ -250,8 +250,13 @@ public class MLDonkeyCore extends MyObservable implements ICore {
             }
          } else if (this.pollUploaders && Sancho.hasCollectionFactory()) {
             this.getClientCollection().updateUploaders(this);
+            this.updateUploaderCounts();
          }
       }
+   }
+
+   private void updateUploaderCounts() {
+      this.getSharedFileCollection().updateUploaderCounts(this.getClientCollection().getUploadersWeakMap().getKeyArray());
    }
 
    protected void readCoreProtocol(MessageBuffer buffer) {
@@ -420,6 +425,7 @@ public class MLDonkeyCore extends MyObservable implements ICore {
             break;
          case 55:
             this.getClientCollection().uploaders(buffer);
+            this.updateUploaderCounts();
             break;
          case 56:
             this.getClientCollection().pending(buffer);

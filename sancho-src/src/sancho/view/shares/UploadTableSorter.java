@@ -13,6 +13,7 @@ public class UploadTableSorter extends GSorter {
       switch (this.cViewer.getColumnIDs()[columnIndex]) {
          case 1:
          case 2:
+         case 6:
             return false;
          default:
             return true;
@@ -40,6 +41,10 @@ public class UploadTableSorter extends GSorter {
                return this.compareLongs(sharedFile1.getSize(), sharedFile2.getSize());
             case 5:
                return this.compareStrings(sharedFile1.getMagic(), sharedFile2.getMagic());
+            case 6:
+               return this.compareLongs((long)sharedFile1.getUploaderCount(), (long)sharedFile2.getUploaderCount());
+            case 7:
+               return this.compareStrings(sharedFile1.getHash(), sharedFile2.getHash());
             default:
                return 0;
          }

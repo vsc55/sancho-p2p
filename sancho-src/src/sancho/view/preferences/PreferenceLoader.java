@@ -431,6 +431,7 @@ public class PreferenceLoader {
       store.setDefault("verboseNumbers", true);
       store.setDefault("pollUpStats", true);
       store.setDefault("pollUploaders", true);
+      store.setDefault("uploadTableColumns", "ABCGDEFH");
       store.setDefault("fileUploadersTableColumns", "BCDFGJ");
       store.setDefault("fileUploadersTableColumnsOff", "AEHIKL");
       store.setDefault("fileClientsTableColumns", "BCJEDGL");
