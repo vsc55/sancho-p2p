@@ -824,8 +824,9 @@ in opcode 19.
 | `afr <address> <port>` | add a friend by address |
 
 After the ones that change a download, Sancho asks for it again with opcode 37. The buttons of the *Console* tab send the
-commands that the user sets: by default `cs`, `version`, `??`, `log` and `sysinfo`. *Show core details* of the *Status* tab
-sends `sysinfo` too, and knows its answer because it starts with `Eval command: sysinfo`.
+commands that the user sets: by default `cs`, `version`, `??`, `log` and `sysinfo`. The *Status* tab sends
+`runinfo`, `diskinfo` and `portinfo`, and its *Show core details* sends `sysinfo`. Sancho knows each answer because it starts
+with `Eval command: ` and the command, and does not show it in the console.
 
 ## 7.8 What Sancho asks for on its own
 
@@ -836,6 +837,8 @@ sends `sysinfo` too, and knows its answer because it starts with `Eval command: 
 | 68, statistics of each network | when it appears, and every 10 minutes |
 | 37, each active download | every 5 minutes |
 | 36, each client | when it comes in opcode 55 or 56 |
+| 29, `runinfo` and `diskinfo` | when the *Status* tab opens; `diskinfo` again every 5 minutes while it is open |
+| 29, `portinfo` | when the page of the ports opens |
 
 The times are the default values of the preferences `pollDelay`, `statsDelay` and `requestFileInfoDelay`. The first two
 rows can also be turned off.

@@ -1,8 +1,11 @@
 package sancho.model.mldonkey;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import sancho.core.ICore;
@@ -43,10 +46,16 @@ public class ConsoleMessage extends MyObservable implements IObject {
    // The core repeats its last texts in each connection: this has the ones that came since Sancho started.
    private static final Set<String> SHOWN_NOTICES = Collections.synchronizedSet(new HashSet<>());
    private static final int NEW_DOWNLOAD_SECONDS = 60;
+   // The core answers each command with one text.
+   private static final Pattern ANSWER = Pattern.compile("^\\s*-+\\s*Eval command: ([^\\r\\n]*?)[ \\r]*\\n(.*)$", Pattern.DOTALL);
    private final int MAX_SIZE = 262136;
    private final ICore core;
    private final DiskSpace diskSpace = new DiskSpace();
    private StringBuffer message = new StringBuffer();
+   private final List<Question> questions = new ArrayList<>();
+
+   private record Question(String command, Consumer<String> onAnswer) {
+   }
 
    ConsoleMessage(ICore core) {
       this.core = core;
@@ -54,6 +63,35 @@ public class ConsoleMessage extends MyObservable implements IObject {
 
    public DiskSpace getDiskSpace() {
       return this.diskSpace;
+   }
+
+   // For a command that Sancho sends on its own: its answer does not go to the console. It comes in another thread.
+   public void ask(String command, Consumer<String> onAnswer) {
+      synchronized (this.questions) {
+         this.questions.add(new Question(command, onAnswer));
+      }
+
+      this.core.send((short)29, command);
+   }
+
+   private boolean readAnswer(String chunk) {
+      Matcher matcher = ANSWER.matcher(chunk);
+      if (!matcher.find()) {
+         return false;
+      }
+
+      Question question;
+      synchronized (this.questions) {
+         // The core answers in order.
+         question = this.questions.stream().filter(pending -> pending.command.equals(matcher.group(1))).findFirst().orElse(null);
+         this.questions.remove(question);
+      }
+
+      if (question != null) {
+         question.onAnswer.accept(matcher.group(2));
+      }
+
+      return question != null;
    }
 
    public synchronized String getMessage() {
@@ -64,6 +102,10 @@ public class ConsoleMessage extends MyObservable implements IObject {
 
    public void read(MessageBuffer buffer) {
       String chunk = SwissArmy.disableUTF8 ? buffer.getString(false) : buffer.getString();
+      if (this.readAnswer(chunk)) {
+         return;
+      }
+
       String notification = null;
       synchronized (this) {
          if (this.message.length() > 262136) {

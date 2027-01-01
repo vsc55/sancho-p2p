@@ -397,6 +397,7 @@ public class PreferenceLoader {
       store.setDefault("systrayOnMinimize", false);
       store.setDefault("systrayEnabled", true);
       store.setDefault("systraySingleClick", true);
+      store.setDefault("systemNotices", true);
       store.setDefault("dragAndDrop", true);
       store.setDefault("humanReadable", true);
       store.setDefault("maxMegabytes", false);

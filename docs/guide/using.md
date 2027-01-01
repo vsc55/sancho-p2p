@@ -14,7 +14,7 @@ Most of the actions are in the menu that opens when you **right-click** a row.
 | Friends | Your friends, their files and private messages |
 | Rooms | Chat rooms |
 | WebBrowser | A web browser inside Sancho |
-| Status | How the core is: version, speeds, networks and disk. With a core of GUI protocol 44 or newer, only for administrators |
+| Status | How the core is: version, speeds, networks, disks and ports, and the last notices. With a core of GUI protocol 44 or newer, only for administrators |
 
 ## Downloads
 
@@ -112,17 +112,31 @@ The two consoles move on their own: if you go up to read something, a new text d
 
 ![The status of the core](../img/status.png)
 
-It shows how the core is, without asking for anything else:
+The top has the address and the version of the core, how long it has been running, and the free space of its fullest disk,
+with a warning under 10 %. Then:
 
 - **Download** and **Upload** are the speeds of now, with the limit if there is one.
 - **Downloads** counts all the ones in the list, also the paused ones. Under it, the ones that are complete but not saved
   in their folder yet.
 - What has been downloaded and uploaded **since the core started**. It goes back to zero when the core starts again.
-- The **active networks**, with the servers each one is connected to. Some networks do not use servers, and the core
-  does not count the traffic of all of them: those have a `-`.
 
-If the disk of the core is full, it says so at the top, with what happens meanwhile. Without that, *No warnings of a full
-disk* only means that the core has not said so.
+If the disk of the core is full, it says so at the top, with what happens meanwhile. *No warnings of a full disk* means
+that the core has not said so, and that its free space is not known.
+
+Below there are four pages:
+
+- **Active networks**, with the servers each one is connected to. Some networks do not use servers, and the core does not
+  count the traffic of all of them: those have a `-`.
+- **Volumes**: the disks of the core, with how full each one is and the folders that it has. The core does not say which
+  folders are in the same disk, so Sancho puts together the ones with the same figures.
+- **Services and ports**: what the core listens to. They are the ones of its settings: the core does not check if they can
+  be reached from the Internet.
+- **Notices**: the ones that the status bar has shown since you opened Sancho. Right-click to copy them. They are lost when
+  Sancho closes.
+
+![The disks of the core](../img/status-volumes.png)
+
+The volumes are updated every 5 minutes while the tab is open, and the ports only when you ask: use *Refresh*.
 
 *Show core details* asks the core for a text about itself, always in English: its version, how long it has been running,
 its ports and the space of its disks. You can copy it, for example to report a problem, but look at it first: it has the
@@ -160,3 +174,7 @@ If you are not allowed to do something, or an option has an invalid value, the s
 shows it for a few seconds. This needs a core with GUI protocol 43 or newer. With older ones, look in the
 console. Buttons that send a console command, such as *Reshare directories* in the Shares tab, show it with
 any core.
+
+The *Notices* page of the Status tab keeps these and the rest of the notices. When Sancho is not in front, they also go to
+the notifications of the system. Click one to open Sancho. It needs the tray icon; to turn it off, use *Show the notices in
+the notifications of the system when Sancho is not in front*, in *Preferences → Sancho → General*.

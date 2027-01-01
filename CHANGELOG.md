@@ -37,9 +37,15 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   console, which the users who are not administrators no longer have. It also says when a download is complete but does not
   fit in the folder of the finished ones.
 - **Status tab.** How the core is, at a glance: its address and version, the speeds with their limits, the downloads and
-  the shared files, what it has downloaded and uploaded since it started, its active networks, and if its disk is full.
-  *Show core details* asks the core for the rest, such as its uptime, its ports and the free space of its disks. Only
-  for administrators; with a core older than GUI protocol 44, for everybody. It is the last tab, and *View → Tab selector* can move or hide it.
+  the shared files, what it has downloaded and uploaded since it started, how long it has been running, and the free space
+  of its fullest disk. Below are its active networks, its volumes, with how full each one is and the folders that it has, and
+  its services and ports. *Show core details* has the text with everything. Only for administrators; with a core older
+  than GUI protocol 44, for everybody. It is the last tab, and *View → Tab selector* can move or hide it.
+- **History of the notices.** The *Notices* page of the Status tab keeps the ones that the status bar has shown, which are
+  there for only a few seconds. They are lost when Sancho closes.
+- **Notices in the notifications of the system.** When Sancho is not in front, its notices also go to the notifications of
+  Windows, or the ones of your system. Click one to open Sancho. It needs the tray icon, and can be turned off in
+  *Preferences → Sancho → General*.
 - **`server.met` from an `https://` address.** Sancho downloads the list and sends the servers to the core. It is
   only once: with an `http://` address the core keeps it and updates the list by itself.
 - **Certificates that are not valid.** When an `https://` site has one, for example a server of your own network
@@ -153,14 +159,14 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ### Fixed
 
+- **Connecting again.** If you disconnected and connected at once, Sancho could go on with the data of the old connection,
+  and what you did then, such as pausing a download, did not reach the core.
 - **Servers without a name.** With some networks the table said `<unknown>` in English, in any language.
 - **Number of uploaders.** The header of *Uploaders*, in Transfers, could keep the old number when somebody stopped
   downloading, and so could the ones of the clients, the friends and the users of a room.
 - **Ed25519 keys in the SSH tunnel.** The installers and the self-contained jar could not use them, neither yours nor the
   one of the server.
 - **Minimum sources in the *Audio* tab of the searches.** The filter did nothing there.
-- **Connecting again.** If you disconnected and connected at once, Sancho could go on with the data of the old connection,
-  and what you did then, such as pausing a download, did not reach the core.
 - **Bar of chunks.** It was blurred with a display scaling over 100 %, and could skip some chunks. With more
   than 200 chunks, the one of the table could show only the first ones, about half of the file in the worst case. The
   one of the details did not change when a chunk was completed until the availability changed too.

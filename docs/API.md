@@ -132,6 +132,15 @@ Console commands (opcode 29) have no opcode 60: the core answers them only in th
 (`Eval command: reshare`) and a text that starts with "You are not allowed to". `ConsoleMessage` recognizes
 it and shows it in the status bar too, translated through the `refused.command*` keys if it knows the command.
 
+The *Status* tab reads the answers of three commands, which `ConsoleMessage.ask` sends and keeps out of the console. They are
+texts for people, so `CoreInfo` leaves out what it does not understand:
+
+| Command | What it reads |
+|---|---|
+| `runinfo` | `uptime: 3d 4h 12m 5s` |
+| `diskinfo` | a row for each folder: `<folder>\|<use>\|<used>\|<free>\|<% free>\|<file system>`, with sizes such as `14.0G`, or `---` if the core does not know |
+| `portinfo` | a row for each port: `<network>\|<port>\|<service>`, such as `client_port TCP+UDP`. The network of the ones of the core itself is `Core` |
+
 The core also says only in the console that its disk is full. `DiskSpace` keeps what it cannot do, and `DiskItem` shows it
 in the status bar (`sl.disk.*`):
 

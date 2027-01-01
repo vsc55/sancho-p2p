@@ -141,6 +141,7 @@ final class InterfaceIcons {
       this.put("transparency", DialogIcon.DROP, this.neutral);
       this.put("preferences", DialogIcon.GEAR, this.neutral);
       this.put("cabinet", DialogIcon.SERVER, this.neutral);
+      this.put("volume", DialogIcon.DISC, this.neutral);
       this.put("menu-connect", DialogIcon.PLUG, GREEN);
       this.put("menu-disconnect", new LineIcon(SIZE).draw(DialogIcon.PLUG, this.neutral).mark(DialogIcon.CROSS, RED));
       this.put("nuke", DialogIcon.POWER, RED);

@@ -37,7 +37,7 @@ public class DiskItem {
       this.label.setText(SResources.getString("sl.disk.full"));
       this.label.addMouseListener(new MouseAdapter() {
          public void mouseUp(MouseEvent event) {
-            DiskItem.this.statusLine.showNotice(DiskItem.this.getText(" "));
+            DiskItem.this.statusLine.repeatNotice(DiskItem.this.getText(" "));
          }
       });
       new Label(this.composite, SWT.SEPARATOR | SWT.VERTICAL).setLayoutData(WidgetFactory.createGridData(GridData.FILL_VERTICAL, -1, 0));

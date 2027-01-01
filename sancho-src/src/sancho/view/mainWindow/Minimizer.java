@@ -54,6 +54,10 @@ public class Minimizer implements MyObserver {
    public void forceClose() {
    }
 
+   // For a notice of the status bar that may not be seen there.
+   public void showNotice(String text) {
+   }
+
    public void restore() {
       if (Sancho.hasCollectionFactory()) {
          Sancho.getCore().getClientStats().deleteObserver(this);

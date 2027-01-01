@@ -171,6 +171,15 @@ public class StatusLine {
    // Any other text set in the meantime ends the notice.
    public void showNotice(String text) {
       if (!text.equals("") && !this.cLabel.isDisposed()) {
+         this.mainWindow.getNoticeHistory().add(text);
+         this.mainWindow.getMinimizer().showNotice(text);
+         this.repeatNotice(text);
+      }
+   }
+
+   // For one that was shown before.
+   public void repeatNotice(String text) {
+      if (!this.cLabel.isDisposed()) {
          if (!this.noticeVisible) {
             this.noticeVisible = true;
             this.textBeforeNotice = this.cLabel.getText();
