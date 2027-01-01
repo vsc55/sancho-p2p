@@ -61,8 +61,24 @@ Sancho keeps its settings in `sancho.pref`, in the `.sancho` folder of your home
 - Windows: `C:\Users\<you>\.sancho\`
 - Linux and macOS: `~/.sancho/`
 
-If there is a `sancho.pref` in the folder Sancho is started from, it uses that one instead. The passwords
-of the cores are saved in this file without encryption, so do not share it.
+If there is a `sancho.pref` in the folder Sancho is started from, it uses that one instead.
+
+### The saved passwords
+
+The passwords of the connections (the core, the SSH tunnel and its proxy) are encrypted in `sancho.pref`:
+
+- **Windows:** with your Windows account. Only you can read them, and only on that computer.
+- **Linux and macOS:** with the key of the file `sancho.key`, in the `.sancho` folder, which only your user can read. Anyone who has
+  both files can read the passwords, so do not share `sancho.key`.
+
+The encryption protects the passwords if somebody sees or receives the file. It does not protect them from a program that
+you run with your own user. If you do not want to save one, turn on *Ask for the password when connecting*.
+
+On another computer, or with another user, Sancho cannot read them: it says so, and you write them again.
+
+Versions before 0.9.20 saved the passwords without encryption. They are encrypted the first time that you open the new version, but
+the copy in the `backup` folder is exact, so it still has them as they were. When you are sure that you are not going back to that
+version, delete the copy.
 
 ## Install without questions (Windows)
 
