@@ -167,6 +167,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 - **Connecting again.** If you disconnected and connected at once, Sancho could go on with the data of the old connection,
   and what you did then, such as pausing a download, did not reach the core.
+- **Error when the connection is lost.** If it happened just when Sancho was updating the networks of the search, the window of
+  the errors appeared.
 - **Servers without a name.** With some networks the table said `<unknown>` in English, in any language.
 - **Number of uploaders.** The header of *Uploaders*, in Transfers, could keep the old number when somebody stopped
   downloading, and so could the ones of the clients, the friends and the users of a room.
