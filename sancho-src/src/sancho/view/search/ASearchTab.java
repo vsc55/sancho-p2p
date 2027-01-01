@@ -2,6 +2,11 @@ package sancho.view.search;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.accessibility.AccessibleAdapter;
+import org.eclipse.swt.accessibility.AccessibleEvent;
+import org.eclipse.swt.custom.CLabel;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.events.DisposeEvent;
 import org.eclipse.swt.events.DisposeListener;
@@ -24,8 +29,15 @@ import sancho.view.search.result.ResultViewFrame;
 import sancho.view.utility.NoDuplicatesCombo;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.dialogs.DialogIcon;
+import sancho.view.utility.dialogs.HeaderDialog;
+import sancho.view.utility.dialogs.InfoButton;
 
 public abstract class ASearchTab implements MyObserver {
+   public static final int MARGIN = 12;
+   private static final int LABEL_GAP = 4;
+   // The fields take the width that there is, whatever the size of their texts.
+   private static final int MIN_WIDTH = 40;
    protected static String S_NO_NETWORK = SResources.getString("s.m.noNetwork");
    protected static String S_ALL_NETWORKS = SResources.getString("s.m.all");
    protected Combo networkCombo;
@@ -36,6 +48,8 @@ public abstract class ASearchTab implements MyObserver {
    protected List searchComboList = new ArrayList();
    protected ResultViewFrame viewFrame;
    protected Combo searchTypeCombo;
+   protected Combo fileTypeCombo;
+   private final List<Combo> filterCombos = new ArrayList<>();
 
    public ASearchTab(ResultViewFrame resultViewFrame, SearchTab searchTab) {
       this.viewFrame = resultViewFrame;
@@ -61,26 +75,113 @@ public abstract class ASearchTab implements MyObserver {
       }
    }
 
+   // A field with its name above, in one of the two columns or in both.
+   private Composite createCell(Composite composite, int columns) {
+      Composite cell = new Composite(composite, SWT.NONE);
+      cell.setLayout(WidgetFactory.createGridLayout(1, 0, 0, 0, LABEL_GAP, false));
+      cell.setLayoutData(new GridData(SWT.FILL, SWT.END, true, false, columns, 1));
+      return cell;
+   }
+
+   // If the name does not fit, it is shortened and has a tooltip.
+   private static void createLabel(Composite parent, String name) {
+      CLabel label = new CLabel(parent, SWT.NONE);
+      label.setMargins(0, 0, 0, 0);
+      label.setText(HeaderDialog.escape(name));
+      GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
+      gridData.widthHint = MIN_WIDTH;
+      label.setLayoutData(gridData);
+   }
+
+   private static void setLayout(Combo combo, String name) {
+      GridData gridData = new GridData(SWT.FILL, SWT.CENTER, true, false);
+      gridData.widthHint = MIN_WIDTH;
+      combo.setLayoutData(gridData);
+      combo.getAccessible().addAccessibleListener(new AccessibleAdapter() {
+         public void getName(AccessibleEvent event) {
+            event.result = name;
+         }
+      });
+   }
+
    protected Combo createCombo(Composite composite, int style, String labelKey, String[] items) {
-      Label label = new Label(composite, 0);
-      label.setLayoutData(new GridData(256));
-      label.setText(SResources.getString(labelKey));
-      Combo combo = new Combo(composite, style | 4 | 2048);
-      combo.setLayoutData(new GridData(768));
+      return this.createCombo(composite, style, labelKey, items, 1);
+   }
+
+   protected Combo createCombo(Composite composite, int style, String labelKey, String[] items, int columns) {
+      String name = HeaderDialog.getLabelText(labelKey);
+      Composite cell = this.createCell(composite, columns);
+      createLabel(cell, name);
+      return this.createFilterCombo(cell, style, name, items);
+   }
+
+   private Combo createFilterCombo(Composite parent, int style, String name, String[] items) {
+      Combo combo = new Combo(parent, style | SWT.DROP_DOWN);
+      setLayout(combo, name);
       combo.setItems(items);
       combo.select(0);
+      combo.addListener(SWT.DefaultSelection, event -> this.performSearch());
+      this.filterCombos.add(combo);
       return combo;
    }
 
-   protected Combo createFileType(Composite composite) {
+   // The first item says that there is no filter. In a field where the user can type, it goes away to do it.
+   protected Combo createOptionalCombo(Composite composite, int style, String labelKey, String noneKey, String... items) {
+      Combo combo = this.createCombo(composite, style, labelKey, addNone(noneKey, items));
+      makeOptional(combo);
+      return combo;
+   }
+
+   protected static String[] addNone(String noneKey, String... items) {
+      return Stream.concat(Stream.of(SResources.getString(noneKey)), Stream.of(items)).toArray(String[]::new);
+   }
+
+   private static void makeOptional(Combo combo) {
+      if ((combo.getStyle() & SWT.READ_ONLY) == 0) {
+         combo.addListener(SWT.FocusIn, event -> {
+            if (getValue(combo).isEmpty()) {
+               combo.setText("");
+            }
+         });
+         combo.addListener(SWT.FocusOut, event -> {
+            if (getValue(combo).isEmpty()) {
+               combo.select(0);
+            }
+         });
+      }
+   }
+
+   // Empty if there is no filter.
+   protected static String getValue(Combo combo) {
+      String text = combo.getText().trim();
+      return text.equals(combo.getItem(0)) ? "" : text;
+   }
+
+   // The smallest and the largest one, in one row.
+   protected Combo[] createRangeCombos(Composite composite, String labelKey, String minKey, String maxKey, String... items) {
+      String name = HeaderDialog.getLabelText(labelKey);
+      Composite cell = this.createCell(composite, 2);
+      createLabel(cell, name);
+      Composite row = new Composite(cell, SWT.NONE);
+      row.setLayout(WidgetFactory.createGridLayout(3, 0, 0, LABEL_GAP * 2, 0, false));
+      row.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+      Combo minCombo = this.createFilterCombo(row, SWT.NONE, name + ", " + SResources.getString(minKey), addNone(minKey, items));
+      new Label(row, SWT.NONE).setText("\u2013");
+      Combo maxCombo = this.createFilterCombo(row, SWT.NONE, name + ", " + SResources.getString(maxKey), addNone(maxKey, items));
+      makeOptional(minCombo);
+      makeOptional(maxCombo);
+      return new Combo[]{minCombo, maxCombo};
+   }
+
+   protected void createFileType(Composite composite, int columns) {
       String[] items = new String[]{
          "s.m.all", "s.m.audio", "s.m.video", "s.m.image", "s.m.document", "s.m.program", "s.m.archive", "s.m.cdimage", "s.m.emulecollection"
       };
-      return this.createResCombo(composite, 8, "s.fileType", items);
+      this.fileTypeCombo = this.createCombo(composite, SWT.READ_ONLY, "s.fileType", getStrings(items), columns);
    }
 
-   protected Combo createIntegerCombo(Composite composite, int style, String labelKey, String[] items) {
-      Combo combo = this.createCombo(composite, style, labelKey, items);
+   protected Combo createIntegerCombo(Composite composite, String labelKey, String noneKey, String... items) {
+      Combo combo = this.createOptionalCombo(composite, SWT.NONE, labelKey, noneKey, items);
       combo.addKeyListener(new KeyAdapter() {
          public void keyPressed(KeyEvent event) {
             switch (event.keyCode) {
@@ -103,35 +204,38 @@ public abstract class ASearchTab implements MyObserver {
 
    protected Composite createMainComposite(CTabFolder folder) {
       Composite composite = new Composite(folder, 0);
-      composite.setLayout(WidgetFactory.createGridLayout(2, 7, 5, 5, 5, false));
+      composite.setLayout(WidgetFactory.createGridLayout(2, MARGIN, MARGIN, MARGIN, 10, true));
       return composite;
    }
 
    protected void createNetworkCombo(Composite composite) {
-      Label label = new Label(composite, 0);
-      label.setLayoutData(new GridData(256));
-      label.setText(SResources.getString("s.network"));
-      this.networkCombo = new Combo(composite, 2060);
-      this.networkCombo.setLayoutData(new GridData(768));
+      String name = HeaderDialog.getLabelText("s.network");
+      Composite cell = this.createCell(composite, 1);
+      createLabel(cell, name);
+      this.networkCombo = new Combo(cell, SWT.DROP_DOWN | SWT.READ_ONLY);
+      setLayout(this.networkCombo, name);
       this.syncNetworkCombo(true);
    }
 
-   protected Combo createResCombo(Composite composite, int style, String labelKey, String[] items) {
-      String[] localizedItems = new String[items.length];
-
-      for (int i = 0; i < items.length; i++) {
-         localizedItems[i] = SResources.getString(items[i]);
-      }
-
-      return this.createCombo(composite, style, labelKey, localizedItems);
+   private static String[] getStrings(String... keys) {
+      return Stream.of(keys).map(SResources::getString).toArray(String[]::new);
    }
 
-   protected Combo createSearchCombo(Composite composite, String labelKey) {
-      Label label = new Label(composite, 0);
-      label.setLayoutData(new GridData(256));
-      label.setText(SResources.getString(labelKey));
-      NoDuplicatesCombo combo = new NoDuplicatesCombo(composite, 2052);
-      combo.setLayoutData(new GridData(768));
+   private Combo createSearchCombo(Composite composite, String labelKey, int columns, boolean hasHelp) {
+      String name = HeaderDialog.getLabelText(labelKey);
+      Composite cell = this.createCell(composite, columns);
+      if (hasHelp) {
+         Composite title = new Composite(cell, SWT.NONE);
+         title.setLayout(WidgetFactory.createGridLayout(2, 0, 0, 5, 0, false));
+         Label label = new Label(title, SWT.NONE);
+         label.setText(HeaderDialog.escape(name));
+         new InfoButton(title, SResources.getString("s.searchTipText"));
+      } else {
+         createLabel(cell, name);
+      }
+
+      NoDuplicatesCombo combo = new NoDuplicatesCombo(cell, SWT.DROP_DOWN);
+      setLayout(combo, name);
       combo.addKeyListener(new KeyAdapter() {
          public void keyPressed(KeyEvent event) {
             if (event.character == '\r' || event.character == 16777296) {
@@ -153,8 +257,17 @@ public abstract class ASearchTab implements MyObserver {
       }
    }
 
-   protected Combo createSavedSearchCombo(Composite composite, String labelKey, final String prefKey) {
-      Combo combo = this.createSearchCombo(composite, labelKey);
+   // The main field, with help about the words.
+   protected void createMainSearchCombo(Composite composite, String labelKey, String prefKey) {
+      this.searchCombo = this.createSavedSearchCombo(composite, labelKey, prefKey, 2, true);
+   }
+
+   protected Combo createSavedSearchCombo(Composite composite, String labelKey, String prefKey) {
+      return this.createSavedSearchCombo(composite, labelKey, prefKey, 1, false);
+   }
+
+   private Combo createSavedSearchCombo(Composite composite, String labelKey, final String prefKey, int columns, boolean hasHelp) {
+      Combo combo = this.createSearchCombo(composite, labelKey, columns, hasHelp);
       if (PreferenceLoader.loadBoolean("searchSaveEntries")) {
          combo.setItems(PreferenceLoader.loadStringArray(prefKey + ".sArray"));
       }
@@ -172,9 +285,8 @@ public abstract class ASearchTab implements MyObserver {
       return combo;
    }
 
-   protected Combo createSearchTypeCombo(Composite composite) {
-      String[] items = new String[]{"s.st.remote", "s.st.local", "s.st.subscribe"};
-      return this.createResCombo(composite, 8, "s.searchType", items);
+   protected void createSearchTypeCombo(Composite composite) {
+      this.searchTypeCombo = this.createCombo(composite, SWT.READ_ONLY, "s.searchType", getStrings("s.st.remote", "s.st.local", "s.st.subscribe"));
    }
 
    public void createSeparator(Composite composite) {
@@ -185,6 +297,40 @@ public abstract class ASearchTab implements MyObserver {
    }
 
    public abstract Control createTab(CTabFolder folder);
+
+   public abstract DialogIcon getIcon();
+
+   public void clear() {
+      for (Object combo : this.searchComboList) {
+         if (((Combo)combo).isEnabled()) {
+            ((Combo)combo).setText("");
+         }
+      }
+
+      this.filterCombos.forEach(combo -> combo.select(0));
+      this.networkCombo.select(this.networkCombo.getItemCount() - 1);
+      this.setFocus();
+   }
+
+   // So that what the tabs have in common does not have to be filled again after a change of tab.
+   public void copyFrom(ASearchTab other) {
+      if (this.searchCombo.isEnabled() && other.searchCombo.isEnabled()) {
+         this.searchCombo.setText(other.searchCombo.getText());
+      }
+
+      copySelection(other.networkCombo, this.networkCombo);
+      copySelection(other.searchTypeCombo, this.searchTypeCombo);
+      if (this.fileTypeCombo != null && other.fileTypeCombo != null) {
+         copySelection(other.fileTypeCombo, this.fileTypeCombo);
+      }
+   }
+
+   private static void copySelection(Combo source, Combo target) {
+      int index = target.indexOf(source.getText());
+      if (index != -1) {
+         target.select(index);
+      }
+   }
 
    public abstract String getText();
 

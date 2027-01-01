@@ -72,6 +72,11 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   `deb`, also in the filter of the downloads by type.
 - **New start window and *About*.** They keep the logo and the lettering of Sancho, now on white and sharp with any
   display scaling. The start window has the icons of the tabs, which turn green as each one is ready.
+- **Search panel.** The *Simple*, *Advanced* and *Audio* tabs have icons, with each name above its field and the filters in
+  two columns, and the minimum and the maximum size are together. An empty filter says so, for example *Any*. What you
+  type, the network and the types go with you when you change the tab, the Enter key searches from any field, and *Clear*
+  empties them all. The help about `AND`, `OR` and `ANDNOT` is in the **i** next to the name. In a low window there is a
+  scroll bar.
 - **Web services.** The menu of a file, and the information of a search result, have *ed2k statistics*: the servers that
   have the file, its names, its sources and its history, from [ed2k-stats](https://ed2k.shortypower.org/). Bitzi, Filehash,
   Razorback2 and Emugle are no longer there: they have closed, and some of their addresses now belong to others. The
@@ -132,6 +137,7 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 - **Ed25519 keys in the SSH tunnel.** The installers and the self-contained jar could not use them, neither yours nor the
   one of the server.
+- **Minimum sources in the *Audio* tab of the searches.** The filter did nothing there.
 - **Bar of chunks.** It was blurred with a display scaling over 100 %, and could skip some chunks. With more
   than 200 chunks, the one of the table could show only the first ones, about half of the file in the worst case. The
   one of the details did not change when a chunk was completed until the availability changed too.

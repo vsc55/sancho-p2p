@@ -1,18 +1,19 @@
 package sancho.view;
 
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabFolder2Adapter;
 import org.eclipse.swt.custom.CTabFolderEvent;
 import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.custom.SashForm;
+import org.eclipse.swt.custom.ScrolledComposite;
 import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Label;
 import sancho.view.search.ASearchTab;
 import sancho.view.search.SearchTab_Advanced;
 import sancho.view.search.SearchTab_Audio;
@@ -23,25 +24,22 @@ import sancho.view.search.result.ResultViewFrame;
 import sancho.view.utility.AbstractTab;
 import sancho.view.utility.SResources;
 import sancho.view.utility.WidgetFactory;
+import sancho.view.utility.dialogs.UnderlineTabRenderer;
 import sancho.view.viewer.GView;
 
 public class SearchTab extends AbstractTab {
-   private Composite composite;
+   private static final int BUTTON_HEIGHT = 32;
+   private static final int BUTTON_MARGIN = 12;
    private CTabFolder resultsCTabFolder;
    private ResultViewFrame resultViewFrame;
    private Button searchButton;
    private CTabFolder searchCTabFolder;
    private ASearchTab[] searchTabs;
+   private ASearchTab shownSearch;
+   private ScrolledComposite searchScroll;
 
    public SearchTab(MainWindow mainWindow, String name) {
       super(mainWindow, name);
-   }
-
-   protected Button createButton(Composite parent, String name, SelectionAdapter selectionAdapter) {
-      Button button = new Button(this.composite, 8);
-      button.setText(SResources.getString(name));
-      button.addSelectionListener(selectionAdapter);
-      return button;
    }
 
    protected void createContents(Composite parent) {
@@ -83,9 +81,17 @@ public class SearchTab extends AbstractTab {
    }
 
    private void createLeftSash(Composite parent) {
-      parent.setLayout(WidgetFactory.createGridLayout(1, 0, 0, 0, 0, false));
-      this.searchCTabFolder = WidgetFactory.createCTabFolder(parent);
-      this.searchCTabFolder.setLayoutData(new GridData(768));
+      this.searchScroll = new ScrolledComposite(parent, SWT.V_SCROLL);
+      this.searchScroll.setExpandHorizontal(true);
+      this.searchScroll.setExpandVertical(true);
+      this.searchScroll.setShowFocusedControl(true);
+      Composite content = new Composite(this.searchScroll, SWT.NONE);
+      GridLayout gridLayout = WidgetFactory.createGridLayout(1, 0, 0, 0, 0, false);
+      gridLayout.marginBottom = ASearchTab.MARGIN;
+      content.setLayout(gridLayout);
+      this.searchScroll.setContent(content);
+      this.searchCTabFolder = UnderlineTabRenderer.createTabFolder(content);
+      this.searchCTabFolder.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false));
       this.searchTabs = new ASearchTab[]{
          new SearchTab_Simple(this.resultViewFrame, this), new SearchTab_Advanced(this.resultViewFrame, this), new SearchTab_Audio(this.resultViewFrame, this)
       };
@@ -93,9 +99,13 @@ public class SearchTab extends AbstractTab {
       for (int i = 0; i < this.searchTabs.length; i++) {
          CTabItem tabItem = new CTabItem(this.searchCTabFolder, 0);
          tabItem.setText(this.searchTabs[i].getText());
+         UnderlineTabRenderer.setIcon(tabItem, this.searchTabs[i].getIcon());
          Control control = this.searchTabs[i].createTab(this.searchCTabFolder);
          if (i == 0) {
             tabItem.setControl(control);
+         } else {
+            // Without this, the Tab key goes through its fields, which are not seen.
+            control.setVisible(false);
          }
 
          tabItem.setData("myControl", control);
@@ -105,6 +115,9 @@ public class SearchTab extends AbstractTab {
       this.searchCTabFolder.addSelectionListener(new SelectionAdapter() {
          public void widgetSelected(SelectionEvent event) {
             CTabItem tabItem = (CTabItem)event.item;
+            ASearchTab search = (ASearchTab)tabItem.getData();
+            search.copyFrom(SearchTab.this.shownSearch);
+            SearchTab.this.shownSearch = search;
             tabItem.setControl((Control)tabItem.getData("myControl"));
 
             for (int i = 0; i < SearchTab.this.searchCTabFolder.getItems().length; i++) {
@@ -113,19 +126,20 @@ public class SearchTab extends AbstractTab {
                }
             }
 
-            SearchTab.this.searchCTabFolder.getParent().layout();
+            SearchTab.this.layoutSearch();
          }
       });
       this.searchCTabFolder.setSelection(0);
-      Composite composite = new Composite(parent, 0);
-      composite.setLayout(WidgetFactory.createGridLayout(1, 2, 0, 0, 0, false));
-      composite.setLayoutData(new GridData(768));
-      Label label = new Label(composite, 258);
-      label.setLayoutData(new GridData(768));
-      Composite composite2 = new Composite(composite, 0);
-      composite2.setLayout(WidgetFactory.createGridLayout(1, 7, 5, 0, 0, false));
-      composite2.setLayoutData(new GridData(768));
-      this.createSearchButton(composite2);
+      this.shownSearch = this.searchTabs[0];
+      this.createButtons(content);
+      this.layoutSearch();
+   }
+
+   // The tabs do not have the same height. If it does not fit in the window, there is a scroll bar.
+   private void layoutSearch() {
+      Composite content = (Composite)this.searchScroll.getContent();
+      this.searchScroll.setMinHeight(content.computeSize(SWT.DEFAULT, SWT.DEFAULT).y);
+      content.layout();
    }
 
    private void createRightSash(CTabFolder tabFolder) {
@@ -154,18 +168,24 @@ public class SearchTab extends AbstractTab {
       });
    }
 
-   private void createSearchButton(Composite parent) {
-      this.composite = new Composite(parent, 0);
-      GridData gridData = new GridData(768);
-      gridData.heightHint = 40;
-      gridData.horizontalSpan = 2;
-      this.composite.setLayoutData(gridData);
-      this.composite.setLayout(new FillLayout());
-      this.searchButton = this.createButton(this.composite, "s.search", new SelectionAdapter() {
-         public void widgetSelected(SelectionEvent event) {
-            SearchTab.this.getSearch().performSearch();
-         }
-      });
+   private void createButtons(Composite parent) {
+      Composite buttons = new Composite(parent, SWT.NONE);
+      buttons.setLayout(WidgetFactory.createGridLayout(2, ASearchTab.MARGIN, 0, 8, 0, false));
+      buttons.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false));
+      this.searchButton = this.createButton(buttons, "s.search", true);
+      this.searchButton.setImage(SResources.getImage("search_complete"));
+      this.searchButton.addListener(SWT.Selection, event -> this.getSearch().performSearch());
+      this.createButton(buttons, "mi.clear", false).addListener(SWT.Selection, event -> this.getSearch().clear());
+   }
+
+   private Button createButton(Composite parent, String key, boolean grows) {
+      Button button = new Button(parent, SWT.PUSH);
+      button.setText(SResources.getString(key));
+      GridData gridData = new GridData(SWT.FILL, SWT.CENTER, grows, false);
+      gridData.heightHint = BUTTON_HEIGHT;
+      gridData.widthHint = button.computeSize(SWT.DEFAULT, SWT.DEFAULT).x + BUTTON_MARGIN * 2;
+      button.setLayoutData(gridData);
+      return button;
    }
 
    protected void createViewFrames(SashForm sashForm) {

@@ -1,6 +1,7 @@
 package sancho.view.search;
 
 import java.util.StringTokenizer;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import sancho.model.mldonkey.utility.SearchQuery;
@@ -19,46 +20,52 @@ public abstract class ASearchTab2 extends ASearchTab {
       super(resultViewFrame, searchTab);
    }
 
-   public void addMaxSizeToQuery(SearchQuery query, Combo combo) {
-      if (!combo.getText().equals("")) {
-         query.setMaxSize(this.parseSizeCombo(combo));
-      }
+   // The filters at the end of both tabs.
+   protected void createLimits(Composite composite) {
+      this.createSeparator(composite);
+      Combo[] sizes = this.createRangeCombos(
+         composite, "dd.f.size", "s.min", "s.max", "100 KB", "200 KB", "500 KB", "1 MB", "5 MB", "50 MB", "100 MB", "250 MB", "500 MB", "1 GB", "2 GB", "3 GB"
+      );
+      this.minCombo = sizes[0];
+      this.maxCombo = sizes[1];
+      this.minAvailCombo = this.createOptionalCombo(composite, SWT.NONE, "s.minAvail", "s.any", "3", "5", "10", "25", "50");
+      this.resultCombo = this.createIntegerCombo(composite, "s.maxResults", "ac.noLimit", "50", "100", "200", "400");
    }
 
-   public void addMinSizeToQuery(SearchQuery query, Combo combo) {
-      if (!combo.getText().equals("")) {
-         query.setMinSize(this.parseSizeCombo(combo));
+   protected void addLimitsToQuery(SearchQuery query) {
+      if (!getValue(this.minCombo).isEmpty()) {
+         query.setMinSize(this.parseSizeCombo(this.minCombo));
       }
-   }
 
-   public void addMaxResultsToQuery(SearchQuery query, Combo combo) {
-      if (!combo.getText().equals("")) {
-         int maxResults = 0;
+      if (!getValue(this.maxCombo).isEmpty()) {
+         query.setMaxSize(this.parseSizeCombo(this.maxCombo));
+      }
 
+      String maxResults = getValue(this.resultCombo);
+      if (!maxResults.isEmpty()) {
          try {
-            maxResults = Integer.parseInt(this.resultCombo.getText());
+            query.setMaxSearchResults(Integer.parseInt(maxResults));
          } catch (NumberFormatException notANumber) {
-            maxResults = 100;
+            query.setMaxSearchResults(100);
          }
+      }
 
-         query.setMaxSearchResults(maxResults);
+      String format = getValue(this.formatCombo);
+      if (!format.isEmpty()) {
+         query.setFormat(format);
       }
    }
 
-   protected Combo createMinMaxCombo(Composite composite, int style, String labelKey) {
-      String[] items = new String[]{"", "100 KB", "200 KB", "500 KB", "1 MB", "5 MB", "50 MB", "100 MB", "250 MB", "500 MB", "1 GB", "2 GB", "3 GB"};
-      return this.createCombo(composite, style, labelKey, items);
-   }
-
-   public int parseMinAvail() {
+   // The core does not have this filter.
+   protected void setMinAvail(int searchId) {
       int minAvail;
       try {
-         minAvail = Integer.parseInt(this.minAvailCombo.getText());
+         minAvail = Integer.parseInt(getValue(this.minAvailCombo));
       } catch (NumberFormatException notANumber) {
          minAvail = 0;
       }
 
-      return minAvail;
+      this.viewFrame.getCore().getResultCollection().setMinAvail(searchId, minAvail);
    }
 
    public long parseSizeCombo(Combo combo) {
