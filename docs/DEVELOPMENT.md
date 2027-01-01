@@ -274,4 +274,6 @@ which Git ignores.
 - **Home page:** `docs/README.md`, which is also what GitHub shows when you open the folder.
 - **Changelog page:** `tools/docs/hooks.py` creates it from `CHANGELOG.md`, so there is nothing to copy.
   In the site, that file also turns the links to files outside `docs/` into links to GitHub.
+- **Diagrams** are Mermaid blocks, which the browser draws, so `--strict` does not find their errors: open the page to
+  check them. In a `sequenceDiagram`, do not write `;` in the texts, because it ends the instruction.
 - **Versions** of MkDocs and the theme are fixed in `tools/docs/requirements.txt`.

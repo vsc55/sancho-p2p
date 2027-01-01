@@ -154,22 +154,22 @@ Source: `Sancho.main` (`sancho/core/Sancho.java`).
 ```mermaid
 sequenceDiagram
     autonumber
-    participant M as "Sancho.main (UI thread)"
-    participant CF as "CoreFactory (connect thread, daemon)"
-    participant Core as "MLDonkeyCore (reader thread, daemon)"
-    participant K as "MLDonkey core"
+    participant M as Sancho.main (UI thread)
+    participant CF as CoreFactory (connect thread, daemon)
+    participant Core as MLDonkeyCore (reader thread, daemon)
+    participant K as MLDonkey core
 
-    M->>M: new Display(); parseArgs; init prefs/i18n
+    M->>M: new Display(), parseArgs, init prefs/i18n
     M->>CF: new SSHCoreFactory + initialize()
     Note over CF: connect loop polls every 1s
-    M->>M: interactiveLaunch(): Splash; maybe spawnCore()
+    M->>M: interactiveLaunch(): Splash, maybe spawnCore()
     M->>CF: interactiveConnect()
     CF->>K: optional SSH tunnel, then new Socket(host,port)
-    CF->>Core: new MLDonkeyCore(socket,...); start reader thread
+    CF->>Core: new MLDonkeyCore(socket,...), start reader thread
     Core->>K: send GUI protocol version (op 0 = 44)
     K-->>Core: core protocol
-    Core->>K: password (op 52); interested-in-sources; get-version
-    Note over Core: build CollectionFactory; start 777ms Timer
+    Core->>K: password (op 52), interested-in-sources, get-version
+    Note over Core: build CollectionFactory, start 777ms Timer
     M->>M: new MainWindow(display) runs the SWT event loop
 ```
 
@@ -187,16 +187,16 @@ processMessage(opcode, messageBuffer)` while `connected`. See
 ```mermaid
 sequenceDiagram
     autonumber
-    participant K as "MLDonkey core"
-    participant Core as "MLDonkeyCore (reader thread)"
-    participant FC as "FileCollection"
-    participant F as "File"
-    participant UI as "content provider / table (UI thread)"
+    participant K as MLDonkey core
+    participant Core as MLDonkeyCore (reader thread)
+    participant FC as FileCollection
+    participant F as File
+    participant UI as content provider / table (UI thread)
 
     K-->>Core: op 46 (R_FILE_DOWNLOAD_UPDATE)
     Core->>FC: processMessage(46, buffer)
-    FC->>F: readUpdate(buffer) mutates downloaded/rate; sets changedBits
-    F->>F: notifyChangedProperties() (setChanged; notifyObservers)
+    FC->>F: readUpdate(buffer) mutates downloaded/rate, sets changedBits
+    F->>F: notifyChangedProperties() (setChanged, notifyObservers)
     FC->>FC: setChanged()
     Note over FC: throttled sendUpdate() every updateDelay*777ms if hasChanged()
     FC-->>UI: observer callback
