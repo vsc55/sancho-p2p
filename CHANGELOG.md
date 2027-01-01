@@ -82,6 +82,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   type, the network and the types go with you when you change the tab, the Enter key searches from any field, and *Clear*
   empties them all. The help about `AND`, `OR` and `ANDNOT` is in the **i** next to the name. In a low window there is a
   scroll bar.
+- **One text for the two consoles.** The tab and the console at the bottom always show the same, also what you type, and
+  *Clear* empties both. Before, what the core said while no console was open was only in the first one that you opened, and
+  a closed one lost what came in the meantime. Each one has its own scroll: if you go up to read something, a new text no
+  longer takes you to the end, and if you are at the end, you stay there when the size of the console changes.
 - **Web services.** The menu of a file, and the information of a search result, have *ed2k statistics*: the servers that
   have the file, its names, its sources and its history, from [ed2k-stats](https://ed2k.shortypower.org/). Bitzi, Filehash,
   Razorback2 and Emugle are no longer there: they have closed, and some of their addresses now belong to others. The

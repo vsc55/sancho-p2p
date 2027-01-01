@@ -2,10 +2,9 @@ package sancho.view.statusline;
 
 import org.eclipse.swt.custom.SashForm;
 import org.eclipse.swt.widgets.Composite;
-import sancho.core.Sancho;
-import sancho.model.mldonkey.ConsoleMessage;
 import sancho.utility.MyObservable;
 import sancho.view.console.Console;
+import sancho.view.console.ConsoleBuffer;
 import sancho.view.console.ConsoleViewFrame;
 import sancho.view.utility.WidgetFactory;
 
@@ -14,19 +13,19 @@ public class StatusConsole implements IStatusItem {
    private Composite pageContainer;
    private SashForm sashForm;
    private Console console;
+   private ConsoleBuffer buffer;
    private ConsoleViewFrame viewFrame;
    private boolean isVisible;
 
-   public StatusConsole(SashForm sashForm, Composite pageContainer, Composite composite) {
+   public StatusConsole(SashForm sashForm, Composite pageContainer, Composite composite, ConsoleBuffer buffer) {
       this.sashForm = sashForm;
       this.pageContainer = pageContainer;
       this.composite = composite;
       this.viewFrame = new ConsoleViewFrame(this.composite, "tab.console", "tab.console.buttonSmall", null);
-      this.console = new Console(this.viewFrame.getChildComposite(), 0);
-      if (this.isVisible()) {
-         this.isVisible = true;
-         this.observe(true);
-      }
+      this.console = new Console(this.viewFrame.getChildComposite(), 0, buffer);
+      this.isVisible = this.isVisible();
+      this.buffer = buffer;
+      buffer.observeCore();
    }
 
    public boolean isVisible() {
@@ -40,7 +39,6 @@ public class StatusConsole implements IStatusItem {
    public void setVisible(boolean visible) {
       WidgetFactory.toggleMaximizedSashFormControl(this.sashForm, this.pageContainer);
       this.isVisible = visible;
-      this.observe(visible);
    }
 
    // If it was open, it opens again when it is no longer hidden.
@@ -48,37 +46,10 @@ public class StatusConsole implements IStatusItem {
       if (hidden != WidgetFactory.hasHiddenControl(this.sashForm)) {
          WidgetFactory.setSashFormControlHidden(this.sashForm, this.composite, hidden);
          this.isVisible = this.isVisible();
-         this.observe(this.isVisible);
       }
    }
 
    public void update(MyObservable observable, Object value, int id) {
-      if (observable instanceof ConsoleMessage) {
-         this.updateConsole((String)value);
-      }
-   }
-
-   public void updateConsole(final String text) {
-      if (this.composite != null && !this.composite.isDisposed()) {
-         this.composite.getDisplay().asyncExec(new Runnable() {
-            public void run() {
-               if (Sancho.hasCollectionFactory() && StatusConsole.this.console != null && !StatusConsole.this.console.isDisposed()) {
-                  StatusConsole.this.console.appendCoreText(text);
-               }
-            }
-         });
-      }
-   }
-
-   public void observe(boolean enabled) {
-      if (enabled) {
-         if (Sancho.hasCollectionFactory()) {
-            Sancho.getCore().getConsoleMessage().addObserver(this);
-            this.updateConsole(Sancho.getCore().getConsoleMessage().getMessage());
-         }
-      } else if (Sancho.hasCollectionFactory()) {
-         Sancho.getCore().getConsoleMessage().deleteObserver(this);
-      }
    }
 
    public void updateDisplay() {
@@ -87,8 +58,8 @@ public class StatusConsole implements IStatusItem {
    }
 
    public void setConnected(boolean connected) {
-      if (connected && this.isVisible) {
-         this.observe(true);
+      if (connected) {
+         this.buffer.observeCore();
       }
    }
 }

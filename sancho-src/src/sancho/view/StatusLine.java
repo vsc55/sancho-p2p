@@ -102,7 +102,7 @@ public class StatusLine {
       });
       this.cLabel.setText("");
       this.addSeparator(this.statusLineComposite);
-      this.statusConsole = new StatusConsole(sashForm, composite, composite2);
+      this.statusConsole = new StatusConsole(sashForm, composite, composite2, mainWindow.getConsoleBuffer());
       this.statusItemList.add(this.statusConsole);
       // The win32-specific link entry paired with the removed WebBrowserTab_win32;
       // the standard WebBrowserTab is now used everywhere, so use LinkEntryItem.

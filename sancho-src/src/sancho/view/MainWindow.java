@@ -44,6 +44,7 @@ import sancho.utility.MyObservable;
 import sancho.utility.MyObserver;
 import sancho.utility.SwissArmy;
 import sancho.utility.VersionInfo;
+import sancho.view.console.ConsoleBuffer;
 import sancho.view.mainWindow.CToolBar;
 import sancho.view.mainWindow.MenuBar;
 import sancho.view.mainWindow.Minimizer;
@@ -102,6 +103,8 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
       SHARES, AccountCollection::canUseShares, CONSOLE, AccountCollection::canUseConsole
    );
    private final Set<Integer> hiddenTabs = new HashSet<>();
+   // For the tab and for the one of the status bar.
+   private final ConsoleBuffer consoleBuffer = new ConsoleBuffer();
    private boolean uploadsHidden;
 
    public MainWindow(Display display) {
@@ -403,6 +406,10 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
             ((TransferTab)tab).setUploadsHidden(this.uploadsHidden);
          }
       }
+   }
+
+   public ConsoleBuffer getConsoleBuffer() {
+      return this.consoleBuffer;
    }
 
    private void updateStatusConsole() {

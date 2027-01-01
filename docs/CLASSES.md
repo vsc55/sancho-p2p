@@ -99,7 +99,7 @@ Subpackage `sancho.view.mainWindow`: `MenuBar` (File/View/Tools/Help menus, rebu
 | `ServerTab` | Known servers + users of the selected server |
 | `SharesTab` | Shared/uploaded files (`UploadTableView`). `MainWindow.updateTabs` removes it if `AccountCollection.canUseShares` says that the user can neither list nor add them (`TAB_PERMISSIONS` has the tabs that need a permission). `SharedFileDetailDialog` asks for the clients that download a file (opcode 57) while it is open, and finds them by network and name |
 | `StatisticTab` | Bandwidth graphs (`GraphCanvas`) + per-network tables |
-| `ConsoleTab` | MLDonkey text console; highlights the lines of errors, refused requests and warnings (`Console.appendCoreText`). It is hidden, and the one of the status bar (`StatusConsole`) too, if `AccountCollection.canUseConsole` says so; `ConsoleMessage` still reads the texts and shows its notices |
+| `ConsoleTab` | MLDonkey text console; its text is in a `ConsoleBuffer` of `MainWindow`, which it shares with the one of the status bar (`StatusConsole`) and which highlights the lines of errors, refused requests and warnings. The chats use the same class `Console`, each one with its own buffer. SWT shares the text of several `StyledText`, but not its styles, so the buffer sets them in each one. Both are hidden if `AccountCollection.canUseConsole` says so; `ConsoleMessage` still reads the texts and shows its notices |
 | `FriendsTab` | Friends + their dirs/files + private messages |
 | `RoomsTab` | Rooms (one `CTabItem` per room) + users + chat |
 | `WebBrowserTab` | Embedded browser (favorites, drag-to-download) |

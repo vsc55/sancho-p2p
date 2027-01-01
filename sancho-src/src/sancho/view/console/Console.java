@@ -1,10 +1,5 @@
 package sancho.view.console;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
-import java.util.ArrayList;
-import java.util.List;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.StyleRange;
 import org.eclipse.swt.custom.StyledText;
@@ -16,7 +11,6 @@ import org.eclipse.swt.events.MouseMoveListener;
 import org.eclipse.swt.events.MouseTrackAdapter;
 import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Cursor;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.GridData;
@@ -36,35 +30,22 @@ import sancho.view.utility.WebLauncher;
 import sancho.view.utility.WidgetFactory;
 
 public class Console {
-   static Pattern regex;
-   // The core has no mark for these lines, so they are recognized by their fixed English text.
-   // "CommandCloseSocket" only means that the user typed a command to close the connection.
-   private static final Pattern ERROR_LINE = Pattern.compile(
-      "^(?!from_gui: exception .*CommandCloseSocket)(?:You are not allowed to |Failure: |Error:? |Exception |from_gui: exception "
-         + "|Unable to match URL : |Unable to download : |Unknown URL protocol |url not added to web_infos: |https addresses are not supported"
-         + "|.* not downloaded: |requesting web_infos .*\\(no: |No such command |Bad number of |No file number |Too many failed logins, try again in "
-         + "|Option .* does not exist|.* paused, exception ).*$",
-      Pattern.MULTILINE
-   );
-   private static final Pattern WARNING_LINE = Pattern.compile(
-      "^(?!.* has enough space again)(?:WARNING: |SECURITY WARNING: |(?:Temp|Base|Logfile) directory is full|DNS resolution does not work|tracker added, but only ).*$",
-      Pattern.MULTILINE
-   );
-   protected List commandHistory = new ArrayList();
+   private final ConsoleBuffer buffer;
    protected Composite composite;
-   protected Color highlightColor;
-   private Color errorColor;
-   private Color warningColor;
-   protected int historyMark = 0;
    protected StyledText infoDisplay;
    protected Text input;
-   protected final int MAX_LINES = PreferenceLoader.loadInt("consoleMaxLines");
    protected Cursor handCursor;
    protected boolean usingHand;
-   protected boolean underlineURLs;
 
    public Console(Composite parent, int style) {
+      this(parent, style, new ConsoleBuffer());
+   }
+
+   // Consoles with the same buffer have the same text.
+   public Console(Composite parent, int style, ConsoleBuffer buffer) {
+      this.buffer = buffer;
       this.createContents(parent, style);
+      buffer.addView(this.infoDisplay);
       this.handCursor = new Cursor(this.infoDisplay.getDisplay(), 21);
       // Shows the hand cursor while the pointer hovers over an underlined URL.
       this.infoDisplay.addMouseMoveListener(new MouseMoveListener() {
@@ -155,118 +136,12 @@ public class Console {
    }
 
    public void append(String text) {
-      int lineCount;
-      if ((lineCount = this.infoDisplay.getLineCount()) > this.MAX_LINES) {
-         this.infoDisplay.replaceTextRange(0, this.infoDisplay.getOffsetAtLine(lineCount - this.MAX_LINES + 5), "");
-      }
-
-      this.infoDisplay.setCaretOffset(this.infoDisplay.getText().length());
-      this.infoDisplay.append(text);
-      if (this.underlineURLs) {
-         int base = this.infoDisplay.getCharCount();
-         base -= text.length();
-         Matcher matcher = regex.matcher(text);
-         while (matcher.find()) {
-            String match = matcher.group();
-            int start = matcher.start();
-            int end = matcher.end();
-            if (match.startsWith("\"")) {
-                  start++;
-               }
-
-               if (match.endsWith("\"")) {
-                  end--;
-               } else if (match.endsWith(".")) {
-                  end--;
-               } else if (match.endsWith(",")) {
-                  end--;
-               } else if (match.endsWith("?")) {
-                  end--;
-               }
-
-               int length = end - start;
-               if (length > 1) {
-                  StyleRange styleRange = new StyleRange();
-                  styleRange.start = base + start;
-                  styleRange.length = length;
-                  styleRange.underline = true;
-                  this.infoDisplay.setStyleRange(styleRange);
-               }
-            }
-      }
-
-      this.infoDisplay.setCaretOffset(this.infoDisplay.getCaretOffset() + text.length() + 1);
-      this.infoDisplay.showSelection();
-   }
-
-   // For text written by the core, not for chats: there anybody could write such a line.
-   public void appendCoreText(String text) {
-      this.append(text);
-      this.highlightLines(text, ERROR_LINE, this.errorColor);
-      this.highlightLines(text, WARNING_LINE, this.warningColor);
-   }
-
-   private void highlightLines(String text, Pattern pattern, Color color) {
-      int base = this.infoDisplay.getCharCount() - text.length();
-      Matcher matcher = pattern.matcher(text);
-
-      while (matcher.find()) {
-         this.updateStyle(base + matcher.start(), matcher.end() - matcher.start(), color, SWT.BOLD);
-      }
-   }
-
-   private void updateStyle(int start, int length, Color color, int fontStyle) {
-      StyleRange[] existing = this.infoDisplay.getStyleRanges(start, length);
-      if (existing == null) {
-         StyleRange styleRange = new StyleRange();
-         styleRange.start = start;
-         styleRange.length = length;
-         styleRange.foreground = color;
-         styleRange.fontStyle = fontStyle;
-         this.infoDisplay.setStyleRange(styleRange);
-      } else {
-         int cursor = start;
-
-         for (int i = 0; i < existing.length; i++) {
-            int rangeStart = existing[i].start;
-            if (cursor < rangeStart) {
-               StyleRange gapRange = new StyleRange();
-               gapRange.start = cursor;
-               gapRange.length = rangeStart - cursor;
-               gapRange.foreground = color;
-               gapRange.fontStyle = fontStyle;
-               this.infoDisplay.setStyleRange(gapRange);
-            }
-
-            cursor = rangeStart + existing[i].length;
-            existing[i].foreground = color;
-            existing[i].fontStyle = fontStyle;
-            this.infoDisplay.setStyleRange(existing[i]);
-         }
-
-         if (cursor < start + length) {
-            StyleRange tailRange = new StyleRange();
-            tailRange.start = cursor;
-            tailRange.length = start + length - cursor;
-            tailRange.foreground = color;
-            tailRange.fontStyle = fontStyle;
-            this.infoDisplay.setStyleRange(tailRange);
-         }
-      }
+      this.buffer.append(text);
    }
 
    public void appendInput() {
       this.prefixAppend();
-      String text = this.input.getText();
-      this.appendNewLine(text);
-      int offset = this.infoDisplay.getCharCount() - text.length() - this.getLineDelimiter().length();
-      this.updateStyle(offset, text.length(), this.highlightColor, SWT.NORMAL);
-   }
-
-   public void appendNewLine(String text) {
-      if (!this.infoDisplay.isDisposed()) {
-         this.append(text + this.infoDisplay.getLineDelimiter());
-      }
+      this.buffer.appendInput(this.input.getText(), this.infoDisplay);
    }
 
    protected void createContents(Composite parent, int style) {
@@ -296,7 +171,7 @@ public class Console {
       });
       this.addMenuItem(menu, "mi.clear", "clear", new SelectionAdapter() {
          public void widgetSelected(SelectionEvent event) {
-            infoDisplay.replaceTextRange(0, infoDisplay.getText().length(), "");
+            buffer.clear();
          }
       });
       this.addMenuItem(menu, "l.find", "search_small", new SelectionAdapter() {
@@ -314,47 +189,25 @@ public class Console {
             if ((event.stateMask & SWT.MOD1) != 0 && event.keyCode == 102) {
                new FindDialog().open();
             } else if ((event.stateMask & SWT.MOD1) != 0 && event.keyCode == 108) {
-               infoDisplay.replaceTextRange(0, infoDisplay.getText().length(), "");
+               buffer.clear();
             } else {
                switch (event.keyCode) {
                   case 13:
                   case 16777296:
                      appendInput();
                      sendMessage();
-                     if (input.getText().length() > 0) {
-                        if (commandHistory.contains(input.getText())) {
-                           commandHistory.remove(input.getText());
-                        }
-
-                        commandHistory.add(input.getText());
-                        historyMark = commandHistory.size() - 1;
-                     }
-
+                     buffer.addCommand(input.getText());
                      input.setText("");
                      break;
                   case 27:
                      input.setText("");
                      break;
                   case 16777217:
-                     if (commandHistory.size() > 0) {
-                        if (historyMark < 0 || historyMark >= commandHistory.size()) {
-                           historyMark = commandHistory.size() - 1;
-                        }
-
-                        input.setText((String)commandHistory.get(historyMark--));
-                        input.setSelection(input.getText().length());
-                        event.doit = false;
-                     }
+                     showCommand(buffer.getPreviousCommand());
+                     event.doit = false;
                      break;
                   case 16777218:
-                     if (commandHistory.size() > 0) {
-                        if (historyMark >= commandHistory.size() || historyMark < 0) {
-                           historyMark = 0;
-                        }
-
-                        input.setText((String)commandHistory.get(historyMark++));
-                        input.setSelection(input.getText().length());
-                     }
+                     showCommand(buffer.getNextCommand());
                      break;
                   case 16777221:
                      if (infoDisplay.getTopIndex() > pageSize) {
@@ -370,6 +223,13 @@ public class Console {
          }
       });
       this.updateDisplay();
+   }
+
+   private void showCommand(String command) {
+      if (command != null) {
+         this.input.setText(command);
+         this.input.setSelection(command.length());
+      }
    }
 
    public void dispose() {
@@ -419,14 +279,10 @@ public class Console {
    public void updateDisplay() {
       this.infoDisplay.setFont(PreferenceLoader.loadFont("consoleFontData"));
       this.input.setFont(PreferenceLoader.loadFont("consoleFontData"));
-      this.highlightColor = PreferenceLoader.loadColor("consoleHighlight");
-      this.errorColor = PreferenceLoader.loadColor("consoleError");
-      this.warningColor = PreferenceLoader.loadColor("consoleWarning");
       this.infoDisplay.setBackground(PreferenceLoader.loadColor("consoleBackground"));
       this.infoDisplay.setForeground(PreferenceLoader.loadColor("consoleForeground"));
       this.input.setBackground(PreferenceLoader.loadColor("consoleInputBackground"));
       this.input.setForeground(PreferenceLoader.loadColor("consoleInputForeground"));
-      this.underlineURLs = PreferenceLoader.loadBoolean("consoleUnderlineURLs");
    }
 
    // Modal dialog that incrementally searches the console output text.
@@ -482,16 +338,6 @@ public class Console {
 
             this.text.setFocus();
          }
-      }
-   }
-
-   static {
-      try {
-         regex = Pattern.compile(
-            "(\"http://.+?\")|(http://[^\\s]+)|(www.[^\\s]+)|([\\d]{1,3}[.][\\d]{1,3}[.][\\d]{1,3}[.][\\d]{1,3}[:][\\d]{1,4})|([\\d]{1,3}[.][\\d]{1,3}[.][\\d]{1,3}[.][\\d]{1,3})",
-            Pattern.CASE_INSENSITIVE
-         );
-      } catch (PatternSyntaxException patternSyntaxException) {
       }
    }
 }
