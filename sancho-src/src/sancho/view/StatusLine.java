@@ -31,6 +31,7 @@ public class StatusLine {
    protected List statusItemList;
    protected Composite statusLineComposite;
    protected StatusConsole statusConsole;
+   private LinkEntryItem linkEntryItem;
    private boolean noticeVisible;
    private String textBeforeNotice;
    private String toolTipBeforeNotice;
@@ -63,6 +64,11 @@ public class StatusLine {
 
    public void updateDisplay() {
       this.statusConsole.updateDisplay();
+   }
+
+   public void setConsoleHidden(boolean hidden) {
+      this.statusConsole.setHidden(hidden);
+      this.linkEntryItem.setConsoleHidden(hidden);
    }
 
    protected void createContents(SashForm sashForm, Composite composite, Composite composite2) {
@@ -100,7 +106,7 @@ public class StatusLine {
       this.statusItemList.add(this.statusConsole);
       // The win32-specific link entry paired with the removed WebBrowserTab_win32;
       // the standard WebBrowserTab is now used everywhere, so use LinkEntryItem.
-      new LinkEntryItem(this, this.statusConsole);
+      this.linkEntryItem = new LinkEntryItem(this, this.statusConsole);
 
       this.addSeparator(this.statusLineComposite);
       this.statusItemList.add(new RateItem(this));

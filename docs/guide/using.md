@@ -9,7 +9,7 @@ Most of the actions are in the menu that opens when you **right-click** a row.
 | Search | Searches and their results |
 | Servers | The servers the core knows, and their users |
 | Shares | The files you share, with their details in the right-click menu. Hidden if the core does not let you list or add them |
-| Console | The text console of the core |
+| Console | The text console of the core. With a core of GUI protocol 44 or newer, only for administrators |
 | Statistics | Speed graphs and numbers for each network |
 | Friends | Your friends, their files and private messages |
 | Rooms | Chat rooms |

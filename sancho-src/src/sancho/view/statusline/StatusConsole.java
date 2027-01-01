@@ -30,7 +30,7 @@ public class StatusConsole implements IStatusItem {
    }
 
    public boolean isVisible() {
-      return this.sashForm.getMaximizedControl() == null;
+      return this.sashForm.getMaximizedControl() == null && !WidgetFactory.hasHiddenControl(this.sashForm);
    }
 
    public void toggleVisible() {
@@ -41,6 +41,15 @@ public class StatusConsole implements IStatusItem {
       WidgetFactory.toggleMaximizedSashFormControl(this.sashForm, this.pageContainer);
       this.isVisible = visible;
       this.observe(visible);
+   }
+
+   // If it was open, it opens again when it is no longer hidden.
+   public void setHidden(boolean hidden) {
+      if (hidden != WidgetFactory.hasHiddenControl(this.sashForm)) {
+         WidgetFactory.setSashFormControlHidden(this.sashForm, this.composite, hidden);
+         this.isVisible = this.isVisible();
+         this.observe(this.isVisible);
+      }
    }
 
    public void update(MyObservable observable, Object value, int id) {

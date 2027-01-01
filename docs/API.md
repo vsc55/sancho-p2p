@@ -160,6 +160,10 @@ preferences. Sancho translates these texts of field 5, one for each line:
 Also the one of a torrent that the core shares already: `Torrent <name> is already downloaded, and this core shares
 it`. For a torrent of a web site it only comes in the console, after `WARNING: download <n> (<file>): `.
 
+If the torrent is still in the queue, there is no opcode 60. The console has `Error: Torrent <name> is already in download
+queue`, only for who sent the file, or `WARNING: download <n> (<file>): A torrent with this name is already in the download
+queue` for the one of a web site. `ConsoleMessage` shows both in the status bar (`refused.queuedTorrent`).
+
 The core repeats its last console texts in each connection. A `WARNING: download <n>` is only shown in the status bar
 if that download has come before (opcode 52), as the core does with a new one, and the ones about trackers also need it to
 be at most 60 seconds old.

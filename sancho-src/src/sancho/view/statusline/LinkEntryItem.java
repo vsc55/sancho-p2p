@@ -21,6 +21,8 @@ public class LinkEntryItem {
    protected Composite composite;
    protected boolean linkEntryToggle = false;
    protected StatusConsole statusConsole;
+   private ToolBar toolBar;
+   private ToolItem consoleItem;
 
    public LinkEntryItem(StatusLine statusLine, StatusConsole statusConsole) {
       this.statusLine = statusLine;
@@ -92,7 +94,13 @@ public class LinkEntryItem {
             LinkEntryItem.this.statusLine.getMainWindow().getMainComposite().layout();
          }
       });
-      final ToolItem consoleItem = new ToolItem(toolBar, 32);
+      this.toolBar = toolBar;
+      this.createConsoleItem();
+   }
+
+   private void createConsoleItem() {
+      final ToolItem consoleItem = new ToolItem(this.toolBar, 32);
+      this.consoleItem = consoleItem;
       consoleItem.setImage(SResources.getImage("console-12"));
       consoleItem.setToolTipText(SResources.getString("tab.console.tooltip"));
       if (this.statusConsole.isVisible()) {
@@ -105,6 +113,18 @@ public class LinkEntryItem {
             consoleItem.setSelection(LinkEntryItem.this.statusConsole.isVisible());
          }
       });
+   }
+
+   public void setConsoleHidden(boolean hidden) {
+      if (hidden != this.consoleItem.isDisposed()) {
+         if (hidden) {
+            this.consoleItem.dispose();
+         } else {
+            this.createConsoleItem();
+         }
+
+         this.composite.layout(true, true);
+      }
    }
 
    public void setupLinkRipper(LinkRipper linkRipper) {

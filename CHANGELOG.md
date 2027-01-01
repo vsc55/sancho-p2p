@@ -55,6 +55,11 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   can list or add them, and the uploads (at the bottom of Transfers) only to users who can see them, so for
   the others both were always empty. They are now hidden, and come back if the user gets the permission.
   This needs a core with GUI protocol 44; with older ones they stay.
+- **Console only for administrators.** The tab and the button of the status bar are hidden for the other users, because
+  the core also sends them texts that are not theirs. What Sancho tells them in the status bar is still there, and now
+  also says when a torrent is already in the download queue, which was only in the console. It comes back if the user
+  gets the permission. This needs a core with GUI protocol 44 too. If the user had chosen only hidden tabs, Transfers
+  is shown.
 - **New look for the windows of users and groups, for the ones that ask for a value** (rename, add a
   server or a friend, share a folder, priority, password of the core...), **for the ones with
   details, for the ones of the Tools and Help menus** (bandwidth, columns, colours, core log, link

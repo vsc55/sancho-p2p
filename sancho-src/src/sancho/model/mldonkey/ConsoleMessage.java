@@ -28,6 +28,11 @@ public class ConsoleMessage extends MyObservable implements IObject {
    );
    // A torrent of a web site has no request to refuse: the core had already accepted the address.
    private static final Pattern DOWNLOADED_TORRENT = Pattern.compile("^WARNING: download (\\d+) \\(.*\\): (Torrent .* is already downloaded, [^\\r\\n]*)", Pattern.MULTILINE);
+   // The same torrent again, before it is complete: from a web site, and sent as a file.
+   private static final Pattern QUEUED_WEB_TORRENT = Pattern.compile(
+      "^WARNING: download (\\d+) \\((.*)\\): A torrent with this name is already in the download queue", Pattern.MULTILINE
+   );
+   private static final Pattern QUEUED_TORRENT = Pattern.compile("^Error: Torrent (.*) is already in download queue", Pattern.MULTILINE);
    private static final Pattern REDIRECTED = Pattern.compile("^Failure: (http://\\S+) redirects to https: ", Pattern.MULTILINE | Pattern.CASE_INSENSITIVE);
    // The core repeats its last texts in each connection: this has the ones that came since Sancho started.
    private static final Set<String> SHOWN_NOTICES = Collections.synchronizedSet(new HashSet<>());
@@ -69,6 +74,7 @@ public class ConsoleMessage extends MyObservable implements IObject {
       this.showRefusedCommand(chunk);
       this.showNoTrackers(chunk);
       this.showDownloadedTorrent(chunk);
+      this.showQueuedTorrent(chunk);
       Matcher redirected = REDIRECTED.matcher(chunk);
       if (redirected.find()) {
          HttpsDownload.onRedirected(redirected.group(1));
@@ -98,6 +104,21 @@ public class ConsoleMessage extends MyObservable implements IObject {
          if (SHOWN_NOTICES.add(matcher.group()) && this.getDownload(matcher.group(1)) != null) {
             Sancho.showNotice(RefusedRequest.translateReason(matcher.group(2)));
          }
+      }
+   }
+
+   private void showQueuedTorrent(String chunk) {
+      Matcher matcher = QUEUED_WEB_TORRENT.matcher(chunk);
+      while (matcher.find()) {
+         if (SHOWN_NOTICES.add(matcher.group()) && this.getDownload(matcher.group(1)) != null) {
+            Sancho.showNotice(HeaderDialog.format("refused.queuedTorrent", matcher.group(2)));
+         }
+      }
+
+      // The core only sends it to who sent the torrent, and does not repeat it.
+      matcher = QUEUED_TORRENT.matcher(chunk);
+      while (matcher.find()) {
+         Sancho.showNotice(HeaderDialog.format("refused.queuedTorrent", matcher.group(1)));
       }
    }
 
