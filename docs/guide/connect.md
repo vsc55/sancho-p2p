@@ -47,13 +47,20 @@ fine on your own computer or a network you trust. Over the Internet, use an SSH 
    Leave *SSH server* empty if it is the same computer; fill it in only to go through another one.
 3. To log in with a key, choose its file in *Private key*: the private one, not the one that ends in `.pub`. The
    password is then the one of the key, and can be empty.
+
+    ![The tab of the SSH tunnel](../img/ssh-tunnel.png)
+
 4. Press *Test tunnel* to check that Sancho gets to the core, and *Test connection* to also log in to it.
 
 When the SSH server is the computer of the core, the core sees the connection as one of its own computer, so you do not
 need to change `allowed_ips`. A connection with a tunnel saved by an older version is converted when Sancho starts.
 
 The first time, Sancho shows the fingerprint of the SSH server. Go on only if it is the one that its administrator
-gave you. If Sancho says later that the key of the server is not the one of the last time, ask before you go on.
+gave you:
+
+![The question about a server that Sancho does not know yet](../img/ssh-fingerprint.png)
+
+If Sancho says later that the key of the server is not the one of the last time, ask before you go on.
 
 Without a file in *Private key*, Sancho tries the keys `id_ed25519`, `id_ecdsa`, `id_rsa` and `id_dsa` of your
 `.ssh` folder, with the password of the *SSH tunnel* tab as their passphrase, and then the password itself.

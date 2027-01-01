@@ -20,9 +20,15 @@ Most of the actions are in the menu that opens when you **right-click** a row.
 ![The list of downloads](../img/transfers.png)
 
 Right-click one or more downloads to pause, resume or cancel them, change their priority, rename them or
-see their details. The details also have the other names of the file, its comments and the files inside
-it. If your core does not move the finished downloads to their final folder by itself, *Commit selected*
+see their details. If your core does not move the finished downloads to their final folder by itself, *Commit selected*
 does it.
+
+*File details* has the progress, the sources and the hash. Its other tabs have the names that the sources give to the
+file, where you can rename it, its comments and the files inside it:
+
+![The details of a download](../img/download-details.png)
+
+*Edit MP3 tags*, only for MP3 files, changes the title, the artist, the album and the other tags.
 
 *Web services → ed2k statistics*, in the same menu, opens a page with the servers that have the file, its names and its
 sources. It only works for files of the eDonkey network, and the page belongs to others. You can add more sites in the
@@ -56,7 +62,10 @@ In the Shares tab, right-click a file and open *File details*:
   shared files of the same name the list is the same for both.
 - **Subfiles:** the files inside, for a torrent with several.
 
-*Copy ed2k link* is for sharing the file with others.
+![The users who are downloading a shared file](../img/shared-file.png)
+
+The numbers and the list are updated every 5 seconds. *Copy ed2k link* is for sharing the file with others. In the details
+of a torrent, *Torrent identifier (infohash)* is not the hash of the file, so it cannot be used to check it.
 
 ## Search
 
@@ -87,6 +96,35 @@ You can type any MLDonkey command here; `?` lists them. The button at the right 
 at the bottom, to see it from any tab. Both always have the same text. Lines where the core refuses something or reports
 an error are orange, and its warnings, such as a full disk, are yellow. You can change both colors in
 *Tools → Preferences → Appearance*.
+
+The two consoles move on their own: if you go up to read something, a new text does not take you to the end.
+*Clear*, in the right-click menu, empties both.
+
+## Bandwidth
+
+Right-click the speeds, at the right of the status bar, and open *Bandwidth settings*:
+
+![The window of the bandwidth](../img/bandwidth.png)
+
+The speeds are in KB/s, and `0` is no limit. A **preset** has the values of the window with a name: after you create one
+with *New...*, you can apply it from the same menu. The three that come with Sancho can be renamed, but not deleted.
+*Choose options...* changes which options of the core are in the window.
+
+These limits are the ones of the core, for everyone who uses it. It can refuse them if you are not an administrator.
+
+## Extract links from a page
+
+The globe of the status bar opens a window that looks for links in a web page:
+
+![The links found in a page](../img/extract-links.png)
+
+Type the address and press *Search*. It finds the links that Sancho can download and the `.torrent` files. Choose some of
+them and press *Download selected*, or *Download all*.
+
+## Graph history
+
+In *Statistics*, right-click the title of a graph and open *Graph by hours*. Each hour has two bars, the average and the
+maximum. *Delete graph history...* empties it, and asks first.
 
 ## When the core refuses something
 

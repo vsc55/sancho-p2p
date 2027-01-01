@@ -52,21 +52,36 @@ Press *Add...* in the *Users* tab:
 
 If the core does not accept something, the window stays open and says why.
 
+## Edit a user
+
+Choose the user and press *Edit...*. It has the same fields, except the name and the password, which have their own
+buttons:
+
+![The window to edit a user](../img/edit-user.png)
+
 ## Change a password
 
-Choose the user and press *Password...*, or *Change password...* in your profile. To change your own, you
-need the current one. Sancho saves the
-new password in the connection if the old one was saved, so the next time it connects as usual.
+Choose the user and press *Password...*, or *Change password...* in your profile. To change your own, you need the
+current one:
+
+![The window to change your password](../img/change-password.png)
+
+Sancho saves the new password in the connection if the old one was saved, so the next time it connects as usual.
 
 Changing the password of another user closes their open sessions.
 
 ## Rename or delete a user
 
-A renamed user keeps their downloads and groups, but has to log in with the new name.
+*Rename...* changes the name. The user keeps their downloads and groups, but has to log in with the new name:
 
-If the user you delete has downloads, you have to choose who gets them. In the windows that delete
-something, the Enter key cancels. `admin` cannot be renamed or
-deleted, and you cannot delete yourself.
+![The window to rename a user](../img/rename-user.png)
+
+*Delete...* asks first. If the user has downloads, you have to choose who gets them. In the windows that delete
+something, the Enter key cancels:
+
+![The window to delete a user, with the choice of who gets the downloads](../img/delete-user.png)
+
+`admin` cannot be renamed or deleted, and you cannot delete yourself.
 
 ## Groups
 
@@ -74,6 +89,10 @@ deleted, and you cannot delete yourself.
 
 In the *Groups* tab you can add, edit, rename and delete groups. A group with members or downloads cannot
 be deleted. The group `mldonkey` cannot be renamed or deleted, and its members are always administrators.
+
+A new group only needs a name, and if its members are administrators:
+
+![The window to add a group](../img/add-group.png)
 
 Press *Edit...* to choose the members:
 

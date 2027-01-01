@@ -27,6 +27,9 @@ examples.
 - In *Core → Networks*, a network that you cannot turn on is one that your core does not include. Overnet and
   Kademlia are part of Donkey: their pages are below its page, if your core sends their options.
   `enable_servers` is to connect to the eDonkey servers. It does not make your core a server.
+
+    ![The networks of the core](../img/networks.png)
+
 - In *All the options*, write a part of the name to find an option of the core, or turn on *Changed* to see
   only the ones that are not as they came. Hold the pointer over a name to see what the option does.
 
@@ -35,6 +38,8 @@ examples.
 Sancho connects to `https://` addresses for the link extractor and for the `.torrent` files. It refuses a site
 if its certificate has expired, is of another site or was not issued by a known authority. This is usual in the
 servers of a home or a company, which sign their own.
+
+![A certificate that is not valid](../img/certificate.png)
 
 Sancho then shows the certificate, and you can cancel or *Allow this site*. It remembers the site with that
 certificate, and asks again if the certificate changes. Allow only sites that you know: with any other, someone
