@@ -73,7 +73,7 @@ public class ResultTab implements MyObserver, Runnable, DisposeListener {
    }
 
    private void createTable() {
-      this.cTabItem.setImage(SResources.getImage(this.searchId < 0 ? "jigle" : "search_complete"));
+      this.cTabItem.setImage(SResources.getImage("search_complete"));
       this.gView = new ResultTableView(this.viewFrame, this.cTabItem, this.searchTab);
       this.gView.setActive(true);
       this.gView.setVisible(true);

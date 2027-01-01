@@ -70,7 +70,7 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
    private static final int MESSAGES = 6;
    private static final int ROOMS = 7;
    private static final int WEBBROWSER = 8;
-   private static final String[] ALL_TAB_IDS = new String[]{
+   public static final String[] ALL_TAB_IDS = new String[]{
       "tab.transfers", "tab.search", "tab.servers", "tab.shares", "tab.console", "tab.statistics", "tab.friends", "tab.rooms", "tab.webbrowser"
    };
    private static final String prefString = "mainWindow";

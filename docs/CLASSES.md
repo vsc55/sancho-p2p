@@ -226,6 +226,7 @@ These windows have the common look of `sancho.view.utility.dialogs`, which all o
   (tables, menus, tabs, tool bars). It is calculated for each display scaling, and can have a mark at the bottom right.
 - `InterfaceIcons` — which icon and color each key of `SResources.getImage` has: actions, states and types of file. A new
   icon goes here, not in a picture file.
+- `Splash` and `Banner` — the start window, and the logo with the name that it shares with `AboutDialog`. They are drawn too.
 - `NetworkIcon` — the icon of a network with its color and the mark of its state. `EnumNetwork` says which icon and color
   each network has.
 - `UnderlineTabRenderer` — the tabs inside a window.
@@ -237,7 +238,7 @@ These windows have the common look of `sancho.view.utility.dialogs`, which all o
 Single string/image registry. `getString(key)` (returns the key on a miss); registry populated in a
 static initializer from the `sancho` `ResourceBundle`. Language by the `locale` pref / `-f` (never the
 OS). `ImageRegistry` with the icons: `InterfaceIcons` and `NetworkIcon` draw the ones of the interface, and only the country
-flags, the logos of other programs and sites, and the pictures of Sancho itself are files (`view/img`). Encoding
+flags, the logos of other programs and the icon of Sancho are files (`view/img`). Encoding
 details in [DEVELOPMENT §5.1.3](DEVELOPMENT.md#513-internationalization-i18n).
 
 ---

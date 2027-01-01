@@ -66,6 +66,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   windows, and they are sharp with any display scaling. Green is for what adds or is right, red for what deletes or is
   wrong, and amber for what waits. The active tab is green. Each network has its icon and color, and the mark for a
   network without servers, or with few, is still there. The country flags and the logos of other programs are the same.
+- **New start window and *About*.** They keep the logo and the lettering of Sancho, now on white and sharp with any
+  display scaling. The start window has the icons of the tabs, which turn green as each one is ready.
+- **Web sites in the information of a search result.** The buttons have the name of each site. The second one said
+  *Filedonkey*, but it opens Filehash.
 - **Questions and notices.** They have the same look, and their buttons say what they do instead of *Yes* and *No*.
   To cancel several downloads, the question has the list of them. The one to kill the core says what happens.
 - **When Sancho cannot connect.** The notice says why, with the address, and has *Try again*, *Change connection...*
@@ -156,7 +160,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   address with the password in it.
 - **Core log.** Saving the window removed the words that it did not know from the setting of the core.
 - **Default columns.** The *Default* button also showed the columns that are hidden by default.
-- **"&" in the details.** A name or a comment with this sign was shown without it.
+- **"&" in the details and in the information of a search result.** A name or a comment with this sign was shown
+  without it.
 - **Connection lost with a row selected in Shares.** It gave an error, and the tabs after it and the status
   bar did not notice that there was no connection.
 - **Negative "Remaining".** If the core reports more downloaded data than the size of the file, the
