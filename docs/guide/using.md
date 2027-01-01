@@ -30,7 +30,7 @@ Right-click one or more downloads to pause, resume or cancel them, change their 
 see their details. If your core does not move the finished downloads to their final folder by itself, *Commit selected*
 does it.
 
-*File details* has the progress, the sources and the hash. Its other tabs have the names that the sources give to the
+*File details* has the progress, the sources and the hash. Its other tabs have its name and the ones that the sources give to the
 file, where you can rename it, its comments and the files inside it:
 
 ![The details of a download](../img/download-details.png)
