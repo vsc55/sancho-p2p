@@ -55,6 +55,15 @@ The core is older than GUI protocol 44, so it cannot send the list of users. See
 
 If you do not see it, it did not close well the last time. Press *Open anyway*. If the message comes back, delete the `.lock` file in the [settings folder](install.md#where-the-settings-are).
 
+## "Your settings could not be read"
+
+Sancho could not open `sancho.pref`, and starts with the default options. It leaves the file as it is and does not save
+what you change that time. Close Sancho, check that no other program is using the file and that you have permission, and open it
+again.
+
+If it says that the file is damaged, Sancho keeps it in the `backup` folder and starts a new one. You can go back to
+[one of the copies](install.md#go-back-to-the-version-before).
+
 ## macOS does not open Sancho
 
 The package is not signed. See [Install](install.md#macos).

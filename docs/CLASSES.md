@@ -160,6 +160,8 @@ Why the injection and the unsigned JFace: see
 
 - `PreferencesDialog extends HeaderDialog` — the window: the list of pages, the header of the selected one and
   the buttons. A page is created the first time that it is shown, and only the created ones are saved.
+- `SettingsStore extends PreferenceStore` — the file `sancho.pref`: the version that wrote it, its copies in `backup/` and
+  how it is saved without losing the old one.
 - `CPreferencePage` — base of the pages: icon, title, child pages and the list of its `PreferenceField`s.
 - `PreferenceTab` — a tab, or a page without tabs, with fields in groups: `addGroup`, `addCheck`, `addNumber`,
   `addText`, `addProgram`, `addFolder`, `addChoice`, `addColors`, `addFont`. A label with `(*)` adds the note of the

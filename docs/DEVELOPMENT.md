@@ -23,6 +23,9 @@ Two stores coexist:
   locates/creates the file (CWD or home); `setDefaults()` declares **hundreds** of typed
   defaults (geometry, colors, fonts, sash orientation, bandwidth presets, tab definitions…). Typed
   accessors `loadBoolean/Int/String/Color/Font/Rectangle/StringArray`. Persistence with `saveStore()`.
+  The store is a `SettingsStore`: it writes its version in `settingsVersion`, and `open()` copies the file to `backup/` when
+  another version wrote it, before `initialize2()` converts anything (the last 5 are kept, and they are exact copies: never
+  change them). It saves to a temporary file and then moves it. A file that cannot be opened is never overwritten.
 - **Core options** — `MLDonkeyPreferenceStore` adapts the live `OptionCollection`; editing a
   "core" page mutates the core, not the local file.
 

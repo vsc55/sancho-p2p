@@ -240,6 +240,7 @@ public class Sancho {
          }
       }
 
+      PreferenceLoader.showProblem();
       interactiveLaunch();
       exit(0);
    }

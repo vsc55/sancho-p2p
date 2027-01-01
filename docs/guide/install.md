@@ -31,10 +31,28 @@ The packages install Sancho in `/opt/sancho`. Start it with `/opt/sancho/bin/san
 
 ## Update
 
-Install the new version over the old one. Your settings are kept.
+Install the new version over the old one. Your settings are kept, and the first time that you open it, Sancho makes a copy
+of them (see [Go back to the version before](#go-back-to-the-version-before)).
 
 *Help → Check for new version* tells you if there is a newer one. To check automatically, turn on
 *Tell me when there is a new version* in *Tools → Preferences → Sancho → General*.
+
+## Go back to the version before
+
+The first time that Sancho opens the settings of another version, it copies `sancho.pref` as it is, before it changes
+anything. The copies are in the `backup` folder, beside `sancho.pref`. The name has the version that wrote the settings and the
+day of the copy, for example `sancho-0.9.20-2027-02-10.pref`. The ones from a version older than 0.9.20 are called
+`sancho-before-0.9.20-...`, because those versions did not write their number. Sancho keeps the last 5.
+
+To go back:
+
+1. Close Sancho and uninstall it. In Windows, the installer does not put an older version over a newer one.
+2. Install the version that you want, from the [releases page](https://github.com/vsc55/sancho-p2p/releases). Do not open it yet.
+3. Copy the file of that version from `backup` to the folder above, with the name `sancho.pref`.
+4. Open Sancho.
+
+What you changed in the settings after the copy is not in it. The settings of the core are not in the copy either: they are in
+the computer of the core, and Sancho does not change them when it is updated.
 
 ## Where the settings are
 
