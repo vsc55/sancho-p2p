@@ -17,6 +17,8 @@ import sancho.view.utility.SResources;
 
 public class Server extends AObject {
    private static final String RS_UNKNOWN = SResources.getString("l.unknown");
+   // Some networks of the core send this text, always in English, instead of an empty name.
+   private static final String CORE_UNKNOWN = "<unknown>";
    private static final String RS_HIGH_ID = SResources.getString("l.highID");
    private static final String RS_LOW_ID = SResources.getString("l.lowID");
    private static final String RS_TRUE = SResources.getString("l.true");
@@ -295,7 +297,8 @@ public class Server extends AObject {
          this.numUsers = this.readNUsers(buffer);
          this.numFiles = this.readNFiles(buffer);
          this.stateEnum = this.state.read(buffer);
-         this.name = buffer.getString();
+         String newName = buffer.getString();
+         this.name = newName.equals(CORE_UNKNOWN) ? "" : newName;
          this.description = buffer.getString();
          this.preferred = this.readPreferred(buffer);
          this.read40(buffer);

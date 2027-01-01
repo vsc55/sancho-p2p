@@ -149,6 +149,7 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 
 ### Fixed
 
+- **Servers without a name.** With some networks the table said `<unknown>` in English, in any language.
 - **Ed25519 keys in the SSH tunnel.** The installers and the self-contained jar could not use them, neither yours nor the
   one of the server.
 - **Minimum sources in the *Audio* tab of the searches.** The filter did nothing there.
