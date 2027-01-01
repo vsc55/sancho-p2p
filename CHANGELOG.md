@@ -37,12 +37,13 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   console, which the users who are not administrators no longer have. It also says when a download is complete but does not
   fit in the folder of the finished ones.
 - **Status tab.** How the core is, at a glance: its address and version, the speeds with their limits, the downloads and
-  the shared files, what it has downloaded and uploaded since it started, how long it has been running, and the free space
+  the uploads in progress, the shared files, what it has downloaded and uploaded since it started, how long it has been running, and the free space
   of its fullest disk. Below are its active networks, its volumes, with how full each one is and the folders that it has, and
   its services and ports. *Show core details* has the text with everything. Only for administrators; with a core older
   than GUI protocol 44, for everybody. It is the last tab, and *View → Tab selector* can move or hide it.
 - **History of the notices.** The *Notices* page of the Status tab keeps the ones that the status bar has shown, which are
-  there for only a few seconds. They are lost when Sancho closes.
+  there for only a few seconds. Each one is information, a warning or an error. They can be filtered by text and by type, and
+  sorted with a click on a column. They are lost when Sancho closes.
 - **Notices in the notifications of the system.** When Sancho is not in front, its notices also go to the notifications of
   Windows, or the ones of your system. Click one to open Sancho. It needs the tray icon, and can be turned off in
   *Preferences → Sancho → General*.

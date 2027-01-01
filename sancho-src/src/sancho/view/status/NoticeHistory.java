@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import sancho.core.Notice;
+import sancho.core.NoticeType;
 
 /** The notices that the status bar has shown since Sancho started, the last one first. They are not saved. */
 public class NoticeHistory {
@@ -11,11 +13,11 @@ public class NoticeHistory {
    private final List<Entry> entries = new ArrayList<>();
    private Runnable onChange = () -> {};
 
-   public record Entry(LocalDateTime time, String text) {
+   public record Entry(LocalDateTime time, NoticeType type, String text) {
    }
 
-   public void add(String text) {
-      this.entries.add(0, new Entry(LocalDateTime.now(), text));
+   public void add(Notice notice) {
+      this.entries.add(0, new Entry(LocalDateTime.now(), notice.type(), notice.text()));
       if (this.entries.size() > MAXIMUM) {
          this.entries.remove(MAXIMUM);
       }

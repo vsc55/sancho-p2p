@@ -28,6 +28,7 @@ import sancho.model.mldonkey.Option;
 import sancho.utility.MyObservable;
 import sancho.utility.MyObserver;
 import sancho.utility.SwissArmy;
+import sancho.view.preferences.PreferenceLoader;
 import sancho.view.status.CoreDetailsDialog;
 import sancho.view.status.StatusPages;
 import sancho.view.status.StatusTile;
@@ -64,7 +65,7 @@ public class StatusTab extends AbstractTab implements MyObserver {
    private StatusTile downTile;
    private StatusTile upTile;
    private StatusTile downloadsTile;
-   private StatusTile sharesTile;
+   private StatusTile uploadsTile;
    private Composite totalsRow;
    private Label downloadedLabel;
    private Label uploadedLabel;
@@ -176,7 +177,7 @@ public class StatusTab extends AbstractTab implements MyObserver {
       this.downTile = new StatusTile(tiles, DialogIcon.DOWN, HeaderDialog.Tone.NORMAL.getColor(background), SResources.getString("status.down"));
       this.upTile = new StatusTile(tiles, DialogIcon.UP, new Color(BLUE), SResources.getString("status.up"));
       this.downloadsTile = new StatusTile(tiles, DialogIcon.MIRROR, gray, SResources.getString("status.downloads"));
-      this.sharesTile = new StatusTile(tiles, DialogIcon.SHARE, gray, SResources.getString("tab.shares"));
+      this.uploadsTile = new StatusTile(tiles, DialogIcon.SHARE, gray, SResources.getString("status.uploads"));
    }
 
    private void createTotals() {
@@ -368,18 +369,26 @@ public class StatusTab extends AbstractTab implements MyObserver {
          this.downTile.clear();
          this.upTile.clear();
          this.downloadsTile.clear();
-         this.sharesTile.clear();
+         this.uploadsTile.clear();
          this.setTotals("-", "-");
       } else {
          this.showRate(this.downTile, stats.getTcpDownloadRate(), "max_hard_download_rate");
          this.showRate(this.upTile, stats.getTcpUploadRate(), "max_hard_upload_rate");
          long unsaved = stats.getNumDownloadedFiles();
          this.downloadsTile.setValue(
-            String.valueOf(stats.getNumDownloadingFiles()),
-            SResources.getString("status.inList"),
-            unsaved > 0 ? HeaderDialog.format("status.unsaved", String.valueOf(unsaved)) : ""
+            String.valueOf(this.getCore().getFileCollection().countDownloading()),
+            SResources.getString("status.active"),
+            HeaderDialog.format(
+               unsaved > 0 ? "status.listedUnsaved" : "status.listed", String.valueOf(stats.getNumDownloadingFiles()), String.valueOf(unsaved)
+            )
          );
-         this.sharesTile.setValue(String.valueOf(stats.getNumSharedFiles()), SResources.getString("status.files"), "");
+         // Without that preference, nobody asks the core for them.
+         boolean known = PreferenceLoader.loadBoolean("pollUploaders");
+         this.uploadsTile.setValue(
+            known ? String.valueOf(this.getCore().getClientCollection().countUploaders()) : "-",
+            known ? SResources.getString("status.active") : "",
+            HeaderDialog.format("status.sharedFiles", String.valueOf(stats.getNumSharedFiles()))
+         );
          this.setTotals(SwissArmy.calcStringSize(stats.getDownloadCounter()), SwissArmy.calcStringSize(stats.getUploadCounter()));
       }
    }

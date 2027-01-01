@@ -116,8 +116,10 @@ The top has the address and the version of the core, how long it has been runnin
 with a warning under 10 %. Then:
 
 - **Download** and **Upload** are the speeds of now, with the limit if there is one.
-- **Downloads** counts all the ones in the list, also the paused ones. Under it, the ones that are complete but not saved
-  in their folder yet.
+- **Downloads** counts the ones in progress, not the paused ones or the ones that wait. Under it, how many there are in the
+  list, and the ones that are complete but not saved in their folder yet.
+- **Uploads** counts the users who are downloading from the core now. Under it, the shared files. It has a `-` if you have
+  turned off the update of the uploads in *Transfers*.
 - What has been downloaded and uploaded **since the core started**. It goes back to zero when the core starts again.
 
 If the disk of the core is full, it says so at the top, with what happens meanwhile. *No warnings of a full disk* means
@@ -131,8 +133,13 @@ Below there are four pages:
   folders are in the same disk, so Sancho puts together the ones with the same figures.
 - **Services and ports**: what the core listens to. They are the ones of its settings: the core does not check if they can
   be reached from the Internet.
-- **Notices**: the ones that the status bar has shown since you opened Sancho. Right-click to copy them. They are lost when
+- **Notices**: the ones that the status bar has shown since you opened Sancho. An error is something that you asked for and
+  was not done. Write a part of the text, or choose a type, to see only those. Right-click to copy them. They are lost when
   Sancho closes.
+
+Click the name of a column to sort by it, except in the volumes.
+
+![The notices of the status bar](../img/status-notices.png)
 
 ![The disks of the core](../img/status-volumes.png)
 
@@ -177,4 +184,6 @@ any core.
 
 The *Notices* page of the Status tab keeps these and the rest of the notices. When Sancho is not in front, they also go to
 the notifications of the system. Click one to open Sancho. It needs the tray icon; to turn it off, use *Show the notices in
-the notifications of the system when Sancho is not in front*, in *Preferences → Sancho → General*.
+the notifications of the system when Sancho is not in front*, in *Preferences → Sancho → General*. If you do not see any in
+Windows, look in the settings of Windows, in *System → Notifications & actions*: *Get notifications from apps and other
+senders* has to be on.

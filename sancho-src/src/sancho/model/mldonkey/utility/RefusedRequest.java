@@ -5,6 +5,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import sancho.core.ICore;
+import sancho.core.Notice;
+import sancho.core.NoticeType;
 import sancho.model.mldonkey.Client;
 import sancho.model.mldonkey.File;
 import sancho.model.mldonkey.Network;
@@ -48,6 +50,12 @@ public class RefusedRequest {
    // Empty if the request was not to change one option.
    public String getOptionName() {
       return this.optionName;
+   }
+
+   // A torrent that is there already has nothing wrong.
+   public Notice getNotice(ICore core) {
+      boolean downloaded = DOWNLOADED_TORRENT.matcher(this.coreText.trim()).matches();
+      return new Notice(downloaded ? NoticeType.WARNING : NoticeType.ERROR, this.getMessage(core));
    }
 
    // Falls back to the text of the core (always in English) for any reason, request or item

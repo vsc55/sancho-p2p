@@ -1,6 +1,7 @@
 package sancho.view.mainWindow;
 
 import org.eclipse.swt.widgets.Shell;
+import sancho.core.Notice;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.ClientStats;
 import sancho.utility.MyObservable;
@@ -55,7 +56,7 @@ public class Minimizer implements MyObserver {
    }
 
    // For a notice of the status bar that may not be seen there.
-   public void showNotice(String text) {
+   public void showNotice(Notice notice) {
    }
 
    public void restore() {

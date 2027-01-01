@@ -1,7 +1,9 @@
 package sancho.view.mainWindow;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IMenuListener;
 import org.eclipse.jface.action.IMenuManager;
@@ -18,6 +20,8 @@ import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.ToolTip;
 import org.eclipse.swt.widgets.Tray;
 import org.eclipse.swt.widgets.TrayItem;
+import sancho.core.Notice;
+import sancho.core.NoticeType;
 import sancho.core.Sancho;
 import sancho.model.mldonkey.ClientStats;
 import sancho.utility.MyObservable;
@@ -39,7 +43,7 @@ public class MinimizerTray extends Minimizer implements DisposeListener, IMenuLi
    private Menu trayMenu;
    private boolean closeMe = false;
    private ToolTip notification;
-   private final List<String> pendingNotices = new ArrayList<>();
+   private final List<Notice> pendingNotices = new ArrayList<>();
    private MainWindow mainWindow;
 
    public MinimizerTray(MainWindow mainWindow, String titleBarText) {
@@ -94,9 +98,9 @@ public class MinimizerTray extends Minimizer implements DisposeListener, IMenuLi
    }
 
    // In the notifications of the system, only when nobody is looking at Sancho.
-   public void showNotice(String text) {
+   public void showNotice(Notice notice) {
       if (this.trayItem != null && !this.trayItem.isDisposed() && PreferenceLoader.loadBoolean("systemNotices") && !this.isInFront()) {
-         this.pendingNotices.add(text);
+         this.pendingNotices.add(notice);
          if (this.pendingNotices.size() == 1) {
             this.shell.getDisplay().timerExec(NOTICE_DELAY, this::showNotification);
          }
@@ -108,16 +112,19 @@ public class MinimizerTray extends Minimizer implements DisposeListener, IMenuLi
    }
 
    private void showNotification() {
-      String text = String.join("\n", this.pendingNotices);
+      String text = this.pendingNotices.stream().map(Notice::text).collect(Collectors.joining("\n"));
+      NoticeType type = this.pendingNotices.stream().map(Notice::type).max(Comparator.naturalOrder()).orElse(NoticeType.INFO);
       this.pendingNotices.clear();
       if (!this.trayItem.isDisposed() && !this.isInFront()) {
-         if (this.notification == null) {
-            this.notification = new ToolTip(this.shell, SWT.BALLOON | SWT.ICON_INFORMATION);
-            this.notification.setText("Sancho");
-            this.notification.addListener(SWT.Selection, event -> this.openNotices());
-            this.trayItem.setToolTip(this.notification);
+         if (this.notification != null) {
+            this.notification.dispose();
          }
 
+         int icon = type == NoticeType.ERROR ? SWT.ICON_ERROR : type == NoticeType.WARNING ? SWT.ICON_WARNING : SWT.ICON_INFORMATION;
+         this.notification = new ToolTip(this.shell, SWT.BALLOON | icon);
+         this.notification.setText("Sancho");
+         this.notification.addListener(SWT.Selection, event -> this.openNotices());
+         this.trayItem.setToolTip(this.notification);
          this.notification.setMessage(text);
          this.notification.setVisible(true);
       }

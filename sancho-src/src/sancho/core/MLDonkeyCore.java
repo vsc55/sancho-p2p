@@ -28,6 +28,7 @@ import sancho.model.mldonkey.utility.UtilityFactory;
 import sancho.utility.MyObservable;
 import sancho.utility.SwissArmy;
 import sancho.view.SharesTab;
+import sancho.view.StatusTab;
 import sancho.view.TransferTab;
 import sancho.view.preferences.PreferenceLoader;
 import sancho.view.utility.AbstractTab;
@@ -237,13 +238,14 @@ public class MLDonkeyCore extends MyObservable implements ICore {
          this.send((short)49);
       }
 
-      if (this.activeTab instanceof TransferTab) {
+      boolean transfers = this.activeTab instanceof TransferTab;
+      if (transfers || this.activeTab instanceof StatusTab) {
          if (this.getProtocol() >= 23) {
             if (this.pollUploaders) {
                this.send((short)57);
             }
 
-            if (this.pollPending) {
+            if (this.pollPending && transfers) {
                this.send((short)58);
             }
          } else if (this.pollUploaders && Sancho.hasCollectionFactory()) {

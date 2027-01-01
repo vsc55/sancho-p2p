@@ -14,6 +14,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import sancho.core.ICore;
+import sancho.core.NoticeType;
 import sancho.core.Sancho;
 import sancho.view.utility.dialogs.CertificateDialog;
 import sancho.view.utility.dialogs.HeaderDialog;
@@ -86,16 +87,16 @@ public final class HttpsDownload {
          task.run();
       } catch (UntrustedSiteException untrustedSite) {
          REFUSED_SITES.add(untrustedSite.getSite());
-         Sancho.showNotice(HeaderDialog.format("sl.httpsUntrusted", untrustedSite.getExplanation()));
+         Sancho.showNotice(NoticeType.ERROR, HeaderDialog.format("sl.httpsUntrusted", untrustedSite.getExplanation()));
       } catch (IOException | RuntimeException exception) {
          Sancho.pDebug("HttpsDownload: " + exception.getClass().getName());
-         showNotice("sl.httpsFailed", address);
+         showNotice(NoticeType.ERROR, "sl.httpsFailed", address);
       }
    }
 
-   private static void showNotice(String key, String address) {
+   private static void showNotice(NoticeType type, String key, String address) {
       // Without the parameters, which can have a key of the user.
-      Sancho.showNotice(HeaderDialog.format(key, address.replaceFirst("[?#].*", "")));
+      Sancho.showNotice(type, HeaderDialog.format(key, address.replaceFirst("[?#].*", "")));
    }
 
    private static void transferTorrent(String address, boolean redirected) throws IOException {
@@ -103,11 +104,11 @@ public final class HttpsDownload {
       byte[] torrent = download(address, start -> start[0] == 'd' && start[1] >= '0' && start[1] <= '9');
       ICore core = Sancho.getCore();
       if (torrent == null) {
-         showNotice("sl.httpsNotTorrent", address);
+         showNotice(NoticeType.ERROR, "sl.httpsNotTorrent", address);
       } else if (core == null || !SwissArmy.sendTorrent(torrent, core)) {
-         showNotice("sl.httpsNotSent", address);
+         showNotice(NoticeType.ERROR, "sl.httpsNotSent", address);
       } else if (redirected) {
-         showNotice("sl.httpsRedirected", address);
+         showNotice(NoticeType.INFO, "sl.httpsRedirected", address);
       }
    }
 
@@ -116,14 +117,14 @@ public final class HttpsDownload {
       List<InetSocketAddress> servers = file == null ? null : ServerMet.read(file);
       ICore core = Sancho.getCore();
       if (servers == null) {
-         showNotice("sl.httpsNotServerMet", address);
+         showNotice(NoticeType.ERROR, "sl.httpsNotServerMet", address);
       } else if (core != null) {
          for (InetSocketAddress server : servers) {
             // The message to add one server also connects to it, and here there can be hundreds.
             core.send((short)29, "n " + server.getAddress().getHostAddress() + " " + server.getPort());
          }
 
-         Sancho.showNotice(HeaderDialog.format("sl.serversSent", String.valueOf(servers.size())));
+         Sancho.showNotice(NoticeType.INFO, HeaderDialog.format("sl.serversSent", String.valueOf(servers.size())));
       }
    }
 

@@ -666,9 +666,9 @@ public class MainWindow implements ShellListener, MyObserver, DisposeListener {
                      } else if (arg instanceof String && MainWindow.this.statusLine != null) {
                         MainWindow.this.statusLine.setText((String)arg);
                      } else if (arg instanceof RefusedRequest && MainWindow.this.statusLine != null && Sancho.hasCollectionFactory()) {
-                        MainWindow.this.statusLine.showNotice(((RefusedRequest)arg).getMessage(Sancho.getCore()));
+                        MainWindow.this.statusLine.showNotice(((RefusedRequest)arg).getNotice(Sancho.getCore()));
                      } else if (arg instanceof Notice && MainWindow.this.statusLine != null) {
-                        MainWindow.this.statusLine.showNotice(((Notice)arg).getText());
+                        MainWindow.this.statusLine.showNotice((Notice)arg);
                      } else if (arg instanceof DiskSpace && MainWindow.this.statusLine != null) {
                         MainWindow.this.statusLine.updateDiskSpace();
                         if (MainWindow.this.activeTab instanceof StatusTab) {
