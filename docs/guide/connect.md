@@ -12,7 +12,7 @@ The first time, Sancho opens a window with three steps:
    close it when you exit. Leave it empty if the core runs on its own.
 3. **Connection.** The details of your core:
 
-![The last step, with the details of the core](../img/host-manager.png)
+![The last step, with the details of the core](../img/first-start.png)
 
 | Field | What to type |
 |---|---|
@@ -25,7 +25,11 @@ The first time, Sancho opens a window with three steps:
 > **The core is on another computer?** MLDonkey only accepts connections from its own computer until you
 > add yours to its `allowed_ips` option.
 
+*Test connection* logs in to the core and says what is wrong, without leaving the window.
+
 ## Several cores
+
+![The host manager, with the connections at the left](../img/host-manager.png)
 
 Open *Tools → Host manager*. Your cores are at the left, and the details of the selected one at the
 right. Press *Add* and type the details of each core. *Use always* chooses the one used when Sancho
@@ -66,6 +70,6 @@ automatically, waits until then. This needs a core with GUI protocol 42 or newer
 
 ## Start the core with Sancho
 
-If you want Sancho to start the core, choose its program in *Optional core executable*, in the same
+If you want Sancho to start the core, choose its *Program* in *Core on this computer*, in the same
 preferences page. By default Sancho closes that core when you exit. Leave it empty if the core already
 runs on its own.

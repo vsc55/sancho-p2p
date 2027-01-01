@@ -65,4 +65,6 @@ Sancho starts in English, whatever the language of your system is. To change it,
 | `gl_ES` | Galician | `ru_RU` | Russian |
 | `hu_HU` | Hungarian | `zh_CN` | Chinese (simplified) |
 
-Spanish is the most complete one. In the others, the newest texts appear in English.
+The list has the name of each language. All of them are complete, but except for English and Spanish many texts were
+translated with AI and not reviewed by native speakers:
+[tell us](https://github.com/vsc55/sancho-p2p/issues) if you find a mistake.

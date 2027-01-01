@@ -24,6 +24,10 @@ see their details. The details also have the other names of the file, its commen
 it. If your core does not move the finished downloads to their final folder by itself, *Commit selected*
 does it.
 
+*Web services → ed2k statistics*, in the same menu, opens a page with the servers that have the file, its names and its
+sources. It only works for files of the eDonkey network, and the page belongs to others. You can add more sites in the
+preferences.
+
 To choose the columns, right-click the title of the list (*Downloads*) and open *Choose columns...*.
 
 ### Add a download
@@ -33,12 +37,12 @@ To choose the columns, right-click the title of the list (*Downloads*) and open 
   addresses: Sancho downloads the `.torrent` file from this computer and sends it. Other files cannot be
   downloaded from an `https://` address. If the certificate of the site is not valid, Sancho asks you
   (see [Preferences](preferences.md#https-certificates)).
-
-If the status bar says that the core cannot use the trackers of a new torrent, it will have few sources or none:
-the core only uses `http` and `udp` trackers.
 - **From a file:** *File → Load .torrent files*, or `Ctrl+T`.
 - **From the web browser:** see [Links and .torrent files](links.md).
 - **From a search:** double-click a result.
+
+If the status bar says that the core cannot use the trackers of a new torrent, it will have few sources or none:
+the core only uses `http` and `udp` trackers.
 
 *Tools → Download history* lists the downloads that are already complete. *Delete history...* empties the list; the
 files are not touched.
@@ -71,11 +75,9 @@ What you type goes with you when you change the tab. *Clear* empties all the fie
 
 Right-click a server to connect to it, disconnect, remove it or mark it as preferred.
 
-*Add server.met* adds a list of servers from the internet. With an `http://` address, the core keeps it and
-updates the list by itself. With `https://`, Sancho downloads it only once.
-
-*Add server.met* gets a list of servers from an address. There is no address by default: type one you
-trust. Sancho remembers the last one.
+*Add server.met* gets a list of servers from an address. There is no address by default: type one you trust, and
+Sancho remembers it. With an `http://` address, the core keeps it and updates the list by itself. With `https://`,
+Sancho downloads it only once.
 
 ## Console
 
