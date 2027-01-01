@@ -34,7 +34,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   shares it, the status bar shows it.
 - **Notice of a full disk.** When the core says that its disk is full, the status bar has *Disk full* for as long as it
   lasts, and explains what happens: the downloads are queued, or the core does not save its settings. It was only in the
-  console, which the users who are not administrators no longer have.
+  console, which the users who are not administrators no longer have. It also says when a download is complete but does not
+  fit in the folder of the finished ones.
 - **`server.met` from an `https://` address.** Sancho downloads the list and sends the servers to the core. It is
   only once: with an `http://` address the core keeps it and updates the list by itself.
 - **Certificates that are not valid.** When an `https://` site has one, for example a server of your own network

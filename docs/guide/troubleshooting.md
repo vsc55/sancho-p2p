@@ -32,6 +32,11 @@ If the disk of its settings is full, the core closes by default, and you have to
 If *Disk full* stays when there is space, connect again. The core does not say that there is space if its option
 `hdd_send_warning_interval` is 0, or if `smtp_server` is empty.
 
+## "... is complete, but the core cannot save it"
+
+There is no space in the folder of the finished downloads, which can be on another disk. Delete or move files there. The
+download is not lost: it stays in *Transfers* until the core can save it.
+
 ## "Users and groups" is not in the Tools menu
 
 You are not connected, the core is older than GUI protocol 44, or your user is not an administrator. In
