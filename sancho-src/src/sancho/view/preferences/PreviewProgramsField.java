@@ -77,6 +77,7 @@ class PreviewProgramsField extends PreferenceField.StringField {
       this.table.removeAll();
       this.programs.forEach((extension, program) -> new TableItem(this.table, SWT.NONE).setText(new String[]{extension, program}));
       this.removeButton.setEnabled(false);
+      this.edited();
    }
 
    protected Object getValue() {

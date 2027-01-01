@@ -19,6 +19,8 @@ abstract class PreferenceField {
    protected final String name;
    private boolean available = true;
    private Object savedValue;
+   private Runnable editListener = () -> {
+   };
 
    protected PreferenceField(PreferenceStore store, String name) {
       this.store = store;
@@ -39,6 +41,15 @@ abstract class PreferenceField {
       return this.name;
    }
 
+   // Told when the value in the control may be another one.
+   void whenEdited(Runnable listener) {
+      this.editListener = listener;
+   }
+
+   protected void edited() {
+      this.editListener.run();
+   }
+
    // The control can fix a value, such as a number out of its range, and that is not a change of the user.
    void load() {
       this.show(this.read());
@@ -48,6 +59,7 @@ abstract class PreferenceField {
    void loadDefault() {
       if (this.available) {
          this.show(this.readDefault());
+         this.edited();
       }
    }
 
@@ -67,6 +79,10 @@ abstract class PreferenceField {
 
    boolean isChanged() {
       return this.available && !this.getValue().equals(this.savedValue);
+   }
+
+   boolean isOutdated() {
+      return !this.read().equals(this.savedValue);
    }
 
    void save() {
@@ -90,7 +106,10 @@ abstract class PreferenceField {
       Check(PreferenceStore store, String name, Button button) {
          super(store, name);
          this.button = button;
-         button.addListener(SWT.Selection, event -> this.listener.accept(button.getSelection()));
+         button.addListener(SWT.Selection, event -> {
+            this.listener.accept(button.getSelection());
+            this.edited();
+         });
       }
 
       // Also told of the current value.
@@ -136,6 +155,7 @@ abstract class PreferenceField {
       Number(PreferenceStore store, String name, Spinner spinner) {
          super(store, name);
          this.spinner = spinner;
+         spinner.addModifyListener(event -> this.edited());
       }
 
       protected Object read() {
@@ -188,6 +208,7 @@ abstract class PreferenceField {
       Line(PreferenceStore store, String name, Text text) {
          super(store, name);
          this.text = text;
+         text.addModifyListener(event -> this.edited());
       }
 
       protected void show(Object value) {
@@ -212,6 +233,7 @@ abstract class PreferenceField {
          super(store, name);
          this.combo = combo;
          this.values = values;
+         combo.addListener(SWT.Selection, event -> this.edited());
       }
 
       // An unknown value shows nothing, and stays as it is unless another one is chosen.
@@ -237,6 +259,7 @@ abstract class PreferenceField {
       ColorValue(PreferenceStore store, String name, ColorSelector selector) {
          super(store, name);
          this.selector = selector;
+         selector.addListener(event -> this.edited());
       }
 
       protected Object read() {
@@ -285,6 +308,7 @@ abstract class PreferenceField {
          this.fontData = (FontData)value;
          this.label.setText(PreferenceTab.getFontText(this.fontData));
          this.label.setToolTipText(this.label.getText());
+         this.edited();
       }
 
       protected Object getValue() {

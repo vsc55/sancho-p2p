@@ -23,14 +23,20 @@ examples.
 > only appear when you are connected, and the core can refuse them if you are not an administrator.
 
 - *Save* keeps the changes of all the pages. *Apply* does the same, and leaves the window open.
+  Both are disabled until you change something in any page.
 - *Restore defaults* puts the original values in the page that you see, in all its tabs. They are not kept until
   you save.
 - The options with `*` are applied when you open Sancho again, and the ones of the core, when the core restarts.
   After you save one of the core, it says *waiting for a restart*. Hold the pointer over that text to see the
   value that the core still uses. Sancho cannot know about a change that was made before it connected.
-- In *Core → Networks*, a network that you cannot turn on is one that your core does not include. Overnet and
-  Kademlia are part of Donkey: their pages are below its page, if your core sends their options.
-  `enable_servers` is to connect to the eDonkey servers. It does not make your core a server.
+- *Core → Networks* has the networks that the core can use, with what each one is for. Hold the pointer over a name to see the
+  option of the core, such as `enable_donkey`. The ones that your core does not include are at the end.
+- Servers, Kademlia and Overnet are parts of Donkey, so they are below it. While Donkey is off they cannot be changed, but they
+  keep their values for when you turn it on again. *Servers* is to connect to the eDonkey servers. It does not make your core a
+  server.
+- Below *Networks* there is a page for each network that is on. If you turn one off, its page goes, and comes back when you turn it
+  on. Its options keep their values, and you can still see and change them in *All the options*. The pages of Kademlia and
+  Overnet are below the one of Donkey.
 
     ![The networks of the core](../img/networks.png)
 
