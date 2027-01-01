@@ -57,7 +57,7 @@ If you do not see it, it did not close well the last time. Press *Open anyway*. 
 
 ## "Your settings are from a newer version"
 
-You opened a version of Sancho older than the last one that you used. Choose if you want the copy of the settings that you had
+You opened a version of Sancho older than the last one that you used. Choose if you want a copy of the settings that you had
 before, or the ones of now. See [Go back to the version before](install.md#go-back-to-the-version-before).
 
 ## "Your settings could not be copied"

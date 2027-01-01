@@ -33,7 +33,7 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   encrypted the first time. On another computer they have to be written again.
 - **Copy of the settings when you change the version.** The first time that Sancho opens the settings of another version, it
   keeps a copy of them as they are, in the `backup` folder beside `sancho.pref`, before it changes anything. The last 5 are kept.
-  If they are from a newer version, it asks if you want to go back to the copy, open them anyway or quit.
+  If they are from a newer version, it asks if you want to go back to a copy, which you can choose, open them anyway or quit.
   The guide says how to go back to the version before. The copies are exact, so the ones of the versions before 0.9.20 have the
   passwords without encryption.
 - **Notice of the torrents without useful trackers.** The core only uses `http` and `udp` trackers. If it says

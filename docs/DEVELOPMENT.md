@@ -25,7 +25,7 @@ Two stores coexist:
   accessors `loadBoolean/Int/String/Color/Font/Rectangle/StringArray`. Persistence with `saveStore()`.
   The store is a `SettingsStore`: it writes its version in `settingsVersion`, and `open()` copies the file to `backup/` when
   another version wrote it, before `initialize2()` converts anything (the last 5 are kept, and they are exact copies: never
-  change them). If the version is newer, it asks first (`askAboutNewer`), except when Sancho only sends links (`-l`). It saves to a temporary file and then moves it. A file that cannot be opened is never overwritten.
+  change them). If the version is newer, it asks first (`askAboutNewer`, with the copies of `findCopiesFor` to choose one), except when Sancho only sends links (`-l`). It saves to a temporary file and then moves it. A file that cannot be opened is never overwritten.
   The passwords (`hm_N_password`, `hm_N_ssh_pass`, `hm_N_ssh_proxy_pass`) are only encrypted in the file: the store has them in clear in
   memory. `PasswordCipher` uses DPAPI in Windows (`WindowsDataProtection`, prefix `{dpapi}`), and AES-GCM with the key of
   `sancho.key` in the others (prefix `{aes}`). A new preference with a password has to be added to `PASSWORD_NAMES`.
