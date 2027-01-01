@@ -97,7 +97,7 @@ Subpackage `sancho.view.mainWindow`: `MenuBar` (File/View/Tools/Help menus, rebu
 
 | Tab | Shows |
 |---|---|
-| `TransferTab` | Downloads as a **tree** (file + per-chunk availability), their sources/clients, uploads, pending, comments, sub-files. `setUploadsHidden` hides uploads and pending if `AccountCollection.canSeeUploads` says that the user cannot see them |
+| `TransferTab` | Downloads as a **tree** (file + per-chunk availability), their sources/clients, uploads, pending, comments, sub-files. `FileDetailDialog` shows the clients of a download with the same `ClientTableView`, in a `FileClientsViewFrame` with its own list of them, because an `ObjectMap` tells each change to only one table. `setUploadsHidden` hides uploads and pending if `AccountCollection.canSeeUploads` says that the user cannot see them |
 | `SearchTab` | Query editors (`SearchTab_Simple/_Advanced/_Audio` ← `ASearchTab`, which creates the fields and copies the common ones between tabs; the last two through `ASearchTab2`, with the limits of size, sources and results) + results per query (`ResultTableView`) |
 | `ServerTab` | Known servers + users of the selected server. `AddServerDialog` adds one by its address, in a network that has servers |
 | `SharesTab` | Shared/uploaded files (`UploadTableView`). `MainWindow.updateTabs` removes it if `AccountCollection.canUseShares` says that the user can neither list nor add them (`TAB_PERMISSIONS` has the tabs that need a permission). `SharedFileDetailDialog` asks for the clients that download a file (opcode 57) while it is open, and finds them by network and name; `FileUploadersViewFrame` is their table. `ShareFolderDialog` shares a folder of the core, or stops sharing it |
@@ -146,7 +146,8 @@ Support: `viewer/actions` (~24 `Action`s), `viewer/filters` (`AbstractViewerFilt
 State/Network/FileExtension/Word/Refine, serialized to prefs as ints). A `ViewFrame` sets the model
 collection as input (`onConnect → gView.setInput()`); the content provider registers as a `MyObserver`
 of the `ObjectMap`; core-thread mutations fire callbacks → `asyncExec` → incremental `add/update/remove`
-on the virtual table.
+on the virtual table. A table of the main window goes inside another window with a `DialogTableViewFrame`
+(`FileClientsViewFrame`, `FileUploadersViewFrame`).
 
 #### Injected JFace (`org.eclipse.jface.viewers`)
 
