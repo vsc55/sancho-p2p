@@ -36,6 +36,10 @@ public class UploadTableLabelProvider extends GTableLabelProvider {
             return sharedFile.getSizeString();
          case 5:
             return sharedFile.getMagic();
+         case 6:
+            return sharedFile.getUploaderCountString();
+         case 7:
+            return sharedFile.getHash();
          default:
             return "";
       }

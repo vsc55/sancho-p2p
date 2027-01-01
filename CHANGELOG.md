@@ -23,6 +23,8 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   has a button to copy the ed2k link.
 - **Who is downloading a shared file.** Its details have a tab with the users who are downloading it now. The
   list, the uploads and the requests are updated every 5 seconds while the window is open.
+- **Who downloads and hash in the list of shared files.** Two new columns in the Shares tab: how many users are downloading each
+  file now, and its hash, or the identifier of a torrent. Click *Downloading* to see first the files with more of them.
 - **Download from the details.** The details of a search result and the files of a client have a *Download*
   button.
 - **Rename and delete bandwidth options.** The window of the bandwidth has the buttons for it. The three that

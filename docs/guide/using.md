@@ -126,8 +126,10 @@ files are not touched.
 
 ![The shared files](../img/shares.png)
 
-The list has what you have uploaded of each file, and how many times it has been asked for. What you download is shared when it
-is complete. To share other files:
+The list has what you have uploaded of each file, how many times it has been asked for, how many users are downloading it now,
+and its hash. For a torrent, the hash is its identifier (infohash). Click the title *Downloading* to see first the files with more
+users. It is updated every 5 seconds, and a user who has just arrived can take a little more to be counted. What you download
+is shared when it is complete. To share other files:
 
 1. Press the **+** button, *Share a new directory*:
 

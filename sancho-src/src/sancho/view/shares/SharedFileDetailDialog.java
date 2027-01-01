@@ -154,7 +154,7 @@ public class SharedFileDetailDialog extends AbstractDetailDialog {
 
    private void updateUploaders() {
       for (Object uploader : this.allUploaders.getKeyArray()) {
-         if (this.isDownloading((Client)uploader)) {
+         if (this.sharedFile.isDownloadedBy((Client)uploader)) {
             this.uploaders.addOrUpdate(uploader);
          } else {
             this.uploaders.remove(uploader);
@@ -166,13 +166,6 @@ public class SharedFileDetailDialog extends AbstractDetailDialog {
             this.uploaders.remove(uploader);
          }
       }
-   }
-
-   // The core does not say which file each client downloads, only its name.
-   private boolean isDownloading(Client client) {
-      return client.isUploader()
-         && client.getEnumNetwork() == this.sharedFile.getEnumNetwork()
-         && client.getUploadFilename().equals(this.sharedFile.getName());
    }
 
    private boolean hasRepeatedName() {

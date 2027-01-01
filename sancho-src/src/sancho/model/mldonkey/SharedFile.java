@@ -25,6 +25,8 @@ public class SharedFile extends AObject implements IObject_UID, IPreview {
    protected EnumNetwork networkEnum;
    protected int requests;
    protected long size;
+   // How many users are downloading it, or -1 if the core has not said it.
+   private int uploaderCount = -1;
 
    SharedFile(ICore core) {
       super(core);
@@ -180,6 +182,43 @@ public class SharedFile extends AObject implements IObject_UID, IPreview {
 
    public synchronized String getUploadedString() {
       return SwissArmy.calcStringSize(this.bytesUploaded);
+   }
+
+   public synchronized int getUploaderCount() {
+      return this.uploaderCount;
+   }
+
+   public synchronized String getUploaderCountString() {
+      return this.uploaderCount < 0 ? "" : String.valueOf(this.uploaderCount);
+   }
+
+   synchronized boolean setUploaderCount(int count) {
+      boolean changed = this.uploaderCount != count;
+      this.uploaderCount = count;
+      return changed;
+   }
+
+   // The core does not say which file each client downloads, only its name.
+   public boolean isDownloadedBy(Client client) {
+      return client.isUploader() && client.getEnumNetwork() == this.getEnumNetwork() && client.getUploadFilename().equals(this.getName());
+   }
+
+   // The hash that identifies the file in its network, without the name of its type, or an empty text.
+   public String getHash() {
+      String[] uids = this.getUIDs();
+      if (uids == null) {
+         return this.md4 == null ? "" : this.getMD4().toUpperCase();
+      }
+
+      String hash = uids.length > 0 ? uids[0] : "";
+
+      for (String uid : uids) {
+         if (uid.startsWith("urn:ed2k:")) {
+            hash = uid;
+         }
+      }
+
+      return hash.substring(hash.lastIndexOf(':') + 1);
    }
 
    public synchronized String[] getUIDs() {
