@@ -419,9 +419,7 @@ public class ResultTableMenuListener extends GTableMenuListener {
             this.setColors(this.toolBar);
             this.toolBar.setLayoutData(new GridData(128));
             if (VersionInfo.useWebServices()) {
-               this.addWebService("mi.web.bitzi", 1);
-               this.addWebService("mi.web.filehash", 2);
-               this.addWebService("mi.web.razorback2", 5);
+               this.addWebService("mi.web.ed2kStats", WebServicesAction.ED2K_STATS);
             }
          }
 

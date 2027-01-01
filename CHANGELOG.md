@@ -72,8 +72,10 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
   `deb`, also in the filter of the downloads by type.
 - **New start window and *About*.** They keep the logo and the lettering of Sancho, now on white and sharp with any
   display scaling. The start window has the icons of the tabs, which turn green as each one is ready.
-- **Web sites in the information of a search result.** The buttons have the name of each site. The second one said
-  *Filedonkey*, but it opens Filehash.
+- **Web services.** The menu of a file, and the information of a search result, have *ed2k statistics*: the servers that
+  have the file, its names, its sources and its history, from [ed2k-stats](https://ed2k.shortypower.org/). Bitzi, Filehash,
+  Razorback2 and Emugle are no longer there: they have closed, and some of their addresses now belong to others. The
+  sites that you add in the preferences are still in the menu.
 - **Questions and notices.** They have the same look, and their buttons say what they do instead of *Yes* and *No*.
   To cancel several downloads, the question has the list of them. The one to kill the core says what happens.
 - **When Sancho cannot connect.** The notice says why, with the address, and has *Try again*, *Change connection...*

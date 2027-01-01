@@ -42,17 +42,14 @@ public abstract class GTableMenuListener implements IMenuListener, ISelectionCha
       menuManager.add(new SelectAllAction(this, false));
    }
 
-   protected void addWebServicesMenu(IMenuManager menuManager, String name, String hash, long size) {
+   protected void addWebServicesMenu(IMenuManager menuManager, String md4, String ed2k, long size) {
       if (VersionInfo.useWebServices()) {
          MyMenuManager menu = new MyMenuManager(SResources.getString("mi.webServices"));
          menu.setImageString("earth");
-         menu.add(new WebServicesAction(1, name, hash, size));
-         menu.add(new WebServicesAction(2, name, hash, size));
-         menu.add(new WebServicesAction(5, name, hash, size));
-         menu.add(new WebServicesAction(6, name, hash, size));
+         menu.add(new WebServicesAction(WebServicesAction.ED2K_STATS, md4, ed2k, size));
 
          for (int i = 1; !PreferenceLoader.loadString("webServiceName" + i).equals(""); i++) {
-            menu.add(new WebServicesAction(-i, name, hash, size));
+            menu.add(new WebServicesAction(i, md4, ed2k, size));
          }
 
          menuManager.add(menu);
