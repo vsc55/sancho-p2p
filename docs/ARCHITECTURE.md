@@ -260,8 +260,8 @@ Consolidated from the analysis of all four areas. Many are decompilation artifac
 - **Unmaintained Trove (2.1.0)**, leaked through the base collection API (`ACollection_Int` exposes
   Trove types) and into `Client.avail`. No CVE, but latent debt (fastutil/HPPC migration evaluated and
   deferred — see `../ToDo.md`).
-- **Secret handling**: passwords in plaintext `String` (prefs `hm_<i>_password`, `hm_<i>_ssh_pass`),
-  sent in clear over the socket (only mitigated by the SSH tunnel).
+- **Secret handling**: passwords in plaintext `String` in memory (encrypted in `sancho.pref`, see
+  [DEVELOPMENT](DEVELOPMENT.md#512-application-preferences)), sent in clear over the socket (only mitigated by the SSH tunnel).
 - **Build fragility**: unsigned JFace reproducible via `unsign-libs.ps1` + `local-repo`; uber-jar/native
   packages are per-platform; the WiX template must track the runner JDK's jpackage template; the macOS
   `.dmg` is unsigned (Gatekeeper).

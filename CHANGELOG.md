@@ -28,9 +28,13 @@ authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 - **Rename and delete bandwidth options.** The window of the bandwidth has the buttons for it. The three that
   come with Sancho cannot be deleted.
 - **Copy in the *Debug* window.** Copies the whole text.
+- **Encrypted passwords.** The passwords of the connections were saved in `sancho.pref` as plain text. They are now encrypted: in
+  Windows with your account, and in Linux and macOS with a key in a file that only your user can read. The ones that you had are
+  encrypted the first time. On another computer they have to be written again.
 - **Copy of the settings when you change the version.** The first time that Sancho opens the settings of another version, it
   keeps a copy of them as they are, in the `backup` folder beside `sancho.pref`, before it changes anything. The last 5 are kept.
-  The guide says how to go back to the version before.
+  The guide says how to go back to the version before. The copies are exact, so the ones of the versions before 0.9.20 have the
+  passwords without encryption.
 - **Notice of the torrents without useful trackers.** The core only uses `http` and `udp` trackers. If it says
   that a new torrent has none, the status bar shows it, with the name and if it can still find sources.
 - **Notice of the torrents that you have already.** If the core says that a torrent is downloaded already and that it

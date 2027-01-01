@@ -3,24 +3,29 @@ package sancho.view.preferences;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFileAttributeView;
+import java.security.GeneralSecurityException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Properties;
 import java.util.regex.Pattern;
 import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.swt.widgets.Shell;
+import sancho.utility.PasswordCipher;
 import sancho.view.utility.SResources;
 import sancho.view.utility.dialogs.HeaderDialog;
 import sancho.view.utility.dialogs.NoticeDialog;
 
 /**
  * The file with the settings of Sancho. It has the version that wrote it, and when another version opens it, the file is
- * copied first to the "backup" folder beside it, so that it is possible to go back to the version before.
+ * copied first to the "backup" folder beside it, so that it is possible to go back to the version before. The passwords are
+ * encrypted in the file, and only there.
  */
 class SettingsStore extends PreferenceStore {
    private static final String VERSION = "settingsVersion";
@@ -28,11 +33,13 @@ class SettingsStore extends PreferenceStore {
    private static final String NO_VERSION = "before-0.9.20";
    private static final String EXTENSION = ".pref";
    private static final int MAX_COPIES = 5;
+   private static final Pattern PASSWORD_NAMES = Pattern.compile("hm_\\d+_(password|ssh_pass|ssh_proxy_pass)");
 
    private enum Problem {
       NOT_COPIED("dlg.settings.copy", "dlg.settings.copyInfo", "dlg.settings.copyText"),
       NOT_READ("dlg.settings.read", "dlg.settings.defaults", "dlg.settings.readText"),
-      DAMAGED("dlg.settings.damaged", "dlg.settings.defaults", "dlg.settings.damagedText");
+      DAMAGED("dlg.settings.damaged", "dlg.settings.defaults", "dlg.settings.damagedText"),
+      NO_PASSWORDS("dlg.settings.passwords", "dlg.settings.passwordsInfo", "dlg.settings.passwordsText");
 
       private final String headingKey;
       private final String infoKey;
@@ -79,8 +86,55 @@ class SettingsStore extends PreferenceStore {
          return;
       }
 
+      boolean hasPlainPasswords = this.decryptPasswords();
       if (!this.getString(VERSION).equals(version)) {
          this.changeVersion(version);
+      } else if (hasPlainPasswords) {
+         this.save();
+      }
+   }
+
+   private boolean isPassword(String name) {
+      return PASSWORD_NAMES.matcher(name).matches() && !this.getString(name).isEmpty();
+   }
+
+   // Returns if there was one without encryption: an older version or the user wrote it.
+   private boolean decryptPasswords() {
+      boolean hasPlainPasswords = false;
+      boolean failed = false;
+
+      for (String name : this.preferenceNames()) {
+         if (this.isPassword(name)) {
+            String text = this.getString(name);
+            if (PasswordCipher.isEncrypted(text)) {
+               try {
+                  this.setValue(name, PasswordCipher.decrypt(text));
+               } catch (IOException | GeneralSecurityException exception) {
+                  exception.printStackTrace();
+                  this.setToDefault(name);
+                  failed = true;
+               }
+            } else {
+               hasPlainPasswords = true;
+            }
+         }
+      }
+
+      if (failed) {
+         this.keepUnreadablePasswords();
+      }
+
+      return hasPlainPasswords;
+   }
+
+   // The file may be from another computer, where they can still be read.
+   private void keepUnreadablePasswords() {
+      try {
+         this.setProblem(Problem.NO_PASSWORDS, this.makeCopy("passwords"));
+      } catch (IOException exception) {
+         exception.printStackTrace();
+         this.saveAllowed = false;
+         this.setProblem(Problem.NO_PASSWORDS, this.file);
       }
    }
 
@@ -189,6 +243,28 @@ class SettingsStore extends PreferenceStore {
    private String getBaseName() {
       String name = this.file.getName();
       return name.endsWith(EXTENSION) ? name.substring(0, name.length() - EXTENSION.length()) : name;
+   }
+
+   @Override
+   public void save(OutputStream output, String header) throws IOException {
+      Properties properties = new Properties();
+
+      for (String name : this.preferenceNames()) {
+         String value = this.getString(name);
+         if (this.isPassword(name)) {
+            try {
+               value = PasswordCipher.encrypt(value);
+            } catch (IOException | GeneralSecurityException exception) {
+               // Better to ask for it again than to write it as it is.
+               exception.printStackTrace();
+               continue;
+            }
+         }
+
+         properties.setProperty(name, value);
+      }
+
+      properties.store(output, header);
    }
 
    // Written apart and changed at the end, so that the settings are not lost if it stops halfway.

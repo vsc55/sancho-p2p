@@ -64,6 +64,12 @@ again.
 If it says that the file is damaged, Sancho keeps it in the `backup` folder and starts a new one. You can go back to
 [one of the copies](install.md#go-back-to-the-version-before).
 
+## "Your passwords could not be read"
+
+`sancho.pref` is from another computer or another user, or Windows can no longer read what your account encrypted. Write the
+passwords again in *Tools → Host manager*. The file that you had is kept in the `backup` folder. See
+[The saved passwords](install.md#the-saved-passwords).
+
 ## macOS does not open Sancho
 
 The package is not signed. See [Install](install.md#macos).
@@ -73,5 +79,5 @@ The package is not signed. See [Install](install.md#macos).
 [Open an issue](https://github.com/vsc55/sancho-p2p/issues) on GitHub, or use *Help → Feedback*. You need a
 GitHub account. Include the version of Sancho (*Help → About*), your system and the version of MLDonkey.
 
-Issues are public. Do not attach `sancho.pref`, which can have your passwords, and check that pictures and
+Issues are public. Do not attach `sancho.pref`, nor `sancho.key` nor the files of `backup`, which can have your passwords, and check that pictures and
 texts do not show addresses or names that you want to keep private.

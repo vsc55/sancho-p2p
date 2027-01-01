@@ -71,6 +71,13 @@
             <artifactId>jsch</artifactId>
             <version>0.2.23</version>
         </dependency>
+
+        <!-- Calls Windows to encrypt the saved passwords (WindowsDataProtection). -->
+        <dependency>
+            <groupId>net.java.dev.jna</groupId>
+            <artifactId>jna</artifactId>
+            <version>5.17.0</version>
+        </dependency>
     </dependencies>
 
     <build>
