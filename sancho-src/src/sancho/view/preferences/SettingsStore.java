@@ -250,6 +250,11 @@ class SettingsStore extends PreferenceStore {
       Properties properties = new Properties();
 
       for (String name : this.preferenceNames()) {
+         // The names include the ones that only have their default value, which must be able to change in another version.
+         if (this.isDefault(name)) {
+            continue;
+         }
+
          String value = this.getString(name);
          if (this.isPassword(name)) {
             try {
