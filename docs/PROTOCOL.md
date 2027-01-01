@@ -18,7 +18,31 @@ field but does not use it, or its name does not explain it, the page says so ins
 - **Since** is the first protocol version that has the field. Empty means that it is in all the versions of this page.
 - The version that counts is the one agreed in the connection (§7.2), not the one of the core.
 
-## 7.2 Connection
+## 7.2 Connection and flow
+
+### 7.2.1 Log in
+
+```mermaid
+sequenceDiagram
+    participant S as Sancho
+    participant C as MLDonkey core
+
+    S->>C: 0 highest version of Sancho (44)
+    C-->>S: 0 highest version of the core
+    Note over S,C: both use the lower one
+    S->>C: 52 password and user
+    S->>C: 64 wish for the sources (since 27)
+    S->>C: 65 version of the core (since 30)
+    S->>C: 69 users and groups (since 44)
+    alt the login is right
+        C-->>S: 1 options, and the rest of its data
+        C-->>S: 58 version of the core
+        C-->>S: 61 users and groups
+    else the login is wrong or locked
+        C-->>S: 47 refused, with the seconds to wait (since 42)
+        Note over S: closes the connection
+    end
+```
 
 1. Sancho opens the TCP connection (port 4001 by default) and sends opcode 0 with the highest version that it knows, 44.
 2. The core answers with opcode 0 and its own highest version. Both use **the lower of the two**.
@@ -29,6 +53,112 @@ field but does not use it, or its name does not explain it, the page says so ins
 
 From then on, both sides send messages at any time. A request has no answer of its own, except the ones of users and
 groups: what changes comes in the same messages as always. Since protocol 43, a refused request gets opcode 60.
+
+The next diagrams only have the messages of each task. Others can come in between, in any order.
+
+### 7.2.2 A request
+
+Most of them work like this one, which pauses a download.
+
+```mermaid
+sequenceDiagram
+    participant S as Sancho
+    participant C as MLDonkey core
+
+    S->>C: 23 pause the download
+    alt the user can do it
+        C-->>S: 52 the download, with its new state
+    else not allowed, since 43
+        C-->>S: 60 refused, with the reason
+    else not allowed, before 43
+        C-->>S: 19 only a text in the console
+    end
+```
+
+### 7.2.3 A download
+
+```mermaid
+sequenceDiagram
+    participant S as Sancho
+    participant C as MLDonkey core
+
+    S->>C: 8 link, or 50 search result
+    C-->>S: 52 the new download
+    loop while it downloads
+        C-->>S: 15 a client
+        C-->>S: 10 that client is a source of the download
+        C-->>S: 9 parts that the source has
+        C-->>S: 46 downloaded and speed
+    end
+    C-->>S: 52 state 2, complete
+    Note over C: moves the file to its folder
+    C-->>S: 52 state 3, shared
+```
+
+A source or its parts only count for Sancho if the client came before.
+
+### 7.2.4 A search
+
+```mermaid
+sequenceDiagram
+    participant S as Sancho
+    participant C as MLDonkey core
+
+    S->>C: 42 search, with a number that Sancho chooses
+    loop for each result
+        C-->>S: 4 the data of the result
+        C-->>S: 5 number of the search and of the result
+    end
+    C-->>S: 6 how many are still to answer
+    opt download one
+        S->>C: 50 the result
+        C-->>S: 52 the new download
+    end
+    S->>C: 53 closes the search
+```
+
+Sancho needs the data of a result (4) before its number (5). If they come the other way round, it drops the result.
+
+### 7.2.5 Users and groups
+
+Since protocol 44. These are the only requests with a number, and with an answer of their own.
+
+```mermaid
+sequenceDiagram
+    participant S as Sancho
+    participant C as MLDonkey core
+
+    S->>C: 70 to 78 a change, with the number of the request
+    C-->>S: 62 result of that request
+    opt something changed
+        C-->>S: 61 the whole list again
+    end
+```
+
+### 7.2.6 What Sancho asks for from time to time
+
+```mermaid
+sequenceDiagram
+    participant S as Sancho
+    participant C as MLDonkey core
+
+    loop with the Shares tab open
+        S->>C: 49 uploads of the shared files
+        C-->>S: 34 uploaded and requests of each file
+    end
+    loop with the Transfers tab open
+        S->>C: 57 who is downloading
+        C-->>S: 55 numbers of the clients
+        S->>C: 36 one of those clients
+        C-->>S: 15 the client
+    end
+    loop for each network, since 41
+        S->>C: 68 its statistics
+        C-->>S: 59 the statistics
+    end
+```
+
+How often is in §7.8.
 
 ## 7.3 Data types
 
