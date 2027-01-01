@@ -599,7 +599,7 @@ public class WebBrowserTab extends AbstractTab {
             });
          }
 
-         this.addToolItem("ti.web.sancho", "ProgramIcon", new SelectionAdapter() {
+         this.addToolItem("ti.web.sancho", "home", new SelectionAdapter() {
             public void widgetSelected(SelectionEvent event) {
                WebBrowserTab.this.navigate(VersionInfo.getHomePage());
             }

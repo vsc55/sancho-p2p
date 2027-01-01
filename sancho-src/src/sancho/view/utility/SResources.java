@@ -249,8 +249,6 @@ public class SResources {
 
    private static void createImageRegistry() {
       ImageRegistry registry = getImageRegistry();
-      registry.put("ProgramIcon", createRawImage("icon.png"));
-      registry.put("ProgramIcon-12", createRawImage("icon-12.png"));
       registry.put("ProgramIcon-128", createRawImage("icon-128.png"));
       registry.put("tray-22", createRawImage("tray-22.png"));
       InterfaceIcons.register(registry);
