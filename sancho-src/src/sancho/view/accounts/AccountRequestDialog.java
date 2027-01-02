@@ -83,8 +83,10 @@ abstract class AccountRequestDialog extends FormDialog implements MyObserver {
       this.showMessage("");
       this.pendingRequest = this.sendRequest();
       // The core almost always answers at once, and then the text would only flash.
-      this.getShell().getDisplay().timerExec(WAITING_DELAY, () -> {
-         if (this.pendingRequest != NONE && this.getShell() != null) {
+      Shell shell = this.getShell();
+      shell.getDisplay().timerExec(WAITING_DELAY, () -> {
+         // The window of the users can close this one before the answer comes.
+         if (this.pendingRequest != NONE && !shell.isDisposed()) {
             this.showMessage(SResources.getString("ac.waiting"));
          }
       });
