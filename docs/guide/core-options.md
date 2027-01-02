@@ -223,7 +223,7 @@ expect.
 ## With the console
 
 The same options can be read and changed from the [console](using.md#console). `voo` lists them, `set` changes one, and
-`save` saves them now:
+`save` saves them now. Sancho proposes their names after `voo` and `set`:
 
 ```text
 voo

@@ -827,8 +827,13 @@ in opcode 19.
 
 After the ones that change a download, Sancho asks for it again with opcode 37. The buttons of the *Console* tab send the
 commands that the user sets: by default `cs`, `version`, `??`, `log` and `sysinfo`. The *Status* tab sends
-`runinfo`, `diskinfo` and `portinfo`, and its *Show core details* sends `sysinfo`. Sancho knows each answer because it starts
-with `Eval command: ` and the command, and does not show it in the console.
+`runinfo`, `diskinfo` and `portinfo`, and its *Show core details* sends `sysinfo`. The first time that the user writes in the
+console, Sancho sends `longhelp`, to propose the commands. Sancho knows each answer because it starts with `Eval command: ` and
+the command, and does not show it in the console.
+
+The answer to `longhelp` has a title for each section, which starts with spaces and ends with a colon, and a line for each
+command, which starts with its name: `share <priority> <dir> [<strategy>] :` and the help. A help can go on in more lines, which
+start with a tab, and some do not have the colon.
 
 ## 7.8 What Sancho asks for on its own
 

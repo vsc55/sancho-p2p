@@ -52,6 +52,7 @@ public class ConsoleMessage extends MyObservable implements IObject {
    private final int MAX_SIZE = 262136;
    private final ICore core;
    private final DiskSpace diskSpace = new DiskSpace();
+   private final CoreCommands commands = new CoreCommands(this);
    private StringBuffer message = new StringBuffer();
    private final List<Question> questions = new ArrayList<>();
 
@@ -60,6 +61,10 @@ public class ConsoleMessage extends MyObservable implements IObject {
 
    ConsoleMessage(ICore core) {
       this.core = core;
+   }
+
+   public CoreCommands getCommands() {
+      return this.commands;
    }
 
    public DiskSpace getDiskSpace() {

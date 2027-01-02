@@ -229,13 +229,35 @@ Sancho downloads it only once.
 
 ![The console, with an error in orange and a warning in yellow](../img/console.png)
 
-You can type any MLDonkey command here; `?` lists them. The button at the right of the status bar opens another console
+You can type any MLDonkey command here, and Sancho [proposes them](#commands-while-you-write); `?` lists the main ones. The button at the right of the status bar opens another console
 at the bottom, to see it from any tab. Both always have the same text. Lines where the core refuses something or reports
 an error are orange, and its warnings, such as a full disk, are yellow. You can change both colors in
 *Tools → Preferences → Appearance*.
 
 The two consoles move on their own: if you go up to read something, a new text does not take you to the end.
 *Clear*, in the right-click menu, empties both.
+
+### Commands while you write
+
+![The commands that have "share" in their names](../img/console-commands.png)
+
+Over the line there is a list of the commands that match what you have written, first the ones that start with it. Each one
+has its parameters and what it does. The core sends the list, so it is in English and only has the commands of that core.
+
+| Key | What it does |
+|---|---|
+| `Tab` | Completes the command. It never sends it |
+| `↑`, `↓` | Choose another one. Without the list, they bring back the commands that you have sent |
+| `Enter` | Sends what you have written. If you have chosen one with the arrows, it only completes it |
+| `Esc` | Closes the list. Again, it empties the line |
+
+You can also click a command. After its name, the list changes to its parameters, with the one that you are writing in
+bold: `<…>` is necessary, `[…]` is optional, and `|` separates the values to choose from.
+
+After `set` and `voo`, the list has the options of the core with their values, except the passwords. After `help`, it has
+the commands again.
+
+To turn it off, use [Preferences → Sancho → Console](options.md#sancho-console).
 
 ## Status
 

@@ -6,6 +6,7 @@ import sancho.model.mldonkey.enums.EnumNetwork;
 import sancho.model.mldonkey.utility.MessageBuffer;
 import gnu.trove.TObjectObjectProcedure;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import sancho.model.mldonkey.enums.EnumTagType;
@@ -63,6 +64,15 @@ public class OptionCollection extends ACollection_Hash {
    public String getValue(String name) {
       Option option = (Option)this.get(name);
       return option == null ? null : option.getValue();
+   }
+
+   public synchronized List<Option> getOptions() {
+      List<Option> options = new ArrayList<>();
+      for (Object option : this.infoMap.values()) {
+         options.add((Option)option);
+      }
+
+      return options;
    }
 
    // If the core only applies it when it starts.

@@ -8,6 +8,16 @@ The upstream project's original changelog (2004–2006) is preserved at
 authentic early **0.9.4-23** source lives at the `0.9.4-23` tag
 (`git checkout 0.9.4-23`).
 
+## [Unreleased]
+
+### Added
+
+- **The console proposes the commands while you write.** A list over the line shows the commands that match, with their
+  parameters and what each one does. After a command, it shows its parameters, with the current one in bold. After `set` and
+  `voo`, it proposes the options of the core with their current values. `Tab` completes without sending anything. The list
+  comes from the core, so each one shows its own commands, in English. It can be turned off in *Preferences → Sancho →
+  Console*.
+
 ## [0.9.20] — 2027-01-02
 
 ### Added

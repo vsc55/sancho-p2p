@@ -165,6 +165,7 @@ class RootPreferencePage extends CPreferencePage {
 
    private void createConsoleTab(PreferenceTab tab) {
       tab.addNumber("consoleMaxLines", "p.r.console.maxLines", 25, 10000);
+      tab.addCheck("consoleProposeCommands", "p.r.console.proposeCommands");
       tab.addGroup("l.toolItems");
       tab.withHelp("p.help.consoleButtons");
       this.addToolItems(tab, "consoleToolItem", "p.r.console.toolItems", "p.r.console.toolItem");

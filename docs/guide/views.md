@@ -141,9 +141,10 @@ minimized* and *Start hidden in the tray*.
 | `Delete` | Lists | Cancels the downloads, removes the results, the servers and the friends, and disconnects from the clients |
 | `F2` | Downloads, servers | Rename |
 | `Enter` | Search | Search |
-| `↑`, `↓` | Console | The commands that you have sent |
+| `↑`, `↓` | Console | The commands that you have sent. With the [list of commands](using.md#commands-while-you-write), choose one |
+| `Tab` | Console | With the list of commands, completes the line |
 | `PgUp`, `PgDn` | Console | Move in the text |
-| `Esc` | Console | Empty the line |
+| `Esc` | Console | Close the list of commands, or empty the line |
 | `Ctrl+F` | Console | Find a text |
 | `Ctrl+L` | Console | Empty the console |
 | `Ctrl+Enter` | Box for links | Send |

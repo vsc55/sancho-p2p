@@ -299,6 +299,7 @@ public class PreferenceLoader {
       store.setDefault("dndBox", false);
       store.setDefault("consoleMaxLines", 300);
       store.setDefault("consoleUnderlineURLs", false);
+      store.setDefault("consoleProposeCommands", true);
       store.setDefault("maxMenuItems", 10);
       store.setDefault("connectionTimeout", 20);
       store.setDefault("mldonkey.InterestedInSources", true);

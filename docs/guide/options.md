@@ -193,6 +193,7 @@ first one without a name.
 | Option | Default | What it does |
 |---|---|---|
 | *Longest text* | 300 lines | From 25 to 10,000. The oldest lines are deleted |
+| *Propose the commands while you write* | on | Shows a [list of commands](using.md#commands-while-you-write) over the line, and the options of the core after `set` |
 | *Visible buttons* | 5 | From 0 to 9. They are in the title of the console, with a number |
 | *Command 1* to *Command 9* | `cs`, `version`, `??`, `log`, `sysinfo`, and four empty | What each button sends. Hold the pointer over a button to see it |
 
