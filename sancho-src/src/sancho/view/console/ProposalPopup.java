@@ -133,12 +133,15 @@ class ProposalPopup {
       int above = line.y - screen.y;
       int below = screen.y + screen.height - line.y - line.height;
       int height = newContent.proposals().isEmpty() ? this.layoutHint(width) : this.layoutList(width, Math.max(above, below) - GAP - 2);
-      this.shell.setBounds(line.x, above >= height + GAP + 2 || above >= below ? line.y - GAP - height - 2 : line.y + line.height + GAP, line.width, height + 2);
+      int top = above >= height + GAP + 2 || above >= below ? line.y - GAP - height - 2 : line.y + line.height + GAP;
+      this.shell.setBounds(line.x, top, line.width, height + 2);
       this.list.redraw();
       this.keys.redraw();
       this.hint.redraw();
       if (!this.shell.isVisible()) {
          this.shell.setVisible(true);
+         // In Linux, a hidden window can have an old position, and then it was not moved.
+         this.shell.setLocation(line.x, top);
       }
    }
 
