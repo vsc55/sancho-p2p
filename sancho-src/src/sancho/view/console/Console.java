@@ -185,6 +185,10 @@ public class Console {
       // Input line: history navigation, find/clear shortcuts, paging and submit.
       this.input.addKeyListener(new KeyAdapter() {
          public void keyPressed(KeyEvent event) {
+            if (useKey(event)) {
+               return;
+            }
+
             int pageSize = infoDisplay.getClientArea().height / infoDisplay.getLineHeight();
             if ((event.stateMask & SWT.MOD1) != 0 && event.keyCode == 102) {
                new FindDialog().open();
@@ -197,10 +201,10 @@ public class Console {
                      appendInput();
                      sendMessage();
                      buffer.addCommand(input.getText());
-                     input.setText("");
+                     setInput("");
                      break;
                   case 27:
-                     input.setText("");
+                     setInput("");
                      break;
                   case 16777217:
                      showCommand(buffer.getPreviousCommand());
@@ -227,9 +231,18 @@ public class Console {
 
    private void showCommand(String command) {
       if (command != null) {
-         this.input.setText(command);
-         this.input.setSelection(command.length());
+         this.setInput(command);
       }
+   }
+
+   protected void setInput(String text) {
+      this.input.setText(text);
+      this.input.setSelection(text.length());
+   }
+
+   // Before the keys of every console. True if it was for something else.
+   protected boolean useKey(KeyEvent event) {
+      return false;
    }
 
    public void dispose() {

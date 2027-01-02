@@ -6,6 +6,7 @@ import sancho.utility.MyObservable;
 import sancho.view.console.Console;
 import sancho.view.console.ConsoleBuffer;
 import sancho.view.console.ConsoleViewFrame;
+import sancho.view.console.CoreConsole;
 import sancho.view.utility.WidgetFactory;
 
 public class StatusConsole implements IStatusItem {
@@ -22,7 +23,7 @@ public class StatusConsole implements IStatusItem {
       this.pageContainer = pageContainer;
       this.composite = composite;
       this.viewFrame = new ConsoleViewFrame(this.composite, "tab.console", "tab.console.buttonSmall", null);
-      this.console = new Console(this.viewFrame.getChildComposite(), 0, buffer);
+      this.console = new CoreConsole(this.viewFrame.getChildComposite(), 0, buffer);
       this.isVisible = this.isVisible();
       this.buffer = buffer;
       buffer.observeCore();

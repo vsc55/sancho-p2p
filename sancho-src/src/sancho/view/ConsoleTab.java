@@ -3,6 +3,7 @@ package sancho.view;
 import org.eclipse.swt.widgets.Composite;
 import sancho.view.console.Console;
 import sancho.view.console.ConsoleViewFrame;
+import sancho.view.console.CoreConsole;
 import sancho.view.utility.AbstractTab;
 
 public class ConsoleTab extends AbstractTab {
@@ -15,7 +16,7 @@ public class ConsoleTab extends AbstractTab {
    protected void createContents(Composite composite) {
       ConsoleViewFrame consoleViewFrame = new ConsoleViewFrame(composite, "tab.console", "tab.console.buttonSmall", this);
       this.addViewFrame(consoleViewFrame);
-      this.console = new Console(consoleViewFrame.getChildComposite(), 0, this.getMainWindow().getConsoleBuffer());
+      this.console = new CoreConsole(consoleViewFrame.getChildComposite(), 0, this.getMainWindow().getConsoleBuffer());
    }
 
    public void setInActive() {
